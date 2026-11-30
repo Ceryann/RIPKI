@@ -1,58 +1,302 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/assets/logo-growth.png" alt="Logo RIPKI" width="120">
 </p>
 
-## About Laravel
+<h1 align="center">RIPKI</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <b>Rekrutmen &amp; Informasi Profesional Karier Indonesia</b><br>
+  Portal lowongan kerja yang mempertemukan pencari kerja dan perusahaan.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8">
+  <img src="https://img.shields.io/badge/Database-MySQL%20%7C%20SQLite-4479A1?logo=mysql&logoColor=white" alt="MySQL | SQLite">
+</p>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Daftar Isi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- [Tentang RIPKI](#tentang-ripki)
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Memulai](#memulai)
+- [Akun Demo & Data Awal](#akun-demo--data-awal)
+- [Halaman & Rute](#halaman--rute)
+- [Filter Lowongan](#filter-lowongan)
+- [Skema Database](#skema-database)
+- [Struktur Proyek](#struktur-proyek)
+- [Pengujian](#pengujian)
+- [Cara Kerja Bareng Lewat Git](#cara-kerja-bareng-lewat-git)
+- [Peta Kode Otomatis](#peta-kode-otomatis)
+- [Peta Jalan](#peta-jalan)
+- [Pemecahan Masalah](#pemecahan-masalah)
+- [Lisensi](#lisensi)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Tentang RIPKI
 
-## Agentic Development
+RIPKI adalah portal lowongan kerja berbahasa Indonesia dengan dua peran pengguna:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **Pencari kerja (`seeker`)** menjelajahi bursa lowongan, memfilter berdasarkan kategori, industri, dan lokasi, lalu melamar.
+- **Perusahaan / HR (`employer`)** memasang lowongan dan mengelola pelamar yang masuk.
+
+Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi remote, supaya tampilan dan filter bisa langsung dicoba setelah instalasi.
+
+## Fitur
+
+**Sudah berjalan**
+
+- Beranda (landing page) dan halaman masuk / daftar dalam satu tampilan.
+- Pendaftaran akun dengan pilihan peran `seeker` atau `employer`, lalu diarahkan otomatis sesuai peran.
+- Bursa lowongan (`/loker`) dengan filter di sisi server: tab kategori, kata kunci, industri, dan lokasi.
+- Pencarian aman: karakter khusus `LIKE` (`%`, `_`) dari input pengguna di-escape.
+- Pembatasan akses per peran lewat middleware `role`.
+- Seeder 4 lowongan awal yang aman dijalankan berulang kali (`updateOrCreate`).
+- Model dan tabel `applications` untuk lamaran (nama, email, telepon, CV, status).
+
+**Sedang dikembangkan**
+
+- Dashboard HR: pasang, ubah, dan hapus lowongan; daftar pelamar; ubah status; unduh CV.
+- Alur melamar dengan unggah CV (PDF).
+
+## Teknologi
+
+| Lapisan | Pilihan |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.3 atau lebih baru |
+| Frontend | Blade, Tailwind CSS 4, Vite 8 |
+| Database | MySQL / MariaDB (pengembangan di WAMP) atau SQLite |
+| Sesi, cache, antrean | Driver `database` (bawaan Laravel) |
+| Pengujian | PHPUnit 12 |
+| Gaya kode | Laravel Pint |
+
+## Memulai
+
+### Prasyarat
+
+- PHP **8.3+** (dengan ekstensi `pdo_mysql` atau `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`)
+- Composer 2
+- Node.js 22 atau lebih baru dan npm
+- MySQL (misalnya lewat WAMP/XAMPP) **atau** SQLite
+
+### Instalasi
 
 ```bash
-composer require laravel/boost --dev
+# 1. Unduh proyek
+git clone <url-repositori> ripki
+cd ripki
 
-php artisan boost:install
+# 2. Pasang dependensi PHP dan JavaScript
+composer install
+npm install --ignore-scripts
+
+# 3. Siapkan environment
+cp .env.example .env          # Windows PowerShell: copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> Sebagai jalan pintas, `composer setup` menjalankan seluruh langkah di atas
+> (termasuk `migrate` dan `npm run build`) dengan konfigurasi bawaan SQLite.
 
-## Contributing
+### Pengaturan database
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Opsi A: MySQL (WAMP/XAMPP)**
 
-## Code of Conduct
+Buat database kosong bernama `ripki` di phpMyAdmin, lalu ubah `.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ripki
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-## Security Vulnerabilities
+**Opsi B: SQLite (tanpa server database)**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+touch database/database.sqlite   # Windows PowerShell: New-Item database/database.sqlite
+```
 
-## License
+`.env.example` sudah memakai `DB_CONNECTION=sqlite`, jadi tidak ada yang perlu diubah.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Migrasi dan data awal
+
+```bash
+php artisan migrate
+php artisan db:seed --class=JobPostSeeder
+```
+
+### Menjalankan aplikasi
+
+```bash
+composer dev
+```
+
+Atau jalankan manual di dua terminal:
+
+```bash
+php artisan serve     # http://localhost:8000
+npm run dev           # Vite dengan hot reload
+```
+
+Untuk build produksi: `npm run build`.
+
+## Akun Demo & Data Awal
+
+`JobPostSeeder` membuat satu akun pemilik lowongan contoh:
+
+| Email | Peran | Keterangan |
+| --- | --- | --- |
+| `demo@ripki.test` | `employer` | Sandi acak, **tidak bisa dipakai login**. Hanya sebagai pemilik 4 lowongan contoh. |
+
+Untuk mencoba aplikasi, daftar akun baru lewat halaman `/login` (tab daftar) dan pilih peran `seeker` atau `employer`.
+
+Empat lowongan contoh: Cloud Infrastructure & DevOps Engineer (Telkom Indonesia), ODP Risk & Finance (Bank Mandiri), Senior Data Analytics Lead (Shopee), dan Operations Superintendent & Port Logistics Lead (Pelindo Multi Terminal).
+
+## Halaman & Rute
+
+| Metode | URL | Nama rute | Akses | Keterangan |
+| --- | --- | --- | --- | --- |
+| GET | `/` | `home` | Publik | Beranda |
+| GET | `/login` | `login` | Publik | Halaman masuk / daftar |
+| POST | `/login` | `login.attempt` | Publik | Proses masuk |
+| POST | `/register` | `register` | Publik | Proses pendaftaran |
+| POST | `/logout` | `logout` | Login | Keluar |
+| GET | `/loker` | `loker` | Login | Bursa lowongan dengan filter |
+| GET | `/hr/dashboard` | `hr.dashboard` | Login + `employer` | Dashboard HR |
+
+Setelah masuk atau mendaftar, `employer` diarahkan ke `hr.dashboard` dan `seeker` ke `loker`.
+
+## Filter Lowongan
+
+Halaman `/loker` menerima parameter query berikut. Nilai yang tidak dikenal diabaikan.
+
+| Parameter | Nilai yang valid | Contoh |
+| --- | --- | --- |
+| `cat` | `freshgrad`, `bumn`, `profesional`, `remote` | `/loker?cat=bumn` |
+| `industry` | `tech`, `bumn`, `fmcg`, `logistik` | `/loker?industry=tech` |
+| `loc` | `jakarta`, `bandung`, `surabaya`, `medan`, `remote` | `/loker?loc=surabaya` |
+| `q` | Teks bebas (judul, perusahaan, lokasi, atau keunggulan) | `/loker?q=data` |
+
+Parameter bisa digabung, misalnya `/loker?cat=profesional&loc=remote&q=analytics`.
+
+Kolom `category` pada tabel `job_posts` menyimpan beberapa label dipisah spasi (contoh: `bumn tech`), sehingga satu lowongan bisa muncul di beberapa filter.
+
+## Skema Database
+
+```
+users
+ ├─ id, name, email (unik), password
+ ├─ role            default 'seeker'  ('seeker' | 'employer')
+ └─ timestamps
+
+job_posts
+ ├─ id, user_id → users (hapus berantai)
+ ├─ title, company, category, location, salary
+ ├─ badge, job_type (default 'Full-Time'), perk, image_url
+ ├─ description (nullable)
+ └─ timestamps
+
+applications
+ ├─ id, job_post_id → job_posts (hapus berantai)
+ ├─ user_id → users (nullable, jadi NULL jika akun dihapus)
+ ├─ name, email, phone, cv_path
+ ├─ status          default 'baru'
+ └─ timestamps
+```
+
+Relasi Eloquent: `User hasMany JobPost`, `JobPost belongsTo User (employer)`, `JobPost hasMany Application`, `Application belongsTo JobPost` dan `User`.
+
+## Struktur Proyek
+
+```
+app/
+├─ Http/
+│  ├─ Controllers/
+│  │  ├─ AuthController.php     # masuk, daftar, keluar
+│  │  └─ JobController.php      # bursa lowongan + filter
+│  └─ Middleware/
+│     └─ RoleMiddleware.php     # alias `role:<peran>`
+└─ Models/                      # User, JobPost, Application
+bootstrap/app.php               # alias middleware & konfigurasi routing
+database/
+├─ migrations/                  # users, job_posts, applications, dst.
+└─ seeders/JobPostSeeder.php    # 4 lowongan awal
+resources/                      # view Blade, CSS, dan JS
+routes/web.php                  # seluruh rute web
+tests/                          # Unit dan Feature
+```
+
+## Pengujian
+
+```bash
+composer test
+```
+
+Perintah ini membersihkan cache konfigurasi lalu menjalankan `php artisan test`. Pengujian memakai SQLite `:memory:` sehingga tidak menyentuh database pengembangan.
+
+Merapikan gaya kode:
+
+```bash
+./vendor/bin/pint
+```
+
+## Cara Kerja Bareng Lewat Git
+
+1. Ambil perubahan terbaru: `git checkout main && git pull`.
+2. Buat branch baru untuk setiap pekerjaan, misalnya `fitur/dashboard-hr` atau `ui/revisi-loker`.
+3. Commit kecil dan sering dengan pesan yang jelas.
+4. Jalankan `composer test` dan `./vendor/bin/pint` sebelum push.
+5. Push branch, lalu buka Pull Request ke `main`.
+
+Jangan pernah meng-commit file `.env`. Berkas ini sudah ada di `.gitignore`.
+
+## Peta Kode Otomatis
+
+Setiap push ke `main`, GitHub Actions (`.github/workflows/graph.yml`) membangun peta kode dengan [Graphify](https://pypi.org/project/graphifyy/) dan menyimpannya di `graphify-out/GRAPH_REPORT.md`. Peta ini membantu asisten AI memahami proyek dengan lebih hemat token. Prosesnya hanya membaca kode (tanpa LLM dan tanpa API key) dan bisa dijalankan manual lewat tombol **Run workflow**.
+
+Untuk memperbarui di lokal:
+
+```bash
+pip install "graphifyy==0.8.3"
+graphify update .
+```
+
+## Peta Jalan
+
+- [x] Autentikasi dengan peran `seeker` dan `employer`
+- [x] Bursa lowongan dengan filter sisi server
+- [x] Seeder lowongan contoh
+- [x] Skema tabel `applications`
+- [ ] Dashboard HR (kelola lowongan dan pelamar)
+- [ ] Alur melamar dengan unggah CV PDF
+- [ ] Halaman detail lowongan
+- [ ] Verifikasi email dan reset sandi
+- [ ] Paginasi pada bursa lowongan
+- [ ] Persiapan deploy ke hosting
+
+## Pemecahan Masalah
+
+**`php artisan` memakai PHP versi lama (misalnya 8.0 bawaan WAMP).**
+Laravel 13 butuh PHP 8.3+. Cek dengan `php -v`. Di Windows, pastikan `PATH` mengarah ke PHP 8.3+ atau panggil binernya langsung, atau jalankan dari terminal tempat versi yang benar aktif.
+
+**`could not find driver` saat migrate.**
+Aktifkan ekstensi di `php.ini` milik PHP yang dipakai CLI: `pdo_mysql` untuk MySQL, atau `pdo_sqlite` dan `sqlite3` untuk SQLite. Restart terminal setelahnya.
+
+**Gaya halaman tidak muncul.**
+Jalankan `npm run dev` (pengembangan) atau `npm run build` (produksi). Folder `public/build` tidak ikut di Git.
+
+**Sesi atau cache error setelah ganti database.**
+Sesi dan cache memakai driver `database`. Pastikan `php artisan migrate` sudah dijalankan pada database yang aktif.
+
+## Lisensi
+
+Proyek ini dibangun di atas [Laravel](https://laravel.com), kerangka kerja sumber terbuka berlisensi [MIT](https://opensource.org/licenses/MIT).
