@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Application;
 use App\Models\JobPost;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -61,8 +62,16 @@ class JobController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $appliedJobIds = $request->user()
+            ? Application::query()
+                ->where('user_id', $request->user()->id)
+                ->pluck('job_post_id')
+                ->all()
+            : [];
+
         return view('loker', [
             'jobs' => $jobs,
+            'appliedJobIds' => $appliedJobIds,
             'cat' => $cat,
             'q' => $q,
             'industry' => $industry,
