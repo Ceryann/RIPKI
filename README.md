@@ -5,7 +5,7 @@
 <h1 align="center">RIPKI</h1>
 
 <p align="center">
-  <b>Rekrutmen &amp; Informasi Profesional Karier Indonesia</b><br>
+  <b>Recruitment Internship &amp; Professional Karier Indonesia</b><br>
   Portal lowongan kerja yang mempertemukan pencari kerja dan perusahaan.
 </p>
 
