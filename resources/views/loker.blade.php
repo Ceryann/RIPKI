@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>Bursa Lowongan Kerja Resmi - RIPKI Indonesia</title>
+  <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/favicon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
   <meta name="description" content="Temukan ribuan lowongan pekerjaan resmi BUMN, Tech, Swasta Nasional dan Multinasional terverifikasi di RIPKI Indonesia.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,17 +28,16 @@
     :root {
       --ink: #111111;
       --white: #ffffff;
-      --aurora-purple: #382054;
-      --aurora-berry: #A92648;
-      --aurora-deep: #1e0e2e;
-      --aurora-light-purple: #5c358a;
-      --aurora-light-berry: #c93259;
-      --aurora-glow-soft: rgba(169, 38, 72, 0.18);
-      --muted: #5d6270;
-      --muted-2: #6b6f78;
-      --wash: #FAF5F8;
-      --giant: #ece9f0;
-      --hairline: #e3dbe8;
+      --arctic-cyan: #0DB8D3;
+      --arctic-blue: #1B7FDC;
+      --arctic-royal: #065B98;
+      --arctic-dark: #193546;
+      --arctic-glow-soft: rgba(13, 184, 211, 0.18);
+      --muted: #526470;
+      --muted-2: #627480;
+      --wash: #F2F9FC;
+      --giant: #e4eef3;
+      --hairline: #d6e4ec;
       --hl: 1;
     }
 
@@ -51,7 +53,7 @@
       margin: 0;
       padding: 0;
       -webkit-font-smoothing: antialiased;
-      background-color: #FAF9FC;
+      background-color: #F6FAFC;
     }
 
     /* ================= FLOATING PILL NAVBAR ================= */
@@ -74,8 +76,8 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-radius: 999px;
-      border: 1px solid rgba(56, 32, 84, 0.12);
-      box-shadow: 0 12px 35px -6px rgba(24, 10, 38, 0.22), 0 4px 12px rgba(56, 32, 84, 0.08);
+      border: 1px solid rgba(6, 91, 152, 0.14);
+      box-shadow: 0 12px 35px -6px rgba(25, 53, 70, 0.2), 0 4px 12px rgba(6, 91, 152, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -94,11 +96,11 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(169, 38, 72, 0.32);
+      box-shadow: 0 4px 12px rgba(13, 184, 211, 0.34);
     }
 
     .p2-brand-text { display: flex; flex-direction: column; }
@@ -108,7 +110,7 @@
       font-weight: 900;
       font-size: 18px;
       letter-spacing: .06em;
-      color: #382054;
+      color: #065B98;
       line-height: 1;
     }
 
@@ -117,7 +119,7 @@
       font-weight: 700;
       font-size: 8.5px;
       letter-spacing: .12em;
-      color: #A92648;
+      color: #0DB8D3;
       margin-top: 3px;
     }
 
@@ -131,7 +133,7 @@
       font-family: 'Poppins', sans-serif;
       font-size: 13px;
       font-weight: 500;
-      color: #6b6378;
+      color: #5b707d;
       text-decoration: none;
       transition: all .2s;
       display: inline-flex;
@@ -142,23 +144,23 @@
     }
 
     .p2-nav-link:hover {
-      color: #382054;
-      background: #f5f1fa;
+      color: #065B98;
+      background: #edf6fa;
     }
 
     .p2-nav-link.active {
-      color: #231336;
+      color: #193546;
       font-weight: 700;
     }
 
     .p2-nav-sep {
-      color: #c5bcd1;
+      color: #b7cbd6;
       font-size: 11px;
       user-select: none;
     }
 
     .p2-pill-badge {
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
       color: #ffffff;
       font-size: 10px;
       font-weight: 700;
@@ -178,8 +180,8 @@
       height: 38px;
       border-radius: 50%;
       border: none;
-      background: #f3eff8;
-      color: #382054;
+      background: #ebf4f8;
+      color: #065B98;
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -190,8 +192,8 @@
     }
 
     .nav-circle-btn:hover {
-      background: #e6ddf2;
-      color: #A92648;
+      background: #d8ecf5;
+      color: #1B7FDC;
       transform: translateY(-1px);
     }
 
@@ -202,7 +204,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #A92648;
+      background: #0DB8D3;
       border: 1.5px solid #ffffff;
     }
 
@@ -212,14 +214,14 @@
       gap: 9px;
       padding: 3px 10px 3px 3px;
       border-radius: 999px;
-      background: #f5f1fa;
-      border: 1.5px solid rgba(56, 32, 84, 0.12);
+      background: #edf6fa;
+      border: 1.5px solid rgba(6, 91, 152, 0.14);
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .profile-trigger:hover {
-      border-color: #A92648;
+      border-color: #0DB8D3;
       background: #ffffff;
     }
 
@@ -227,7 +229,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
       color: #ffffff;
       font-family: 'Lato', sans-serif;
       font-weight: 900;
@@ -235,14 +237,14 @@
       display: grid;
       place-items: center;
       text-transform: uppercase;
-      box-shadow: 0 2px 8px rgba(169, 38, 72, 0.3);
+      box-shadow: 0 2px 8px rgba(13, 184, 211, 0.32);
     }
 
     .profile-name-short {
       font-family: 'Poppins', sans-serif;
       font-size: 12.5px;
       font-weight: 600;
-      color: #382054;
+      color: #065B98;
       max-width: 110px;
       white-space: nowrap;
       overflow: hidden;
@@ -256,8 +258,8 @@
       width: 245px;
       background: #ffffff;
       border-radius: 20px;
-      border: 1px solid rgba(56, 32, 84, 0.12);
-      box-shadow: 0 20px 45px -8px rgba(24, 10, 38, 0.25);
+      border: 1px solid rgba(6, 91, 152, 0.14);
+      box-shadow: 0 20px 45px -8px rgba(25, 53, 70, 0.24);
       padding: 8px;
       display: none;
       flex-direction: column;
@@ -274,21 +276,21 @@
 
     .profile-header-info {
       padding: 12px 14px;
-      border-bottom: 1px solid #f0ebf6;
+      border-bottom: 1px solid #e6f0f5;
       margin-bottom: 6px;
     }
 
     .profile-header-info strong {
       display: block;
       font-size: 13.5px;
-      color: #231336;
+      color: #193546;
       font-weight: 700;
     }
 
     .profile-header-info span {
       display: block;
       font-size: 11.5px;
-      color: #7d738e;
+      color: #6b818e;
       margin-top: 2px;
       word-break: break-all;
     }
@@ -301,7 +303,7 @@
       border-radius: 12px;
       font-size: 13px;
       font-weight: 500;
-      color: #382054;
+      color: #065B98;
       text-decoration: none;
       background: transparent;
       border: none;
@@ -315,33 +317,35 @@
     .profile-menu-item i {
       width: 16px;
       text-align: center;
-      color: #7d738e;
+      color: #6b818e;
     }
 
     .profile-menu-item:hover {
-      background: #f5f1fa;
-      color: #A92648;
+      background: #edf6fa;
+      color: #1B7FDC;
     }
 
-    .profile-menu-item:hover i { color: #A92648; }
+    .profile-menu-item:hover i { color: #0DB8D3; }
 
     .profile-menu-item.danger {
-      color: #A92648;
+      color: #065B98;
       font-weight: 600;
       margin-top: 4px;
-      border-top: 1px solid #f0ebf6;
+      border-top: 1px solid #e6f0f5;
       border-radius: 0 0 12px 12px;
       padding-top: 12px;
     }
 
-    .profile-menu-item.danger i { color: #A92648; }
-    .profile-menu-item.danger:hover { background: rgba(169, 38, 72, 0.08); }
+    .profile-menu-item.danger i { color: #0DB8D3; }
+    .profile-menu-item.danger:hover { background: rgba(13, 184, 211, 0.1); color: #193546; }
 
-    /* ================= SECTION 4: TRANSITION GATEWAY ================= */
+    /* ================= SECTION 4: TRANSITION GATEWAY (ARCTIC DEPTHS) ================= */
     .portal-gateway {
       position: relative;
       z-index: 5;
-      background: linear-gradient(180deg, #180a26 0%, #2f1747 45%, #FAF9FC 100%);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(13, 184, 211, 0.45) 0%, rgba(27, 127, 220, 0.22) 38%, transparent 70%),
+        linear-gradient(180deg, #193546 0%, #065B98 38%, #1B7FDC 68%, #9CE3F0 88%, #F6FAFC 100%);
       color: var(--white);
       padding: 145px 24px 65px;
       text-align: center;
@@ -353,14 +357,15 @@
       gap: 8px;
       padding: 8px 20px;
       border-radius: 999px;
-      background: rgba(169, 38, 72, 0.28);
-      border: 1px solid rgba(169, 38, 72, 0.55);
+      background: rgba(13, 184, 211, 0.22);
+      border: 1px solid rgba(13, 184, 211, 0.6);
+      backdrop-filter: blur(6px);
       font-family: 'Lato', sans-serif;
       font-weight: 700;
       font-size: 11px;
       letter-spacing: .12em;
       text-transform: uppercase;
-      color: #ffd6e0;
+      color: #ffffff;
       margin-bottom: 24px;
     }
 
@@ -372,12 +377,13 @@
       letter-spacing: -.02em;
       max-width: 950px;
       margin: 0 auto 16px;
+      text-shadow: 0 4px 20px rgba(25, 53, 70, 0.35);
     }
 
     .portal-gateway p {
       font-family: 'Poppins', sans-serif;
       font-size: clamp(14px, 1.8vw, 17px);
-      color: #decfe9;
+      color: #e6f7fc;
       max-width: 680px;
       margin: 0 auto 36px;
       line-height: 1.6;
@@ -387,8 +393,8 @@
     #portal {
       position: relative;
       z-index: 5;
-      background: #FAF9FC;
-      color: #2D2738;
+      background: #F6FAFC;
+      color: #193546;
       font-family: 'Poppins', sans-serif;
       padding: 0 0 90px;
     }
@@ -402,8 +408,8 @@
     .portal-search-box {
       background: #ffffff;
       border-radius: 24px;
-      box-shadow: 0 15px 40px -10px rgba(56, 32, 84, 0.12);
-      border: 1px solid rgba(56, 32, 84, 0.1);
+      box-shadow: 0 15px 40px -10px rgba(25, 53, 70, 0.14);
+      border: 1px solid rgba(6, 91, 152, 0.12);
       padding: 26px 30px;
       margin-top: -45px;
       position: relative;
@@ -415,7 +421,7 @@
       gap: 10px;
       overflow-x: auto;
       padding-bottom: 16px;
-      border-bottom: 1px solid #ede8f5;
+      border-bottom: 1px solid #e2eef4;
     }
 
     .p-tab {
@@ -426,7 +432,7 @@
       font-size: 13px;
       border: none;
       background: transparent;
-      color: #665b77;
+      color: #546d7a;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -436,14 +442,14 @@
     }
 
     .p-tab.active {
-      background: #f1eaf7;
-      color: var(--aurora-purple);
+      background: #e6f4fa;
+      color: var(--arctic-royal);
       font-weight: 700;
     }
 
     .p-tab:hover:not(.active) {
-      background: #FAF9FC;
-      color: var(--aurora-berry);
+      background: #F6FAFC;
+      color: var(--arctic-blue);
     }
 
     .portal-inputs {
@@ -455,17 +461,17 @@
     }
 
     .p-field {
-      background: #FAF9FC;
-      border: 1px solid #e5dfed;
+      background: #F6FAFC;
+      border: 1px solid #d9e7ef;
       border-radius: 14px;
       padding: 10px 14px;
       transition: all .2s;
     }
 
     .p-field:focus-within {
-      border-color: var(--aurora-berry);
+      border-color: var(--arctic-cyan);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(169, 38, 72, 0.1);
+      box-shadow: 0 0 0 3px rgba(13, 184, 211, 0.14);
     }
 
     .p-field label {
@@ -474,7 +480,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: .06em;
-      color: #887d99;
+      color: #6b8492;
     }
 
     .p-field input, .p-field select {
@@ -483,14 +489,14 @@
       background: transparent;
       font-family: 'Poppins', sans-serif;
       font-size: 13px;
-      color: #231336;
+      color: #193546;
       outline: none;
       margin-top: 4px;
     }
 
     .p-search-btn {
       height: 54px;
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);
       color: #ffffff;
       border: none;
       border-radius: 14px;
@@ -502,10 +508,10 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 8px 25px -4px rgba(169, 38, 72, 0.35);
+      box-shadow: 0 8px 25px -4px rgba(27, 127, 220, 0.38);
     }
 
-    /* Lowongan Kerja Cards Grid (Animasi diatur oleh Motion) */
+    /* Lowongan Kerja Cards Grid */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
@@ -517,8 +523,8 @@
       background: #ffffff;
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid #ebe6f2;
-      box-shadow: 0 6px 20px -4px rgba(56, 32, 84, 0.05);
+      border: 1px solid #dfebf2;
+      box-shadow: 0 6px 20px -4px rgba(25, 53, 70, 0.06);
       display: flex;
       flex-direction: column;
       will-change: transform, opacity;
@@ -526,8 +532,8 @@
     }
 
     .j-card:hover {
-      box-shadow: 0 18px 35px -8px rgba(56, 32, 84, 0.14);
-      border-color: #d1b8e8;
+      box-shadow: 0 18px 35px -8px rgba(6, 91, 152, 0.16);
+      border-color: #9ed9ea;
     }
 
     .j-card-img {
@@ -558,9 +564,9 @@
       letter-spacing: .05em;
     }
 
-    .j-badge.bumn { background: #382054; color: #fff; }
-    .j-badge.fresh { background: #10875b; color: #fff; }
-    .j-badge.pro { background: #A92648; color: #fff; }
+    .j-badge.bumn { background: #065B98; color: #fff; }
+    .j-badge.fresh { background: #0DB8D3; color: #fff; }
+    .j-badge.pro { background: #1B7FDC; color: #fff; }
 
     .j-card-body {
       padding: 18px 20px;
@@ -573,7 +579,7 @@
     .j-company {
       font-size: 11.5px;
       font-weight: 600;
-      color: #887d99;
+      color: #6b8492;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -584,7 +590,7 @@
       font-family: 'Lato', sans-serif;
       font-size: 16px;
       font-weight: 700;
-      color: #231336;
+      color: #193546;
       line-height: 1.3;
     }
 
@@ -594,30 +600,30 @@
       gap: 8px;
       margin: 12px 0;
       font-size: 11px;
-      color: #6a6177;
+      color: #546d7a;
     }
 
     .j-meta span {
-      background: #f5f2fa;
+      background: #eef6fa;
       padding: 4px 8px;
       border-radius: 6px;
     }
 
     .j-footer {
       padding-top: 14px;
-      border-top: 1px solid #f0ecf6;
+      border-top: 1px solid #e6f0f5;
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-top: auto;
     }
 
-    .j-stipend { font-size: 11px; color: #777; }
+    .j-stipend { font-size: 11px; color: #6b8492; }
 
     .j-stipend strong {
       display: block;
       font-size: 13.5px;
-      color: var(--aurora-purple);
+      color: var(--arctic-royal);
       font-weight: 700;
     }
 
@@ -627,21 +633,23 @@
       font-family: 'Lato', sans-serif;
       font-size: 12px;
       font-weight: 700;
-      border: 1.5px solid var(--aurora-purple);
+      border: 1.5px solid var(--arctic-royal);
       background: transparent;
-      color: var(--aurora-purple);
+      color: var(--arctic-royal);
       cursor: pointer;
       transition: background .2s, color .2s;
     }
 
     .j-apply-btn:hover {
-      background: var(--aurora-purple);
+      background: var(--arctic-royal);
       color: #ffffff;
     }
 
     .employer-banner {
       margin-top: 80px;
-      background: linear-gradient(135deg, #2a1542 0%, #382054 50%, #701c34 100%);
+      background:
+        radial-gradient(circle at 85% 20%, rgba(13, 184, 211, 0.45) 0%, transparent 55%),
+        linear-gradient(135deg, #193546 0%, #065B98 52%, #1B7FDC 100%);
       border-radius: 28px;
       padding: 45px 40px;
       color: #ffffff;
@@ -649,7 +657,7 @@
       grid-template-columns: 1fr auto;
       gap: 30px;
       align-items: center;
-      box-shadow: 0 15px 40px rgba(56, 32, 84, 0.2);
+      box-shadow: 0 18px 42px -8px rgba(25, 53, 70, 0.28);
     }
 
     @media (max-width: 992px) {
@@ -684,11 +692,7 @@
       </a>
 
       <nav class="p2-nav-links">
-        <a href="{{ route('home') }}#pinned" class="p2-nav-link">Tentang RIPKI</a>
-        <span class="p2-nav-sep"><i class="fa-solid fa-chevron-right"></i></span>
         <a href="{{ route('loker') }}" class="p2-nav-link active">Bursa Lowongan <span class="p2-pill-badge">45K+</span></a>
-        <span class="p2-nav-sep"><i class="fa-solid fa-chevron-right"></i></span>
-        <a href="#employer" class="p2-nav-link">Untuk Perusahaan (HR)</a>
       </nav>
 
       <div class="p2-nav-actions">
@@ -703,10 +707,10 @@
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
           <div class="profile-avatar" id="avatarInitials">{{ strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}</div>
           <span class="profile-name-short" id="navShortName">{{ auth()->user()->name }}</span>
-          <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #7d738e; margin-right: 4px;"></i>
+          <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #6b818e; margin-right: 4px;"></i>
         </button>
 
-        <div class="profile-dropdown" id="profileDropdown">
+<div class="profile-dropdown" id="profileDropdown">
           <div class="profile-header-info">
             <strong id="dropdownUserName">{{ auth()->user()->name }}</strong>
             <span id="dropdownUserEmail">{{ auth()->user()->email }}</span>
@@ -719,6 +723,9 @@
           </a>
           <a href="{{ route('home') }}" class="profile-menu-item">
             <i class="fa-solid fa-house"></i> Halaman Beranda
+          </a>
+          <a href="{{ route('about') }}#tentang" class="profile-menu-item">
+            <i class="fa-solid fa-circle-info"></i> Tentang RIPKI
           </a>
           <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
             @csrf
@@ -752,10 +759,10 @@
           @php
             $tabs = [
               'all' => ['Semua Lowongan', 'fa-layer-group', null],
-              'freshgrad' => ['Fresh Graduate (ODP/MT)', 'fa-seedling', '#10875b'],
-              'bumn' => ['BUMN & Nasional', 'fa-building-columns', '#382054'],
-              'profesional' => ['Profesional Senior', 'fa-user-tie', '#A92648'],
-              'remote' => ['Remote / WFH', 'fa-laptop-house', '#8b3dc8'],
+              'freshgrad' => ['Fresh Graduate (ODP/MT)', 'fa-seedling', '#0DB8D3'],
+              'bumn' => ['BUMN & Nasional', 'fa-building-columns', '#065B98'],
+              'profesional' => ['Profesional Senior', 'fa-user-tie', '#1B7FDC'],
+              'remote' => ['Remote / WFH', 'fa-laptop-house', '#193546'],
             ];
           @endphp
           @foreach ($tabs as $key => [$label, $icon, $color])
@@ -797,14 +804,14 @@
 
       <div class="section-heading-row" style="margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
-          <span style="font-size: 11px; font-weight: 700; color: #A92648; text-transform: uppercase; letter-spacing: .08em;">
+          <span style="font-size: 11px; font-weight: 700; color: #0DB8D3; text-transform: uppercase; letter-spacing: .08em;">
             ✦ LOWONGAN PEKERJAAN TERVERIFIKASI
           </span>
-          <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; color: #382054; margin-top: 4px;">
+          <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; color: #065B98; margin-top: 4px;">
             Daftar Lowongan Paling Banyak Dibutuhkan
           </h3>
         </div>
-        <span style="font-size: 13px; color: #666;">Menampilkan <strong>{{ $jobs->count() }}</strong> posisi</span>
+        <span style="font-size: 13px; color: #546d7a;">Menampilkan <strong>{{ $jobs->count() }}</strong> posisi</span>
       </div>
 
       <div class="cards-grid" id="cardsGrid">
@@ -819,7 +826,7 @@
               @if ($job->image_url)
                 <img src="{{ $job->image_url }}" alt="{{ $job->company }}">
               @else
-                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #382054 0%, #A92648 100%);"></div>
+                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);"></div>
               @endif
               @if ($job->badge)
                 <span class="j-badge {{ $badgeClass }}">{{ $job->badge }}</span>
@@ -847,7 +854,7 @@
             </div>
           </div>
         @empty
-          <p style="grid-column: 1 / -1; text-align: center; color: #665b77; padding: 40px 0;">
+          <p style="grid-column: 1 / -1; text-align: center; color: #546d7a; padding: 40px 0;">
             Tidak ada lowongan yang cocok dengan pencarian Anda.
           </p>
         @endforelse
@@ -855,28 +862,28 @@
 
       <div class="employer-banner" id="employer">
         <div>
-          <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #ffd6e0; text-transform: uppercase;">
+          <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #9ce3f0; text-transform: uppercase;">
             PORTAL REKRUTER & PERUSAHAAN
           </span>
           <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1.2;">
             Pasang Lowongan Kerja & Temukan Kandidat Terbaik Bangsa
           </h3>
-          <p style="font-family: 'Poppins', sans-serif; font-size: 13.5px; color: #decde8; margin-top: 8px; max-width: 600px;">
+          <p style="font-family: 'Poppins', sans-serif; font-size: 13.5px; color: #d8eff7; margin-top: 8px; max-width: 600px;">
             Akses langsung ke database 500.000+ pencari kerja aktif siap kerja, didukung sistem penyaringan berbasis AI untuk mempercepat proses rekrutmen hingga 3 kali lebih efisien.
           </p>
         </div>
         <div>
-          <button onclick="alert('Selamat datang di Portal HR RIPKI! Silakan lengkapi profil resmi perusahaan Anda.')" style="background: #ffffff; color: #382054; border: none; padding: 14px 28px; border-radius: 999px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.25); width: 100%;">
+          <a href="{{ route('hr.entry') }}" style="display: block; text-align: center; text-decoration: none; background: #ffffff; color: #065B98; border: none; padding: 14px 28px; border-radius: 999px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 8px 20px rgba(25, 53, 70, 0.25); width: 100%;">
             Pasang Iklan Lowongan Kerja ↗
-          </button>
+          </a>
         </div>
       </div>
 
-      <div class="partner-strip" style="margin-top: 70px; background: #ffffff; border-radius: 20px; border: 1px solid #ebe6f2; padding: 36px 20px; text-align: center;">
-        <p style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #887d99; text-transform: uppercase;">
+      <div class="partner-strip" style="margin-top: 70px; background: #ffffff; border-radius: 20px; border: 1px solid #dfebf2; padding: 36px 20px; text-align: center;">
+        <p style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #6b8492; text-transform: uppercase;">
           Telah Bekerjasama dengan Lebih dari 8.200+ Perusahaan Kredibel di Seluruh Indonesia
         </p>
-        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; opacity: 0.85; font-family: 'Lato', sans-serif; font-weight: 800; font-size: 14px; color: #382054;">
+        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; opacity: 0.88; font-family: 'Lato', sans-serif; font-weight: 800; font-size: 14px; color: #065B98;">
           <span>TELKOM INDONESIA</span>
           <span>BANK MANDIRI</span>
           <span>PERTAMINA</span>
@@ -890,33 +897,33 @@
   </section>
 
   <!-- Interactive Modal Lamar Pekerjaan -->
-  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(30, 14, 46, 0.7); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; padding: 32px; box-shadow: 0 20px 60px rgba(56, 32, 84, 0.35); position: relative;">
-      <button onclick="closeApplyModal()" style="position: absolute; top: 20px; right: 20px; border: none; background: #f0ebf5; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #382054;"><i class="fa-solid fa-xmark"></i></button>
-      <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(169, 38, 72, 0.1); color: #A92648; font-size: 11px; font-weight: 700; margin-bottom: 12px;">
-        <i class="fa-solid fa-file-signature"></i> LAMAR PEKERJAAN RESMI
+  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">
+      <button onclick="closeApplyModal()" style="position: absolute; top: 20px; right: 20px; border: none; background: #ebf4f8; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #065B98;"><i class="fa-solid fa-xmark"></i></button>
+      <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(13, 184, 211, 0.12); color: #065B98; font-size: 11px; font-weight: 700; margin-bottom: 12px;">
+        <i class="fa-solid fa-file-signature" style="color: #0DB8D3;"></i> LAMAR PEKERJAAN RESMI
       </div>
-      <h3 id="modalJobTitle" style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 800; color: #382054; margin-bottom: 4px;">Posisi Pekerjaan</h3>
-      <p id="modalCompany" style="font-size: 13px; color: #666; margin-bottom: 20px;">Nama Perusahaan</p>
+      <h3 id="modalJobTitle" style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 800; color: #193546; margin-bottom: 4px;">Posisi Pekerjaan</h3>
+      <p id="modalCompany" style="font-size: 13px; color: #546d7a; margin-bottom: 20px;">Nama Perusahaan</p>
 
       <form onsubmit="event.preventDefault(); alert('Lamaran berhasil dikirim ke HRD! Cek email Anda untuk konfirmasi proses seleksi.'); closeApplyModal();" style="display: flex; flex-direction: column; gap: 14px;">
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: #382054; display: block; margin-bottom: 6px;">Nama Lengkap</label>
-          <input type="text" id="applicantName" required placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 12px 16px; border: 1.5px solid #e2dbe6; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Nama Lengkap</label>
+          <input type="text" id="applicantName" required placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: #382054; display: block; margin-bottom: 6px;">Email Aktif</label>
-          <input type="email" id="applicantEmail" required placeholder="budi.santoso@email.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid #e2dbe6; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Email Aktif</label>
+          <input type="email" id="applicantEmail" required placeholder="budi.santoso@email.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: #382054; display: block; margin-bottom: 6px;">Nomor WhatsApp</label>
-          <input type="tel" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #e2dbe6; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Nomor WhatsApp</label>
+          <input type="tel" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: #382054; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF)</label>
-          <input type="file" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #A92648; border-radius: 10px; font-size: 12px; background: #FAF9FC; box-sizing: border-box;">
+          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF)</label>
+          <input type="file" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
         </div>
-        <button type="submit" style="margin-top: 10px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #382054 0%, #A92648 100%); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(169, 38, 72, 0.4);">
+        <button type="submit" style="margin-top: 10px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(27, 127, 220, 0.38);">
           Kirim Lamaran Sekarang &rarr;
         </button>
       </form>
@@ -1013,13 +1020,11 @@
     const cardsGrid = document.getElementById("cardsGrid");
     const jobCards = document.querySelectorAll(".j-card");
 
-    // Set kondisi awal kartu sebelum terlihat di layar
     jobCards.forEach(card => {
       card.style.opacity = "0";
       card.style.transform = "translateY(32px) scale(0.97)";
     });
 
-    // Trigger masuk kartu berurutan saat masuk viewport
     inView(cardsGrid, () => {
       animate(
         ".j-card",
@@ -1032,7 +1037,6 @@
       );
     }, { amount: 0.15 });
 
-    // Efek Hover menggunakan Motion untuk setiap kartu lowongan
     jobCards.forEach((card) => {
       hover(card, (element) => {
         animate(
@@ -1050,7 +1054,6 @@
       });
     });
 
-    // Efek Hover tombol Cari Lowongan
     const searchBtn = document.getElementById("portalSearchBtn");
     if (searchBtn) {
       hover(searchBtn, (el) => {
@@ -1061,14 +1064,12 @@
   </script>
 
   <script>
-    // 1. Data pengguna dari server (untuk form lamaran dan ringkasan profil)
     const currentUser = @js(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
     const nameField = document.getElementById('applicantName');
     const emailField = document.getElementById('applicantEmail');
     if (nameField) nameField.value = currentUser.name;
     if (emailField) emailField.value = currentUser.email;
 
-    // 2. Kontrol Buka/Tutup List Profil Dropdown
     const profileMenuBtn = document.getElementById('profileMenuBtn');
     const profileDropdown = document.getElementById('profileDropdown');
 
@@ -1096,7 +1097,6 @@
       }
     }
 
-    // 6. Modal Interaction
     window.openApplyModal = function(title, company) {
       const modal = document.getElementById('applyModal');
       if (modal) {

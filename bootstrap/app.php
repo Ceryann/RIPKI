@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
+
+        // Pengunjung yang belum login dan membuka area HR diarahkan ke login tab HR
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('hr', 'hr/*')
+            ? route('login', ['role' => 'employer'])
+            : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

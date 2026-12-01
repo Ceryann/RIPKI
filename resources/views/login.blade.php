@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Masuk & Daftar — RIPKI Karier Indonesia</title>
+  <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/favicon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,14 +18,18 @@
 
   <style>
     :root {
-      --aurora-purple: #382054;
-      --aurora-berry: #A92648;
-      --bg-canvas: #FAF9FC;
-      --card-bg: rgba(255, 255, 255, 0.94);
-      --input-bg: #F5F3F8;
-      --border: rgba(56, 32, 84, 0.12);
-      --text-dark: #231336;
-      --muted: #665b77;
+      /* Arctic Depths Palette */
+      --arctic-cyan: #0DB8D3;
+      --arctic-ocean: #1B7FDC;
+      --arctic-royal: #065B98;
+      --arctic-slate: #193546;
+
+      --bg-canvas: #F4FAFD;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --input-bg: #F0F7FB;
+      --border: rgba(6, 91, 152, 0.14);
+      --text-dark: #193546;
+      --muted: #546e7f;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,14 +48,14 @@
       overflow-x: hidden;
     }
 
-    /* Pola Aurora Kutub Tipis di Latar Belakang */
+    /* Pola Aurora Kutub Arctic Depths di Latar Belakang */
     .aurora-backdrop {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
-      background: linear-gradient(180deg, #ffffff 0%, #FAF9FC 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #F4FAFD 100%);
     }
 
     .aurora-ribbon-1 {
@@ -59,9 +66,9 @@
       height: 55%;
       background: linear-gradient(
         115deg,
-        rgba(56, 32, 84, 0.16) 0%,
-        rgba(169, 38, 72, 0.14) 45%,
-        rgba(92, 53, 138, 0.12) 80%,
+        rgba(6, 91, 152, 0.16) 0%,
+        rgba(13, 184, 211, 0.16) 45%,
+        rgba(27, 127, 220, 0.12) 80%,
         transparent 100%
       );
       filter: blur(65px);
@@ -78,8 +85,8 @@
       height: 50%;
       background: linear-gradient(
         295deg,
-        rgba(169, 38, 72, 0.13) 0%,
-        rgba(56, 32, 84, 0.12) 55%,
+        rgba(13, 184, 211, 0.14) 0%,
+        rgba(6, 91, 152, 0.13) 55%,
         transparent 100%
       );
       filter: blur(70px);
@@ -96,7 +103,7 @@
     .aura-ring {
       position: fixed;
       border-radius: 50%;
-      border: 1px solid rgba(56, 32, 84, 0.07);
+      border: 1px solid rgba(6, 91, 152, 0.08);
       pointer-events: none;
       z-index: 0;
     }
@@ -118,11 +125,11 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--aurora-purple) 0%, var(--aurora-berry) 100%);
+      background: linear-gradient(135deg, var(--arctic-royal) 0%, var(--arctic-cyan) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(169, 38, 72, 0.3);
+      box-shadow: 0 4px 14px rgba(13, 184, 211, 0.35);
     }
     .logo-box img {
       height: 25px;
@@ -139,7 +146,7 @@
       font-weight: 900;
       font-size: 20px;
       letter-spacing: 0.08em;
-      color: var(--aurora-purple);
+      color: var(--arctic-royal);
       line-height: 1;
     }
     .brand-sub {
@@ -147,7 +154,7 @@
       font-weight: 700;
       font-size: 9px;
       letter-spacing: 0.14em;
-      color: var(--aurora-berry);
+      color: var(--arctic-ocean);
       margin-top: 3px;
     }
 
@@ -157,13 +164,13 @@
       z-index: 2;
       width: 100%;
       max-width: 430px;
-      background: linear-gradient(180deg, rgba(169, 38, 72, 0.07) 0%, var(--card-bg) 32%);
+      background: linear-gradient(180deg, rgba(13, 184, 211, 0.08) 0%, var(--card-bg) 32%);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 28px;
       padding: 32px 28px 28px;
-      box-shadow: 0 22px 50px -10px rgba(56, 32, 84, 0.14), 0 4px 16px rgba(169, 38, 72, 0.05);
+      box-shadow: 0 22px 50px -10px rgba(25, 53, 70, 0.14), 0 4px 16px rgba(13, 184, 211, 0.08);
       text-align: center;
       will-change: transform, opacity;
     }
@@ -174,18 +181,18 @@
       margin: 0 auto 14px;
       border-radius: 15px;
       background: #ffffff;
-      border: 1px solid rgba(56, 32, 84, 0.12);
-      box-shadow: 0 8px 20px rgba(56, 32, 84, 0.1);
+      border: 1px solid rgba(6, 91, 152, 0.14);
+      box-shadow: 0 8px 20px rgba(6, 91, 152, 0.1);
       display: grid;
       place-items: center;
-      color: var(--aurora-purple);
+      color: var(--arctic-royal);
     }
 
     .auth-card h1 {
       font-family: 'Lato', sans-serif;
       font-size: 22px;
       font-weight: 900;
-      color: var(--aurora-purple);
+      color: var(--arctic-royal);
       margin-bottom: 6px;
       letter-spacing: -0.01em;
     }
@@ -203,11 +210,11 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: #EFEBF5;
+      background: #E8F3FA;
       padding: 5px;
       border-radius: 14px;
       margin-bottom: 18px;
-      border: 1px solid rgba(56, 32, 84, 0.08);
+      border: 1px solid rgba(6, 91, 152, 0.1);
     }
 
     .role-btn {
@@ -218,7 +225,7 @@
       font-family: 'Lato', sans-serif;
       font-size: 12.5px;
       font-weight: 700;
-      color: #665b77;
+      color: var(--muted);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -228,14 +235,14 @@
     }
 
     .role-btn.active {
-      background: linear-gradient(135deg, var(--aurora-purple) 0%, var(--aurora-berry) 100%);
+      background: linear-gradient(135deg, var(--arctic-royal) 0%, var(--arctic-ocean) 100%);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(169, 38, 72, 0.28);
+      box-shadow: 0 4px 12px rgba(6, 91, 152, 0.28);
     }
 
     .role-btn:not(.active):hover {
-      color: var(--aurora-purple);
-      background: rgba(255, 255, 255, 0.6);
+      color: var(--arctic-royal);
+      background: rgba(255, 255, 255, 0.7);
     }
 
     .input-group {
@@ -248,7 +255,7 @@
       left: 15px;
       top: 50%;
       transform: translateY(-50%);
-      color: #887d99;
+      color: #6b8596;
       width: 17px;
       height: 17px;
       pointer-events: none;
@@ -257,7 +264,7 @@
       width: 100%;
       padding: 13px 42px 13px 44px;
       border-radius: 13px;
-      border: 1.5px solid #e5dfed;
+      border: 1.5px solid #d5e7f2;
       background: var(--input-bg);
       color: var(--text-dark);
       font-family: 'Poppins', sans-serif;
@@ -265,11 +272,11 @@
       outline: none;
       transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
-    .input-group input::placeholder { color: #958ba6; }
+    .input-group input::placeholder { color: #7e98a8; }
     .input-group input:focus {
-      border-color: var(--aurora-berry);
+      border-color: var(--arctic-cyan);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(169, 38, 72, 0.1);
+      box-shadow: 0 0 0 3px rgba(13, 184, 211, 0.14);
     }
 
     .toggle-pass {
@@ -279,13 +286,13 @@
       transform: translateY(-50%);
       background: none;
       border: none;
-      color: #887d99;
+      color: #6b8596;
       cursor: pointer;
       display: grid;
       place-items: center;
       padding: 4px;
     }
-    .toggle-pass:hover { color: var(--aurora-purple); }
+    .toggle-pass:hover { color: var(--arctic-royal); }
 
     .forgot-row {
       text-align: right;
@@ -298,21 +305,26 @@
       color: var(--muted);
       text-decoration: none;
     }
-    .forgot-row a:hover { color: var(--aurora-berry); }
+    .forgot-row a:hover { color: var(--arctic-ocean); }
 
     .btn-submit {
       width: 100%;
       padding: 13.5px;
       border-radius: 14px;
       border: none;
-      background: linear-gradient(135deg, var(--aurora-purple) 0%, var(--aurora-berry) 100%);
+      background: linear-gradient(135deg, var(--arctic-royal) 0%, var(--arctic-ocean) 100%);
       color: #ffffff;
       font-family: 'Lato', sans-serif;
       font-size: 14.5px;
       font-weight: 800;
       letter-spacing: 0.02em;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(169, 38, 72, 0.32);
+      box-shadow: 0 8px 22px rgba(6, 91, 152, 0.32);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn-submit:hover {
+      background: linear-gradient(135deg, var(--arctic-ocean) 0%, var(--arctic-cyan) 100%);
+      box-shadow: 0 10px 26px rgba(13, 184, 211, 0.4);
     }
 
     .divider {
@@ -321,12 +333,12 @@
       gap: 12px;
       margin: 20px 0 14px;
       font-size: 11.5px;
-      color: #887d99;
+      color: #6b8596;
     }
     .divider::before, .divider::after {
       content: '';
       flex: 1;
-      border-bottom: 1px dashed #dcd4e6;
+      border-bottom: 1px dashed #c8dfec;
     }
 
     .switch-btn {
@@ -334,8 +346,8 @@
       padding: 11px;
       border-radius: 12px;
       background: #ffffff;
-      border: 1.5px solid var(--aurora-purple);
-      color: var(--aurora-purple);
+      border: 1.5px solid var(--arctic-royal);
+      color: var(--arctic-royal);
       font-family: 'Lato', sans-serif;
       font-size: 13px;
       font-weight: 700;
@@ -343,7 +355,7 @@
       transition: background 0.2s, color 0.2s;
     }
     .switch-btn:hover {
-      background: var(--aurora-purple);
+      background: var(--arctic-royal);
       color: #ffffff;
     }
 
@@ -356,15 +368,15 @@
     }
     .status-msg.error {
       display: block;
-      background: rgba(169, 38, 72, 0.1);
-      border: 1px solid rgba(169, 38, 72, 0.35);
-      color: var(--aurora-berry);
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      color: #b91c1c;
     }
     .status-msg.success {
       display: block;
-      background: rgba(16, 135, 91, 0.1);
-      border: 1px solid rgba(16, 135, 91, 0.35);
-      color: #0e724d;
+      background: rgba(13, 184, 211, 0.14);
+      border: 1px solid rgba(13, 184, 211, 0.4);
+      color: var(--arctic-slate);
     }
 
     .back-home {
@@ -375,7 +387,7 @@
       color: var(--muted);
       text-decoration: none;
     }
-    .back-home:hover { color: var(--aurora-berry); }
+    .back-home:hover { color: var(--arctic-ocean); }
 
     .hidden { display: none !important; }
 
@@ -435,7 +447,7 @@
 
     <form id="authForm" method="POST" action="{{ route('login.attempt') }}">
       @csrf
-      <input type="hidden" name="role" id="roleInput" value="{{ old('role', 'seeker') }}" />
+      <input type="hidden" name="role" id="roleInput" value="{{ old('role', request('role') === 'employer' ? 'employer' : 'seeker') }}" />
       <input type="hidden" name="mode" id="modeInput" value="{{ old('mode', 'login') }}" />
       <!-- Input Nama Lengkap / Nama Perusahaan (Muncul saat Daftar) -->
       <div class="input-group hidden" id="nameGroup">
@@ -519,7 +531,7 @@
 
     // State awal dari server (supaya pilihan tetap ada setelah error validasi)
     let isRegisterMode = @json(old('mode') === 'register');
-    let selectedRole = @json(old('role', 'seeker')); // 'seeker' = Pencari Kerja, 'employer' = Penyedia Kerja (HR)
+    let selectedRole = @json(old('role', request('role') === 'employer' ? 'employer' : 'seeker')); // 'seeker' = Pencari Kerja, 'employer' = Penyedia Kerja (HR)
 
     const roleSeekerBtn = document.getElementById('roleSeekerBtn');
     const roleEmployerBtn = document.getElementById('roleEmployerBtn');
