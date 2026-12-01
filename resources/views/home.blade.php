@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RIPKI - Portal Resmi Lowongan Kerja & Rekrutmen Profesional Indonesia</title>
+  <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/favicon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
   <meta name="description" content="RIPKI (Rekrutmen & Informasi Profesional Karier Indonesia) - Dari Langkah Pertama Hingga Puncak Karier Impianmu. Menghubungkan talenta Indonesia dengan 8.200+ perusahaan terverifikasi.">
 
   <!-- Fonts: Anton, Archivo, JetBrains Mono, Montserrat, Poppins -->
@@ -88,23 +91,23 @@
       padding: 0;
     }
 
-    :root {
-      --ink: #111111;
+:root {
+      --ink: #193546;
       --white: #ffffff;
       
-      /* Brief Colors: Aurora Touch */
-      --aurora-purple: #382054;
-      --aurora-berry: #A92648;
-      --aurora-deep: #1e0e2e;
-      --aurora-light-purple: #5c358a;
-      --aurora-light-berry: #c93259;
-      --aurora-glow-soft: rgba(169, 38, 72, 0.18);
+      /* Arctic Depths Palette */
+      --aurora-purple: #065B98;
+      --aurora-berry: #1B7FDC;
+      --aurora-deep: #193546;
+      --aurora-light-purple: #1B7FDC;
+      --aurora-light-berry: #0DB8D3;
+      --aurora-glow-soft: rgba(13, 184, 211, 0.18);
 
-      --muted: #5d6270;
-      --muted-2: #6b6f78;
-      --wash: #FAF5F8;
-      --giant: #ece9f0;
-      --hairline: #e3dbe8;
+      --muted: #4b6475;
+      --muted-2: #587285;
+      --wash: #F2F9FC;
+      --giant: #e2eff5;
+      --hairline: #d4e6f0;
       --hl: 1;
     }
 
@@ -226,7 +229,7 @@
       width: calc(44 * var(--uc, 1px));
       height: calc(44 * var(--uc, 1px));
       border-radius: calc(12 * var(--uc, 1px));
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #193546 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
@@ -234,7 +237,7 @@
       font-family: 'Lato', sans-serif;
       font-weight: 800;
       font-size: calc(23 * var(--uc, 1px));
-      box-shadow: 0 4px 15px rgba(169, 38, 72, 0.35);
+      box-shadow: 0 4px 15px rgba(13, 184, 211, 0.35);
     }
 
     .logo-text {
@@ -388,15 +391,15 @@
     }
 
     .pill-btn.aurora-fill {
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #193546 100%);
       color: var(--white);
       border: none;
-      box-shadow: 0 4px 15px rgba(169, 38, 72, 0.3);
+      box-shadow: 0 4px 15px rgba(13, 184, 211, 0.3);
     }
 
     .pill-btn.aurora-fill:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(169, 38, 72, 0.45);
+      box-shadow: 0 8px 22px rgba(13, 184, 211, 0.45);
     }
 
     .pill-btn.aurora-outline {
@@ -462,7 +465,7 @@
       overflow: hidden;
       border-radius: calc(16 * var(--us, 1px));
       background: var(--aurora-deep);
-      box-shadow: 0 15px 35px rgba(56, 32, 84, 0.15);
+      box-shadow: 0 15px 35px rgba(6, 91, 152, 0.15);
       pointer-events: auto;
     }
 
@@ -511,7 +514,7 @@
       line-height: 1.65;
       color: var(--muted-2);
       background: rgba(250, 249, 252, 0.7);
-      border: 1px solid rgba(56, 32, 84, 0.08);
+      border: 1px solid rgba(6, 91, 152, 0.08);
       border-radius: calc(16 * var(--us, 1px));
       padding: calc(22 * var(--us, 1px));
     }
@@ -613,7 +616,7 @@
       height: 100vh;
       height: 100lvh;
       overflow: hidden;
-      background: linear-gradient(180deg, #FFFFFF 0%, #FAF5FA 65%, #F3E5EF 100%);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FC 65%, #E0F3FA 100%);
     }
 
     #runnerCanvas {
@@ -638,10 +641,10 @@
       text-transform: uppercase;
       color: var(--aurora-purple);
       background: rgba(255, 255, 255, 0.95);
-      border: 1.5px solid rgba(169, 38, 72, 0.35);
+      border: 1.5px solid rgba(13, 184, 211, 0.35);
       padding: calc(8 * var(--u, 1px)) calc(22 * var(--u, 1px));
       border-radius: 999px;
-      box-shadow: 0 4px 20px rgba(56, 32, 84, 0.1);
+      box-shadow: 0 4px 20px rgba(6, 91, 152, 0.1);
       z-index: 4;
       white-space: nowrap;
       transition: all .3s;
@@ -655,7 +658,7 @@
       font-weight: 900;
       font-size: calc(260 * var(--u, 1px));
       line-height: .8;
-      color: rgba(56, 32, 84, 0.09);
+      color: rgba(6, 91, 152, 0.09);
       letter-spacing: .02em;
       white-space: nowrap;
       text-transform: uppercase;
@@ -676,8 +679,8 @@
       background: rgba(255, 255, 255, 0.95);
       padding: 8px 18px;
       border-radius: 999px;
-      border: 1.5px solid rgba(169, 38, 72, 0.25);
-      box-shadow: 0 4px 15px rgba(169, 38, 72, 0.12);
+      border: 1.5px solid rgba(13, 184, 211, 0.25);
+      box-shadow: 0 4px 15px rgba(13, 184, 211, 0.12);
       z-index: 4;
       opacity: var(--ph, 1);
     }
@@ -688,11 +691,11 @@
       top: var(--edge-px, 500px);
       right: 0;
       bottom: 0;
-      background: linear-gradient(180deg, #180a26 0%, #29123d 100%);
+      background: linear-gradient(180deg, #180a26 0%, #0f2433 100%);
       color: var(--white);
       z-index: 3;
       overflow: hidden;
-      border-top: 2px solid rgba(169, 38, 72, 0.4);
+      border-top: 2px solid rgba(13, 184, 211, 0.4);
     }
 
     .services-strip {
@@ -758,8 +761,8 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: .08em;
-      color: #ffd4e0;
-      background: rgba(169, 38, 72, 0.4);
+      color: #0DB8D3;
+      background: rgba(13, 184, 211, 0.4);
       padding: 3px 8px;
       border-radius: 6px;
       margin-bottom: calc(12 * var(--u, 1px));
@@ -768,7 +771,7 @@
     .service-icon {
       width: calc(36 * var(--u, 1px));
       height: calc(36 * var(--u, 1px));
-      stroke: #ffd4e0;
+      stroke: #0DB8D3;
       stroke-width: 1.5;
       stroke-linecap: round;
       stroke-linejoin: round;
@@ -794,13 +797,13 @@
       color: rgba(255, 255, 255, 0.7);
     }
 
-    .services-pill {
+.services-pill {
       position: absolute;
       bottom: calc(28 * var(--u, 1px));
       left: 50%;
       transform: translateX(-50%);
-      border: 1.5px solid var(--aurora-berry);
-      background: rgba(169, 38, 72, 0.85);
+      border: 1.5px solid #0DB8D3;
+      background: linear-gradient(135deg, #065B98 0%, #1B7FDC 100%);
       backdrop-filter: blur(8px);
       border-radius: 999px;
       padding: calc(10 * var(--u, 1px)) calc(24 * var(--u, 1px));
@@ -813,14 +816,15 @@
       text-decoration: none;
       z-index: 4;
       opacity: 1;
-      box-shadow: 0 4px 20px rgba(169, 38, 72, 0.4);
+      box-shadow: 0 4px 20px rgba(13, 184, 211, 0.35);
       transition: all .3s;
     }
 
     .services-pill:hover {
-      background: var(--aurora-berry);
+      background: #0DB8D3;
+      color: #193546;
       transform: translateX(-50%) translateY(-2px);
-      box-shadow: 0 8px 25px rgba(169, 38, 72, 0.6);
+      box-shadow: 0 8px 25px rgba(13, 184, 211, 0.6);
     }
 
     /* ================= SECTION 4: TRANSITION GATEWAY ================= */
@@ -839,8 +843,8 @@
       gap: 8px;
       padding: 8px 20px;
       border-radius: 999px;
-      background: rgba(169, 38, 72, 0.28);
-      border: 1px solid rgba(169, 38, 72, 0.55);
+      background: rgba(13, 184, 211, 0.28);
+      border: 1px solid rgba(13, 184, 211, 0.55);
       font-family: 'Lato', sans-serif;
       font-weight: 700;
       font-size: 11px;
@@ -888,8 +892,8 @@
     .portal-search-box {
       background: #ffffff;
       border-radius: 24px;
-      box-shadow: 0 15px 40px -10px rgba(56, 32, 84, 0.12);
-      border: 1px solid rgba(56, 32, 84, 0.1);
+      box-shadow: 0 15px 40px -10px rgba(6, 91, 152, 0.12);
+      border: 1px solid rgba(6, 91, 152, 0.1);
       padding: 26px 30px;
       margin-top: -45px;
       position: relative;
@@ -951,7 +955,7 @@
     .p-field:focus-within {
       border-color: var(--aurora-berry);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(169, 38, 72, 0.1);
+      box-shadow: 0 0 0 3px rgba(13, 184, 211, 0.1);
     }
 
     .p-field label {
@@ -976,7 +980,7 @@
 
     .p-search-btn {
       height: 54px;
-      background: linear-gradient(135deg, #382054 0%, #A92648 100%);
+      background: linear-gradient(135deg, #065B98 0%, #193546 100%);
       color: #ffffff;
       border: none;
       border-radius: 14px;
@@ -988,13 +992,13 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 8px 25px -4px rgba(169, 38, 72, 0.35);
+      box-shadow: 0 8px 25px -4px rgba(13, 184, 211, 0.35);
       transition: all .3s;
     }
 
     .p-search-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 28px -4px rgba(169, 38, 72, 0.5);
+      box-shadow: 0 12px 28px -4px rgba(13, 184, 211, 0.5);
     }
 
     /* Lowongan Kerja Cards Grid */
@@ -1010,7 +1014,7 @@
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid #ebe6f2;
-      box-shadow: 0 6px 20px -4px rgba(56, 32, 84, 0.05);
+      box-shadow: 0 6px 20px -4px rgba(6, 91, 152, 0.05);
       display: flex;
       flex-direction: column;
       transition: all .3s ease;
@@ -1018,7 +1022,7 @@
 
     .j-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 18px 35px -8px rgba(56, 32, 84, 0.12);
+      box-shadow: 0 18px 35px -8px rgba(6, 91, 152, 0.12);
       border-color: #d1b8e8;
     }
 
@@ -1053,7 +1057,7 @@
     }
 
     .j-badge.bumn {
-      background: #382054;
+      background: #065B98;
       color: #fff;
     }
 
@@ -1063,7 +1067,7 @@
     }
 
     .j-badge.pro {
-      background: #A92648;
+      background: #193546;
       color: #fff;
     }
 
@@ -1149,7 +1153,7 @@
 
     .employer-banner {
       margin-top: 80px;
-      background: linear-gradient(135deg, #2a1542 0%, #382054 50%, #701c34 100%);
+      background: linear-gradient(135deg, #2a1542 0%, #065B98 50%, #701c34 100%);
       border-radius: 28px;
       padding: 45px 40px;
       color: #ffffff;
@@ -1157,7 +1161,7 @@
       grid-template-columns: 1fr auto;
       gap: 30px;
       align-items: center;
-      box-shadow: 0 15px 40px rgba(56, 32, 84, 0.2);
+      box-shadow: 0 15px 40px rgba(6, 91, 152, 0.2);
     }
 
     
@@ -1167,7 +1171,7 @@
     .mobile-burger-btn {
       display: none;
       background: #FAF9FC;
-      border: 1px solid rgba(56, 32, 84, 0.15);
+      border: 1px solid rgba(6, 91, 152, 0.15);
       border-radius: 10px;
       width: 40px;
       height: 40px;
@@ -1523,17 +1527,17 @@
         <a href="#services" class="drawer-link" style="font-family: 'Lato', sans-serif; font-size: 18px; font-weight: 700; color: #fff; text-decoration: none; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">
           <i class="fa-solid fa-person-running" style="color: var(--aurora-berry); width: 26px;"></i> Ekosistem & Kategori
         </a>
-        <a href="{{ route('loker') }}" class="drawer-link" style="font-family: 'Lato', sans-serif; font-size: 18px; font-weight: 700; color: #ffd4e0; text-decoration: none; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+        <a href="{{ route('loker') }}" class="drawer-link" style="font-family: 'Lato', sans-serif; font-size: 18px; font-weight: 700; color: #0DB8D3; text-decoration: none; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">
           <i class="fa-solid fa-briefcase" style="color: var(--aurora-berry); width: 26px;"></i> Cari Lowongan (45K+)
         </a>
-        <a href="#employer" class="drawer-link" style="font-family: 'Lato', sans-serif; font-size: 18px; font-weight: 700; color: #fff; text-decoration: none;">
+        <a href="{{ route('hr.entry') }}" class="drawer-link" style="font-family: 'Lato', sans-serif; font-size: 18px; font-weight: 700; color: #fff; text-decoration: none;">
           <i class="fa-solid fa-building" style="color: var(--aurora-berry); width: 26px;"></i> Untuk Perusahaan / HR
         </a>
       </nav>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 30px;">
-      <a href="{{ route('loker') }}" class="drawer-link" style="text-align: center; background: linear-gradient(135deg, #382054, #A92648); color: #fff; padding: 14px; border-radius: 14px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none;">
+      <a href="{{ route('loker') }}" class="drawer-link" style="text-align: center; background: linear-gradient(135deg, #065B98, #193546); color: #fff; padding: 14px; border-radius: 14px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 14px; text-decoration: none;">
         Cari Lowongan Kerja Sekarang
       </a>
       <p style="text-align: center; font-size: 11px; color: rgba(255,255,255,0.5);">© 2026 RIPKI Indonesia. 100% Bebas Biaya.</p>
@@ -1551,7 +1555,7 @@
         <!-- Logo RIPKI (New Growth Arrow Logo) + Mobile Hamburger Button -->
         <div class="hero-logo ent">
           <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">
-            <div class="logo-img-wrapper" style="width: calc(44 * var(--uc, 1px)); height: calc(44 * var(--uc, 1px)); display: flex; align-items: center; justify-content: center; background: #ffffff; border-radius: calc(12 * var(--uc, 1px)); box-shadow: 0 4px 15px rgba(56, 32, 84, 0.12); border: 1px solid rgba(56, 32, 84, 0.08); padding: 5px;">
+            <div class="logo-img-wrapper" style="width: calc(44 * var(--uc, 1px)); height: calc(44 * var(--uc, 1px)); display: flex; align-items: center; justify-content: center; background: #ffffff; border-radius: calc(12 * var(--uc, 1px)); box-shadow: 0 4px 15px rgba(6, 91, 152, 0.12); border: 1px solid rgba(6, 91, 152, 0.08); padding: 5px;">
               <img src="{{ asset('assets/logo-growth.png') }}" alt="RIPKI Logo" style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <div>
@@ -1590,7 +1594,7 @@
           <div class="btns">
             <a href="{{ route('loker') }}" class="pill-btn aurora-fill ent">CARI LOWONGAN KERJA</a>
             <a href="#services" class="pill-btn aurora-outline ent">EKSPLOR BIDANG KARIER</a>
-            <a href="#employer" class="pill-btn portal-btn ent">PASANG LOKER (HR)</a>
+            <a href="{{ route('hr.entry') }}" class="pill-btn portal-btn ent">PASANG LOKER (HR)</a>
           </div>
         </div>
       </div>
@@ -1624,7 +1628,7 @@
         <div class="links-row">
           <a href="{{ route('loker') }}"><i class="fa-solid fa-arrow-right text-xs" style="color: var(--aurora-berry);"></i> Eksplor 45.000+ Loker Aktif</a>
           <a href="#services"><i class="fa-solid fa-arrow-right text-xs" style="color: var(--aurora-berry);"></i> Kategori Profesi Unggulan</a>
-          <a href="#employer" style="color: var(--aurora-berry);"><i class="fa-solid fa-building text-xs"></i> Portal Khusus Perusahaan & HR</a>
+          <a href="{{ route('hr.entry') }}" style="color: var(--aurora-berry);"><i class="fa-solid fa-building text-xs"></i> Portal Khusus Perusahaan & HR</a>
         </div>
       </div>
 
@@ -1686,35 +1690,35 @@
 
           <div class="service-card">
             <div class="service-badge">12.400+ POSISI AKTIF</div>
-            <svg class="service-icon" viewBox="0 0 38 38"><path d="M6 10 H32 V26 H6 Z M13 32 H25 M19 26 V32 M12 16 L16 20 L12 24 M19 24 H25"/></svg>
+       <img src="{{ asset('assets/iconIT.png') }}" alt="Teknologi & IT" class="service-icon" style="object-fit: contain;">
             <div class="service-title">TEKNOLOGI /<br>& IT DIGITAL</div>
             <div class="service-body">Software Engineer, Cloud Architect, Cybersecurity, Data Analyst, dan AI Product Specialist.</div>
           </div>
 
           <div class="service-card">
             <div class="service-badge">8.600+ POSISI AKTIF</div>
-            <svg class="service-icon" viewBox="0 0 38 38"><path d="M5 14 L19 6 L33 14 M8 14 V28 M15 14 V28 M23 14 V28 M30 14 V28 M5 28 H33 M3 32 H35"/></svg>
+            <img src="{{ asset('assets/iconbank.png') }}" alt="BUMN & Perbankan" class="service-icon" style="object-fit: contain;">
             <div class="service-title">BUMN /<br>& PERBANKAN</div>
             <div class="service-body">Officer Development Program (ODP), Risk Analyst, Corporate Finance, dan Branch Management.</div>
           </div>
 
           <div class="service-card">
             <div class="service-badge">9.100+ POSISI AKTIF</div>
-            <svg class="service-icon" viewBox="0 0 38 38"><path d="M4 22 L16 19 L28 6 L32 8 L24 21 L34 23 L31 27 L22 25 L16 32 L12 31 L14 24 Z"/></svg>
+            <img src="{{ asset('assets/iconsupply.png') }}" alt="Supply Chain & Logistik" class="service-icon" style="object-fit: contain;">
             <div class="service-title">SUPPLY CHAIN /<br>& LOGISTIK</div>
             <div class="service-body">Fleet Operation Lead, Export-Import Specialist, Procurement Manager, dan Warehouse Superintendent.</div>
           </div>
 
           <div class="service-card">
             <div class="service-badge">11.200+ POSISI AKTIF</div>
-            <svg class="service-icon" viewBox="0 0 38 38"><path d="M6 30 L14 20 L22 25 L32 10 M32 10 H24 M32 10 V18"/></svg>
+            <img src="{{ asset('assets/iconmarket.png') }}" alt="Sales & Marketing" class="service-icon" style="object-fit: contain;">
             <div class="service-title">SALES, BRAND /<br>& MARKETING</div>
             <div class="service-body">Growth Marketing Lead, Key Account Executive, Brand Strategist, dan Commercial Business Development.</div>
           </div>
 
           <div class="service-card">
             <div class="service-badge">4.200+ POSISI AKTIF</div>
-            <svg class="service-icon" viewBox="0 0 38 38"><path d="M19 6 L23 14 L32 15 L26 21 L27 30 L19 25 L11 30 L12 21 L6 15 L15 14 Z"/></svg>
+            <img src="{{ asset('assets/iconstar.png') }}" alt="Manajerial & Eksekutif" class="service-icon" style="object-fit: contain;">
             <div class="service-title">MANAJERIAL /<br>& EKSEKUTIF</div>
             <div class="service-body">General Manager, C-Level, HR Director, Head of Legal, dan VP Corporate Governance.</div>
           </div>
@@ -1817,7 +1821,7 @@
       window.addEventListener('DOMContentLoaded', updateUnits);
       updateUnits();
 
-      // 2. Glitch reveal using Aurora palette shadows (#A92648 & #382054)
+      // 2. Glitch reveal using Aurora palette shadows (#193546 & #065B98)
       function glitchReveal(el, delay = 0) {
         if (isReduced) {
           el.classList.remove('ent');
@@ -1965,10 +1969,10 @@
 
         // 1. Aurora Haze
         const haze = ctx.createRadialGradient(cx - 0.05 * R, cy + 0.08 * R, 0.9 * R, cx - 0.05 * R, cy + 0.08 * R, 1.5 * R);
-        haze.addColorStop(0, 'rgba(169, 38, 72, 0.45)');
-        haze.addColorStop(0.2, 'rgba(56, 32, 84, 0.28)');
-        haze.addColorStop(0.5, 'rgba(169, 38, 72, 0.12)');
-        haze.addColorStop(1, 'rgba(250, 245, 248, 0)');
+        haze.addColorStop(0, 'rgba(13, 184, 211, 0.45)');
+        haze.addColorStop(0.2, 'rgba(6, 91, 152, 0.28)');
+        haze.addColorStop(0.5, 'rgba(13, 184, 211, 0.12)');
+        haze.addColorStop(1, 'rgba(240, 249, 252, 0)');
         ctx.fillStyle = haze;
         ctx.fillRect(0, 0, w, h);
 
@@ -1988,9 +1992,9 @@
 
         // 3. Inner shading
         const innerShade = ctx.createRadialGradient(cx, cy, 0.8 * R, cx, cy, R);
-        innerShade.addColorStop(0, 'rgba(169, 38, 72, 0)');
-        innerShade.addColorStop(0.75, 'rgba(56, 32, 84, 0.12)');
-        innerShade.addColorStop(1, 'rgba(169, 38, 72, 0.38)');
+        innerShade.addColorStop(0, 'rgba(13, 184, 211, 0)');
+        innerShade.addColorStop(0.75, 'rgba(6, 91, 152, 0.12)');
+        innerShade.addColorStop(1, 'rgba(13, 184, 211, 0.38)');
         ctx.fillStyle = innerShade;
         ctx.fill();
 
@@ -2040,7 +2044,7 @@
           if (arcProgress <= 0) return;
 
           ctx.beginPath();
-          ctx.strokeStyle = 'rgba(169, 38, 72, 0.85)';
+          ctx.strokeStyle = 'rgba(13, 184, 211, 0.85)';
           ctx.lineWidth = Math.max(1, 1.25 * (isMobile ? 0.8 : uv));
 
           let started = false;
@@ -2082,7 +2086,7 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(169, 38, 72, 0.4)';
+        ctx.strokeStyle = 'rgba(13, 184, 211, 0.4)';
         ctx.lineWidth = Math.max(1, 1.4 * (isMobile ? 0.8 : uv));
         ctx.stroke();
 
@@ -2113,7 +2117,7 @@
 
             ctx.beginPath();
             ctx.arc(px, py, pinR, 0, Math.PI * 2);
-            ctx.fillStyle = '#A92648';
+            ctx.fillStyle = '#193546';
             ctx.fill();
             ctx.lineWidth = 1.5;
             ctx.strokeStyle = '#ffffff';
@@ -2122,7 +2126,7 @@
             // Pulse ring
             ctx.beginPath();
             ctx.arc(px, py, pinR * 1.8, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(169, 38, 72, 0.35)';
+            ctx.strokeStyle = 'rgba(13, 184, 211, 0.35)';
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -2133,7 +2137,7 @@
             ctx.beginPath();
             ctx.moveTo(px, py);
             ctx.lineTo(targetX, targetY);
-            ctx.strokeStyle = 'rgba(169, 38, 72, 0.5)';
+            ctx.strokeStyle = 'rgba(13, 184, 211, 0.5)';
             ctx.lineWidth = 1;
             ctx.stroke();
 
@@ -2164,22 +2168,22 @@
               ctx.rect(badgeX, badgeY, badgeW, badgeH);
             }
             ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-            ctx.shadowColor = 'rgba(56, 32, 84, 0.18)';
+            ctx.shadowColor = 'rgba(6, 91, 152, 0.18)';
             ctx.shadowBlur = 6;
             ctx.shadowOffsetY = 2;
             ctx.fill();
             ctx.shadowColor = 'transparent';
-            ctx.strokeStyle = 'rgba(169, 38, 72, 0.25)';
+            ctx.strokeStyle = 'rgba(13, 184, 211, 0.25)';
             ctx.lineWidth = 1;
             ctx.stroke();
 
             ctx.font = `900 ${titleSize}px 'Lato', sans-serif`;
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#382054';
+            ctx.fillStyle = '#065B98';
             ctx.fillText(titleText, badgeX + 7, badgeY + titleSize + 2);
 
             ctx.font = `600 ${subSize}px 'Poppins', sans-serif`;
-            ctx.fillStyle = '#A92648';
+            ctx.fillStyle = '#193546';
             ctx.fillText(subText, badgeX + 7, badgeY + titleSize + subSize + 5);
 
             ctx.restore();
@@ -2222,7 +2226,7 @@
           const Ry = 0.72 * vh;
           const centerY = drawnEdge * vh - Ry;
 
-          hz.style.background = `radial-gradient(${Rx}px ${Ry}px at 50% ${centerY}px, rgba(255,255,255,0) 0px, rgba(251,245,248,0) ${0.985 * Rx}px, rgba(230,190,215,0.6) ${1.00 * Rx}px, #c8688a ${1.06 * Rx}px, #A92648 ${1.14 * Rx}px, #382054 ${1.236 * Rx}px, #702652 ${1.32 * Rx}px, #b45377 ${1.42 * Rx}px, #ecdbe6 ${1.53 * Rx}px, #ffffff ${1.65 * Rx}px)`;
+          hz.style.background = `radial-gradient(${Rx}px ${Ry}px at 50% ${centerY}px, rgba(255,255,255,0) 0px, rgba(251,245,248,0) ${0.985 * Rx}px, rgba(13, 184, 211,0.6) ${1.00 * Rx}px, #0DB8D3 ${1.06 * Rx}px, #193546 ${1.14 * Rx}px, #065B98 ${1.236 * Rx}px, #065B98 ${1.32 * Rx}px, #0DB8D3 ${1.42 * Rx}px, #ecdbe6 ${1.53 * Rx}px, #ffffff ${1.65 * Rx}px)`;
         }
 
         const k = Math.max(0, Math.min(1, (0.95 - e) / 0.42));
@@ -2342,7 +2346,7 @@
             grow: 0.8 + Math.random() * 1.2,
             life: 1.0,
             decay: 0.016 + Math.random() * 0.015,
-            shade: Math.random() > 0.4 ? 'rgba(56, 32, 84, ' : 'rgba(169, 38, 72, '
+            shade: Math.random() > 0.4 ? 'rgba(6, 91, 152, ' : 'rgba(13, 184, 211, '
           });
         }
         // Spawn explosive blast lines
@@ -2506,7 +2510,7 @@
 
         // Wind Speed Streaks (horizontal motion)
         const streakSpeedMultiplier = 1 + q * 2.8;
-        rCtx.strokeStyle = 'rgba(169, 38, 72, 0.22)';
+        rCtx.strokeStyle = 'rgba(13, 184, 211, 0.22)';
         rCtx.lineWidth = 1.8;
         for (let i = 0; i < speedStreaks.length; i++) {
           const s = speedStreaks[i];
@@ -2537,21 +2541,21 @@
         rCtx.beginPath();
         rCtx.moveTo(0, groundY);
         rCtx.lineTo(w, groundY);
-        rCtx.strokeStyle = '#A92648';
+        rCtx.strokeStyle = '#193546';
         rCtx.lineWidth = 3.5;
         rCtx.stroke();
 
         const groundGrad = rCtx.createLinearGradient(0, groundY, 0, groundY + 36);
-        groundGrad.addColorStop(0, 'rgba(169, 38, 72, 0.18)');
-        groundGrad.addColorStop(1, 'rgba(56, 32, 84, 0)');
+        groundGrad.addColorStop(0, 'rgba(13, 184, 211, 0.18)');
+        groundGrad.addColorStop(1, 'rgba(6, 91, 152, 0)');
         rCtx.fillStyle = groundGrad;
         rCtx.fillRect(0, groundY, w, 36);
 
         // 2. STAGES & PHASES (Original 3 core phases)
         const phaseNames = [
-          '<i class="fa-solid fa-person-falling" style="color: #A92648;"></i> FASE 1: MELANGKAH & TERJUN KE TANTANGAN BARU',
-          '<i class="fa-solid fa-bolt" style="color: #A92648;"></i> FASE 2: MENDARAT TEGAK DI JALUR PROFESIONAL',
-          '<i class="fa-solid fa-person-running" style="color: #A92648;"></i> FASE 3: BERLARI KENCANG MENUJU PUNCAK KARIER IMPIAN'
+          '<i class="fa-solid fa-person-falling" style="color: #193546;"></i> FASE 1: MELANGKAH & TERJUN KE TANTANGAN BARU',
+          '<i class="fa-solid fa-bolt" style="color: #193546;"></i> FASE 2: MENDARAT TEGAK DI JALUR PROFESIONAL',
+          '<i class="fa-solid fa-person-running" style="color: #193546;"></i> FASE 3: BERLARI KENCANG MENUJU PUNCAK KARIER IMPIAN'
         ];
 
         let phaseIdx = 0;
@@ -2565,7 +2569,7 @@
           rCtx.save();
           rCtx.beginPath();
           rCtx.ellipse(sx, sy, sw * charScale, (sw * 0.24) * charScale, 0, 0, Math.PI * 2);
-          rCtx.fillStyle = `rgba(30, 14, 46, ${Math.max(0, Math.min(0.65, op))})`;
+          rCtx.fillStyle = `rgba(25, 53, 70, ${Math.max(0, Math.min(0.65, op))})`;
           rCtx.fill();
           rCtx.restore();
         }
@@ -2583,7 +2587,7 @@
           rotAngle = Math.PI * 0.28;
 
           // Diagonal wind streaks from top-left trailing behind diver
-          rCtx.strokeStyle = 'rgba(169, 38, 72, 0.4)';
+          rCtx.strokeStyle = 'rgba(13, 184, 211, 0.4)';
           rCtx.lineWidth = 2.2;
           for (let s = 0; s < 5; s++) {
             const ox = charX - 35 - s * 16;
@@ -2617,9 +2621,9 @@
             const smR = (14 + sm * 9 + Math.sin(now * 0.01 + sm) * 4) * charScale;
             rCtx.beginPath();
             rCtx.arc(smX, smY, smR, 0, Math.PI * 2);
-            rCtx.fillStyle = 'rgba(169, 38, 72, 0.16)';
+            rCtx.fillStyle = 'rgba(13, 184, 211, 0.16)';
             rCtx.fill();
-            rCtx.strokeStyle = 'rgba(56, 32, 84, 0.2)';
+            rCtx.strokeStyle = 'rgba(6, 91, 152, 0.2)';
             rCtx.lineWidth = 1.2;
             rCtx.stroke();
           }
@@ -2644,7 +2648,7 @@
           rCtx.save();
           rCtx.beginPath();
           rCtx.ellipse(charX, groundY, shockR, shockR * 0.26, 0, 0, Math.PI * 2);
-          rCtx.strokeStyle = `rgba(169, 38, 72, ${1 - st})`;
+          rCtx.strokeStyle = `rgba(13, 184, 211, ${1 - st})`;
           rCtx.lineWidth = 3.5;
           rCtx.stroke();
           rCtx.restore();
@@ -2664,57 +2668,66 @@
           drawShadow(charX, groundY, 44, 0.6);
           currentSkel = interpolateSkeleton(KEYFRAMES[3], KEYFRAMES[4], st);
 
-        } else if (q < 0.80) {
-          // --- FASE 5: ACCELERATION STRIDE ---
+} else if (q < 0.72) {
+          // --- FASE 5: EXPLOSIVE CROUCH PUSH-OFF (TOLAKAN DARI JONGKOK) ---
           phaseIdx = 2;
-          const t = (q - 0.64) / (0.80 - 0.64);
+          const t = (q - 0.64) / (0.72 - 0.64);
           const st = smoothStep(t);
-          charX = (w * 0.46) + (w * 0.04) * st;
+          charX = (w * 0.46) + (w * 0.02) * st;
           charY = groundY;
           rotAngle = 0;
 
-          if (now - lastDustSpawn > 180) {
+          if (now - lastDustSpawn > 120) {
             lastDustSpawn = now;
-            spawnFootDust(charX - 10, groundY, 1.2);
+            spawnFootDust(charX - 14, groundY, 1.5);
           }
 
           drawShadow(charX, groundY, 42, 0.55);
-          currentSkel = interpolateSkeleton(KEYFRAMES[4], KEYFRAMES[5], st);
+          // Transisi mulus dari pose jongkok (KEYFRAMES[4]) ke pose awal sprint rendah (sprintEase = 0)
+          const startSprintSkel = computeRunningSkeleton(0.4, 0);
+          currentSkel = interpolateSkeleton(KEYFRAMES[4], startSprintSkel, st);
 
-        } else {
-          // --- FASE 6: FULL ATHLETIC SPRINT (RUNNING TO RIGHT, BUNGKUK KE KIRI) ---
+} else {
+          // --- FASE 6: FULL ATHLETIC SPRINT ---
           phaseIdx = 2;
-          const t = (q - 0.80) / 0.20;
-          charX = (w * 0.48) + (w * 0.03) * Math.sin(t * Math.PI * 4);
+          const t = (q - 0.72) / 0.28;
+          const launchT = Math.min(1, t / 0.22);
+          const sprintEase = 1 - Math.pow(1 - launchT, 2);
+
+          charX = (w * 0.48) + (w * 0.025) * Math.sin(t * Math.PI * 6);
           charY = groundY;
           rotAngle = 0;
 
-          const runSpeed = Math.max(1.5, smoothedSpeed * 0.09);
-          runCycleTime += 0.075 * runSpeed;
+          // Kecepatan dasar dibuat tinggi konstan (0.24) agar tetap sprint kencang meski user berhenti scroll
+          const boost = Math.min(0.14, smoothedSpeed * 0.004);
+          runCycleTime += 0.24 + boost;
           const cycle = runCycleTime % (Math.PI * 2);
 
-          const bounce = Math.sin(cycle * 2) * 5.0;
+          // Efek tubuh sedikit melayang saat langkah sprint
+          const bounce = -Math.abs(Math.sin(cycle)) * 7;
 
-          if (Math.sin(cycle) > 0.90 && now - lastDustSpawn > 140) {
+          if (Math.abs(Math.sin(cycle)) > 0.92 && now - lastDustSpawn > 90) {
             lastDustSpawn = now;
-            spawnFootDust(charX - 22, groundY, 1.4);
+            spawnFootDust(charX - 24, groundY, 1.6);
           }
 
-          drawShadow(charX, groundY, 40 + Math.abs(bounce) * 1.8, 0.55);
+          drawShadow(charX, groundY, 42 + bounce * 1.2, 0.55);
 
-          currentSkel = computeRunningSkeleton(cycle);
+          currentSkel = computeRunningSkeleton(cycle, sprintEase);
           currentSkel.pelvis[1] += bounce;
-          currentSkel.chest[1] += bounce * 0.8;
-          currentSkel.head[1] += bounce * 0.7;
-          currentSkel.spineCtrl[1] += bounce * 0.8;
+          currentSkel.chest[1] += bounce * 0.85;
+          currentSkel.head[1] += bounce * 0.75;
+          currentSkel.spineCtrl[1] += bounce * 0.85;
 
           // Aurora Motion Blur / Speed Ghosts behind runner
-          rCtx.save();
-          rCtx.translate(charX - 30, groundY + bounce * 0.5);
-          rCtx.scale(charScale * 0.97, charScale * 0.97);
-          rCtx.globalAlpha = 0.22;
-          drawSkeletalFigure(computeRunningSkeleton(cycle - 0.35), '#A92648', '#382054');
-          rCtx.restore();
+          for (let g = 2; g >= 1; g--) {
+            rCtx.save();
+            rCtx.translate(charX - g * 24, groundY + bounce * 0.5);
+            rCtx.scale(charScale * (1 - g * 0.02), charScale * (1 - g * 0.02));
+            rCtx.globalAlpha = 0.14 * (3 - g);
+            drawSkeletalFigure(computeRunningSkeleton(cycle - g * 0.45, sprintEase), '#193546', '#065B98');
+            rCtx.restore();
+          }
         }
 
         if (currentSkel) {
@@ -2724,7 +2737,7 @@
           if (rotAngle !== 0) {
             rCtx.rotate(rotAngle);
           }
-          drawSkeletalFigure(currentSkel, '#1E0E2E', '#A92648');
+          drawSkeletalFigure(currentSkel, '#193546', '#193546');
           rCtx.restore();
         }
 
@@ -2746,7 +2759,7 @@
           rCtx.arc(c.x, c.y, c.r * charScale, 0, Math.PI * 2);
           rCtx.fillStyle = c.shade + (c.life * 0.4) + ')';
           rCtx.fill();
-          rCtx.strokeStyle = `rgba(30, 14, 46, ${c.life * 0.55})`;
+          rCtx.strokeStyle = `rgba(25, 53, 70, ${c.life * 0.55})`;
           rCtx.lineWidth = 1.6;
           rCtx.stroke();
           rCtx.restore();
@@ -2763,7 +2776,7 @@
           rCtx.beginPath();
           rCtx.moveTo(s.x1, s.y1);
           rCtx.lineTo(s.x2, s.y2);
-          rCtx.strokeStyle = `rgba(169, 38, 72, ${s.life * 0.9})`;
+          rCtx.strokeStyle = `rgba(13, 184, 211, ${s.life * 0.9})`;
           rCtx.lineWidth = 2.5 * s.life;
           rCtx.stroke();
           rCtx.restore();
@@ -2784,9 +2797,9 @@
           rCtx.save();
           rCtx.beginPath();
           rCtx.arc(d.x, d.y, d.r * charScale, 0, Math.PI * 2);
-          rCtx.fillStyle = `rgba(169, 38, 72, ${d.life * 0.32})`;
+          rCtx.fillStyle = `rgba(13, 184, 211, ${d.life * 0.32})`;
           rCtx.fill();
-          rCtx.strokeStyle = `rgba(30, 14, 46, ${d.life * 0.4})`;
+          rCtx.strokeStyle = `rgba(25, 53, 70, ${d.life * 0.4})`;
           rCtx.lineWidth = 1;
           rCtx.stroke();
           rCtx.restore();
@@ -2799,73 +2812,116 @@
         rCtx.restore();
       }
 
-      // Natural athletic running gait: running towards RIGHT, back hunched to LEFT (bungkuk ke kiri)
-      function computeRunningSkeleton(cycle) {
-        const legSwing = Math.sin(cycle);
-        const armSwing = Math.cos(cycle);
+// Explosive Sprint Kinematics: starts low from crouch (sprintEase 0 -> 1) into aggressive forward sprint
+      function computeRunningSkeleton(cycle, sprintEase = 1) {
+        // Sudut condong tubuh: saat tolakan dari jongkok condong 42 derajat (0.74 rad),
+        // lalu stabil di sudut sprint agresif 26 derajat (0.45 rad)
+        const lean = 0.74 - sprintEase * 0.29;
 
-        // Head and chest upright/slightly forward, back arched convexly to the LEFT (-x)
-        const pelvis = [-4, -32];
-        const spineCtrl = [-15, -50]; // PUNGGUNG BUNGKUK KE KIRI!
-        const chest = [12, -66];
-        const head = [24, -82, 15];
+        const pelvisY = -30 - sprintEase * 3;
+        const pelvis = [-2, pelvisY];
 
-        // Front Arm (Right Arm - pumps forward and up)
-        const rElbowX = 12 + armSwing * 22;
-        const rElbowY = -48 + (armSwing < 0 ? 6 : -2);
-        const rHandX = rElbowX + 18 + armSwing * 12;
-        const rHandY = rElbowY - 14 - Math.max(0, armSwing) * 8;
+        const chest = [
+          pelvis[0] + Math.sin(lean) * 35,
+          pelvis[1] - Math.cos(lean) * 35
+        ];
+        const spineCtrl = [
+          (pelvis[0] + chest[0]) * 0.5 - 2,
+          (pelvis[1] + chest[1]) * 0.5 - 1
+        ];
+        const head = [chest[0] + 11, chest[1] - 15, 14.5];
 
-        // Back Arm (Left Arm - swings backward and slightly up)
-        const lElbowX = 8 - armSwing * 24;
-        const lElbowY = -50 + (armSwing > 0 ? 6 : -2);
-        const lHandX = lElbowX - 16 - Math.max(0, armSwing) * 10;
-        const lHandY = lElbowY - 10;
+        const thighLen = 22;
+        const shinLen = 22;
+        const upperArmLen = 16.5;
+        const foreArmLen = 15.5;
 
-        // Front Leg (Right Leg - knee bends forward, foot contacts ground)
-        const rKneeX = -4 + legSwing * 32;
-        const rKneeY = -12 - Math.max(0, legSwing) * 14 + Math.max(0, -legSwing) * 6;
-        const rFootX = rKneeX + (legSwing > 0 ? legSwing * 14 : -24 * Math.abs(legSwing));
-        const rFootY = Math.min(0, rKneeY + 26 - Math.max(0, -legSwing) * 18);
+        function calcLeg(hip, phase) {
+          const legSin = Math.sin(phase);
+          const legCos = Math.cos(phase);
 
-        // Back Leg (Left Leg - kicks back and up)
-        const lKneeX = -4 - legSwing * 32;
-        const lKneeY = -12 - Math.max(0, -legSwing) * 14 + Math.max(0, legSwing) * 6;
-        const lFootX = lKneeX + (legSwing < 0 ? -legSwing * 14 : -24 * Math.abs(legSwing));
-        const lFootY = Math.min(0, lKneeY + 26 - Math.max(0, legSwing) * 18);
+          // Ayunan paha lebih lebar untuk langkah sprint panjang
+          const thighAngle = legSin * 0.95 + 0.14;
+
+          // Lutut terlipat tinggi di belakang saat fase dorongan
+          const kneeBend = Math.max(0.12, (1 - legCos) * 0.85 + (legSin < 0 ? -legSin * 0.55 : 0.08));
+          const shinAngle = thighAngle - kneeBend;
+
+          const kneeX = hip[0] + Math.sin(thighAngle) * thighLen;
+          const kneeY = hip[1] + Math.cos(thighAngle) * thighLen;
+
+          let footX = kneeX + Math.sin(shinAngle) * shinLen;
+          let footY = kneeY + Math.cos(shinAngle) * shinLen;
+
+          if (footY > 0) footY = 0;
+
+          return { knee: [kneeX, kneeY], foot: [footX, footY] };
+        }
+
+        function calcArm(shoulder, phase) {
+          const armSin = Math.sin(phase);
+          // Ayunan pompa lengan agresif dari bahu
+          const upperAngle = -armSin * 1.05 + 0.15;
+          const elbowBend = 1.48 + Math.max(0, -armSin) * 0.35;
+          const foreAngle = upperAngle + elbowBend;
+
+          const elbowX = shoulder[0] + Math.sin(upperAngle) * upperArmLen;
+          const elbowY = shoulder[1] + Math.cos(upperAngle) * upperArmLen;
+
+          const handX = elbowX + Math.sin(foreAngle) * foreArmLen;
+          const handY = elbowY + Math.cos(foreAngle) * foreArmLen;
+
+          return { elbow: [elbowX, elbowY], hand: [handX, handY] };
+        }
+
+        const rShoulder = [chest[0] + 1, chest[1] + 4];
+        const lShoulder = [chest[0] - 2, chest[1] + 4];
+        const rHip = [pelvis[0] + 1, pelvis[1]];
+        const lHip = [pelvis[0] - 1, pelvis[1]];
+
+        const rLeg = calcLeg(rHip, cycle);
+        const lLeg = calcLeg(lHip, cycle + Math.PI);
+        const rArm = calcArm(rShoulder, cycle);
+        const lArm = calcArm(lShoulder, cycle + Math.PI);
 
         return {
           head, chest, spineCtrl, pelvis,
-          rShoulder: [12, -62], rElbow: [rElbowX, rElbowY], rHand: [rHandX, rHandY],
-          lShoulder: [10, -62], lElbow: [lElbowX, lElbowY], lHand: [lHandX, lHandY],
-          rHip: [-4, -32], rKnee: [rKneeX, rKneeY], rFoot: [rFootX, rFootY],
-          lHip: [-4, -32], lKnee: [lKneeX, lKneeY], lFoot: [lFootX, lFootY]
+          rShoulder, rElbow: rArm.elbow, rHand: rArm.hand,
+          lShoulder, lElbow: lArm.elbow, lHand: lArm.hand,
+          rHip, rKnee: rLeg.knee, rFoot: rLeg.foot,
+          lHip, lKnee: lLeg.knee, lFoot: lLeg.foot
         };
-      }
+      }   
 
       function drawSkeletalFigure(sk, mainColor, rimColor) {
         rCtx.save();
-        rCtx.fillStyle = mainColor;
-        rCtx.strokeStyle = mainColor;
-        rCtx.lineWidth = 11;
         rCtx.lineCap = 'round';
         rCtx.lineJoin = 'round';
 
-        // 1. Back Arm (Left Arm)
+        // Warna anggota tubuh belakang sedikit lebih lembut untuk efek kedalaman (3D depth)
+        const backLimbColor = '#065B98';
+
+        // 1. Lengan Belakang (Left Arm)
+        rCtx.strokeStyle = backLimbColor;
+        rCtx.lineWidth = 9.5;
         rCtx.beginPath();
         rCtx.moveTo(sk.lShoulder[0], sk.lShoulder[1]);
         rCtx.lineTo(sk.lElbow[0], sk.lElbow[1]);
         rCtx.lineTo(sk.lHand[0], sk.lHand[1]);
         rCtx.stroke();
 
-        // 2. Back Leg (Left Leg)
+        // 2. Kaki Belakang (Left Leg)
+        rCtx.lineWidth = 10.5;
         rCtx.beginPath();
         rCtx.moveTo(sk.lHip[0], sk.lHip[1]);
         rCtx.lineTo(sk.lKnee[0], sk.lKnee[1]);
         rCtx.lineTo(sk.lFoot[0], sk.lFoot[1]);
+        // Telapak kaki belakang
+        rCtx.lineTo(sk.lFoot[0] + 6, sk.lFoot[1]);
         rCtx.stroke();
 
-        // 3. Curved Spine / Torso (Back arched to the left!)
+        // 3. Badan / Torso
+        rCtx.strokeStyle = mainColor;
         rCtx.lineWidth = 13;
         rCtx.beginPath();
         rCtx.moveTo(sk.pelvis[0], sk.pelvis[1]);
@@ -2876,27 +2932,32 @@
         }
         rCtx.stroke();
 
-        // 4. Head
+        // 4. Kepala
+        rCtx.fillStyle = mainColor;
         rCtx.beginPath();
         rCtx.arc(sk.head[0], sk.head[1], sk.head[2], 0, Math.PI * 2);
         rCtx.fill();
 
-        // 5. Front Leg (Right Leg)
+        // 5. Kaki Depan (Right Leg)
+        rCtx.strokeStyle = mainColor;
         rCtx.lineWidth = 11;
         rCtx.beginPath();
         rCtx.moveTo(sk.rHip[0], sk.rHip[1]);
         rCtx.lineTo(sk.rKnee[0], sk.rKnee[1]);
         rCtx.lineTo(sk.rFoot[0], sk.rFoot[1]);
+        // Telapak kaki depan agar pijakan terlihat tegas
+        rCtx.lineTo(sk.rFoot[0] + 7, sk.rFoot[1]);
         rCtx.stroke();
 
-        // 6. Front Arm (Right Arm)
+        // 6. Lengan Depan (Right Arm)
+        rCtx.lineWidth = 10;
         rCtx.beginPath();
         rCtx.moveTo(sk.rShoulder[0], sk.rShoulder[1]);
         rCtx.lineTo(sk.rElbow[0], sk.rElbow[1]);
         rCtx.lineTo(sk.rHand[0], sk.rHand[1]);
         rCtx.stroke();
 
-        // 7. Subtle Aurora Rim Highlight
+        // 7. Highlight Aurora pada kepala
         rCtx.strokeStyle = rimColor;
         rCtx.lineWidth = 2.2;
         rCtx.beginPath();
