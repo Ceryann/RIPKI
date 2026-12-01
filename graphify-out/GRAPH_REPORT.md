@@ -1,16 +1,16 @@
-# Graph Report - RIPKI  (2026-11-30)
+# Graph Report - RIPKI  (2026-12-01)
 
 ## Corpus Check
-- 48 files · ~39,330 words
+- 53 files · ~56,041 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 225 nodes · 180 edges · 51 communities (37 shown, 14 thin omitted)
+- 230 nodes · 180 edges · 56 communities (42 shown, 14 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `739257ac`
+- Built from commit: `046236e0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -55,7 +55,7 @@
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
 
-## Communities (51 total, 14 thin omitted)
+## Communities (56 total, 14 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.08
@@ -106,7 +106,7 @@ Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optim
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `Community 7` to `Community 0`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Why does `require-dev` connect `Community 8` to `Community 0`?**
   _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Why does `Memulai` connect `Community 4` to `Community 2`?**
