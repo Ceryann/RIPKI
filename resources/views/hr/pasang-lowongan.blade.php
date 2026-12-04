@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- CDN GSAP + ScrollTrigger & Lenis -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -40,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= FLOATING PILL NAVBAR (ARCTIC DEPTHS) ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -252,7 +250,6 @@
       color: #a61e34;
     }
 
-    /* ================= HERO BANNER HR (ARCTIC DEPTHS) ================= */
     .hr-hero {
       background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
       color: #ffffff;
@@ -296,7 +293,6 @@
       max-width: 660px;
     }
 
-    /* ================= MAIN CONTAINER & TWO-COLUMN LAYOUT ================= */
     .hr-container {
       max-width: 1240px;
       margin: 0 auto;
@@ -434,7 +430,6 @@
       box-shadow: 0 6px 18px rgba(27, 127, 220, 0.4);
     }
 
-    /* ================= LIVE PREVIEW PANEL (KOLOM KANAN) ================= */
     .preview-sticky {
       position: sticky;
       top: 96px;
@@ -555,7 +550,6 @@
       line-height: 1.5;
     }
 
-    /* ================= MODAL SUKSES TAYANG ================= */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -566,6 +560,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
 
     .modal-box {
@@ -573,6 +568,9 @@
       border-radius: 24px;
       max-width: 460px;
       width: 100%;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
       padding: 32px 28px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(25, 53, 70, 0.35);
@@ -606,11 +604,15 @@
       .preview-sticky { position: static; }
       .form-grid-2 { grid-template-columns: 1fr; }
     }
+
+    @media (max-width: 480px) {
+      .p2-brand-sub { display: none; }
+      .p2-nav-container { padding: 8px 10px; gap: 8px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Floating Pill Navbar -->
   <header class="p2-header">
     <div class="p2-nav-container">
       <a href="{{ route('home') }}" class="p2-brand">
@@ -623,12 +625,10 @@
         </div>
       </a>
 
-      <!-- Navigasi Utama -->
       <nav class="p2-nav-links">
         <a href="{{ route('hr.dashboard') }}" class="p2-nav-link">Dashboard HR</a>
       </nav>
 
-      <!-- Aksi Navbar: Profil & Dropdown -->
       <div class="p2-nav-actions">
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
           <div class="profile-avatar" id="avatarInitials">HR</div>
@@ -672,7 +672,6 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
   <section class="hr-hero">
     <div class="hr-hero-inner">
       <div>
@@ -685,11 +684,9 @@
     </div>
   </section>
 
-  <!-- Konten Utama -->
   <main class="hr-container">
     <div class="post-layout">
 
-      <!-- Kolom Kiri: Formulir Pasang Lowongan -->
       <div class="form-card" id="postFormCard">
         <div class="form-card-header">
           <h2>Informasi Detail Lowongan</h2>
@@ -752,7 +749,6 @@
         </form>
       </div>
 
-      <!-- Kolom Kanan: Live Preview & Tips -->
       <div class="preview-sticky">
         <div class="preview-wrapper">
           <div class="preview-label">
@@ -793,7 +789,6 @@
     </div>
   </main>
 
-  <!-- Modal Konfirmasi Sukses Tayang -->
   <div class="modal-overlay" id="successPublishModal">
     <div class="modal-box">
       <div class="success-icon-circle">
@@ -814,17 +809,14 @@
     </div>
   </div>
 
-  <!-- Animasi: Lenis + GSAP -->
   <script type="module">
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Lenis Smooth Scroll
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => { lenis.raf(time * 1000); });
     gsap.ticker.lagSmoothing(0);
 
-    // 2. GSAP Hero & Card Entrance
     gsap.from(".p2-nav-container", { y: -30, opacity: 0, duration: 0.85, ease: "power3.out" });
     gsap.from(".hr-hero .hr-badge, .hr-hero h1, .hr-hero p", {
       y: 26,
@@ -844,7 +836,6 @@
   </script>
 
   <script>
-    // 1. Tampilkan Data Perusahaan yang Sedang Login
     const currentHr = @json(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
     if (currentHr) {
       const compName = currentHr.name || 'Perusahaan Mitra';
@@ -855,7 +846,6 @@
       document.getElementById('prevCompany').textContent = compName;
     }
 
-    // Sinkronisasi badge menu profil
     const defaultHrJobs = [
       { id: 1, title: 'Fullstack Web Developer', category: 'Full-Time', location: 'Jakarta Selatan', salary: 'Rp 14.000.000 - 20.000.000', applicants: 64, badge: 'Onsite' },
       { id: 2, title: 'Management Trainee (MT) Business', category: 'Full-Time', location: 'Surabaya & Nasional', salary: 'Rp 9.500.000 - 13.000.000', applicants: 53, badge: 'Hybrid' },
@@ -864,7 +854,6 @@
     let hrJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null') || defaultHrJobs;
     document.getElementById('navJobBadge').textContent = hrJobs.length;
 
-    // 2. Dropdown Profil HR
     const profileMenuBtn = document.getElementById('profileMenuBtn');
     const profileDropdown = document.getElementById('profileDropdown');
 
@@ -885,8 +874,6 @@
       }
     });
 
-
-    // 3. Live Preview Kartu Lowongan
     const titleInput = document.getElementById('jobTitleInput');
     const categoryInput = document.getElementById('jobCategoryInput');
     const badgeInput = document.getElementById('jobBadgeInput');
@@ -913,7 +900,6 @@
       el.addEventListener('change', updateLivePreview);
     });
 
-    // 4. Simpan Lowongan Baru ke localStorage
     document.getElementById('fullPostJobForm').addEventListener('submit', function(e) {
       e.preventDefault();
 

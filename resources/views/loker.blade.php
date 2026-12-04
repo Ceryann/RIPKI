@@ -12,8 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- CDN GSAP + ScrollTrigger & Lenis -->
+
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -56,7 +55,6 @@
       background-color: #F6FAFC;
     }
 
-    /* ================= FLOATING PILL NAVBAR ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -339,7 +337,6 @@
     .profile-menu-item.danger i { color: #0DB8D3; }
     .profile-menu-item.danger:hover { background: rgba(13, 184, 211, 0.1); color: #193546; }
 
-    /* ================= SECTION 4: TRANSITION GATEWAY (ARCTIC DEPTHS) ================= */
     .portal-gateway {
       position: relative;
       z-index: 5;
@@ -389,7 +386,6 @@
       line-height: 1.6;
     }
 
-    /* ================= SECTION 5: BURSA INFO LOWONGAN KERJA LENGKAP ================= */
     #portal {
       position: relative;
       z-index: 5;
@@ -511,10 +507,9 @@
       box-shadow: 0 8px 25px -4px rgba(27, 127, 220, 0.38);
     }
 
-    /* Lowongan Kerja Cards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
       gap: 24px;
       margin-top: 36px;
     }
@@ -674,11 +669,16 @@
       .employer-banner { grid-template-columns: 1fr !important; padding: 28px 20px !important; border-radius: 20px !important; }
       .employer-banner h3 { font-size: 22px !important; }
     }
+
+    @media (max-width: 480px) {
+      .p2-brand-sub { display: none; }
+      .p2-nav-container { padding: 8px 10px; gap: 8px; }
+      .p2-nav-actions .nav-circle-btn:first-child { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Floating Pill Top Navigation Bar -->
   <header class="p2-header">
     <div class="p2-nav-container">
       <a href="{{ route('home') }}" class="p2-brand">
@@ -738,7 +738,6 @@
     </div>
   </header>
 
-  <!-- ================= SECTION 4: TRANSITION GATEWAY ================= -->
   <div class="portal-gateway">
     <div class="portal-banner-badge">
       <i class="fa-solid fa-briefcase"></i> BURSA LOWONGAN KERJA RESMI INDONESIA
@@ -749,11 +748,9 @@
     </p>
   </div>
 
-  <!-- ================= SECTION 5: BURSA INFO LOWONGAN KERJA LENGKAP ================= -->
   <section id="portal">
     <div class="portal-container">
-      
-      <!-- Smart Search Box -->
+
       <div class="portal-search-box">
         <div class="portal-tabs">
           @php
@@ -896,9 +893,8 @@
     </div>
   </section>
 
-  <!-- Interactive Modal Lamar Pekerjaan -->
-  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">
+  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
+    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">
       <button onclick="closeApplyModal()" style="position: absolute; top: 20px; right: 20px; border: none; background: #ebf4f8; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #065B98;"><i class="fa-solid fa-xmark"></i></button>
       <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(13, 184, 211, 0.12); color: #065B98; font-size: 11px; font-weight: 700; margin-bottom: 12px;">
         <i class="fa-solid fa-file-signature" style="color: #0DB8D3;"></i> LAMAR PEKERJAAN RESMI
@@ -930,13 +926,11 @@
     </div>
   </div>
 
-  <!-- Script Animasi: Lenis + GSAP ScrollTrigger + Motion (Card Entrance & Hover) -->
   <script type="module">
     import { animate, inView, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Inisialisasi Lenis Smooth Scroll
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true
@@ -945,7 +939,6 @@
     gsap.ticker.add((time) => { lenis.raf(time * 1000); });
     gsap.ticker.lagSmoothing(0);
 
-    // Smooth scroll untuk anchor link (#portal, #employer)
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         const targetId = this.getAttribute('href');
@@ -956,7 +949,6 @@
       });
     });
 
-    // 2. GSAP + ScrollTrigger untuk Navbar, Hero Gateway, Search Box, & Banner
     gsap.from(".p2-nav-container", {
       y: -30,
       opacity: 0,
@@ -1016,7 +1008,6 @@
       ease: "power2.out"
     });
 
-    // 3. MOTION: Animasi Masuk Kartu Lowongan (Stagger) & Interaksi Hover Membal
     const cardsGrid = document.getElementById("cardsGrid");
     const jobCards = document.querySelectorAll(".j-card");
 
