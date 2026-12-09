@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\PasswordResetController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,26 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/loker', [JobController::class, 'index'])
     ->middleware('auth')
     ->name('loker');
+
+// Reset kata sandi dengan kode OTP (email -> OTP -> sandi baru).
+// Satu controller, dua portal: default rute `portal` menentukan HR atau pencari kerja.
+$passwordResetRoutes = function (string $portal) {
+    Route::get('/', [PasswordResetController::class, 'showRequest'])->defaults('portal', $portal)->name('request');
+    Route::post('/', [PasswordResetController::class, 'sendOtp'])->defaults('portal', $portal)->middleware('throttle:5,1')->name('send');
+    Route::post('/kirim-ulang', [PasswordResetController::class, 'resendOtp'])->defaults('portal', $portal)->middleware('throttle:5,1')->name('resend');
+    Route::get('/verifikasi', [PasswordResetController::class, 'showVerify'])->defaults('portal', $portal)->name('verify');
+    Route::post('/verifikasi', [PasswordResetController::class, 'verifyOtp'])->defaults('portal', $portal)->middleware('throttle:10,1')->name('verify.attempt');
+    Route::get('/sandi-baru', [PasswordResetController::class, 'showReset'])->defaults('portal', $portal)->name('reset');
+    Route::post('/sandi-baru', [PasswordResetController::class, 'resetPassword'])->defaults('portal', $portal)->name('reset.attempt');
+};
+
+Route::middleware('guest')->group(function () use ($passwordResetRoutes) {
+    // Pencari kerja: /lupa-sandi/*
+    Route::prefix('lupa-sandi')->name('password.')->group(fn () => $passwordResetRoutes('employee'));
+
+    // HR: /hr/lupa-sandi/*
+    Route::prefix('hr/lupa-sandi')->name('hr.password.')->group(fn () => $passwordResetRoutes('hr'));
+});
 
 // Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {

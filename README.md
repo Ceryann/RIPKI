@@ -57,6 +57,7 @@ Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi 
 - Bursa lowongan (`/loker`) dengan filter di sisi server: tab kategori, kata kunci, industri, dan lokasi.
 - Pencarian aman: karakter khusus `LIKE` (`%`, `_`) dari input pengguna di-escape.
 - Pembatasan akses per peran lewat middleware `role`.
+- Reset kata sandi dengan kode OTP 6 angka lewat email, untuk HR (`/hr/lupa-sandi`) dan pencari kerja (`/lupa-sandi`).
 - Seeder 4 lowongan awal yang aman dijalankan berulang kali (`updateOrCreate`).
 - Model dan tabel `applications` untuk lamaran (nama, email, telepon, CV, status).
 
@@ -149,6 +150,14 @@ npm run dev           # Vite dengan hot reload
 
 Untuk build produksi: `npm run build`.
 
+## Reset Sandi dengan OTP
+
+Alur: masukkan email, masukkan kode OTP 6 angka, lalu buat sandi baru. Kode berlaku 10 menit, hanya sekali pakai, dan dihanguskan setelah 5 kali salah. Kirim ulang kode dibatasi jeda 60 detik. Setelah sandi diganti, semua sesi lain milik akun tersebut dikeluarkan.
+
+Halaman memberi respons yang sama untuk email terdaftar maupun tidak, dan email HR tidak bisa memakai portal pelamar (begitu pula sebaliknya).
+
+Di lokal, `.env.example` memakai `MAIL_MAILER=log`, sehingga email OTP tidak benar-benar terkirim. Lihat kodenya di `storage/logs/laravel.log`. Untuk produksi, isi pengaturan SMTP (`MAIL_MAILER=smtp`, `MAIL_HOST`, dan seterusnya) di `.env`. Jalankan `php artisan migrate` agar tabel `password_otps` terbentuk.
+
 ## Akun Demo & Data Awal
 
 `JobPostSeeder` membuat satu akun pemilik lowongan contoh:
@@ -172,6 +181,10 @@ Empat lowongan contoh: Cloud Infrastructure & DevOps Engineer (Telkom Indonesia)
 | POST | `/logout` | `logout` | Login | Keluar |
 | GET | `/loker` | `loker` | Login | Bursa lowongan dengan filter |
 | GET | `/hr/dashboard` | `hr.dashboard` | Login + `employer` | Dashboard HR |
+| GET, POST | `/lupa-sandi` | `password.request`, `password.send` | Tamu | Pencari kerja: minta kode OTP |
+| GET, POST | `/lupa-sandi/verifikasi` | `password.verify`, `password.verify.attempt` | Tamu | Pencari kerja: masukkan kode OTP |
+| GET, POST | `/lupa-sandi/sandi-baru` | `password.reset`, `password.reset.attempt` | Tamu + OTP terverifikasi | Pencari kerja: sandi baru |
+| GET, POST | `/hr/lupa-sandi`, `/hr/lupa-sandi/verifikasi`, `/hr/lupa-sandi/sandi-baru` | `hr.password.*` | Tamu | Alur yang sama untuk HR |
 
 Setelah masuk atau mendaftar, `employer` diarahkan ke `hr.dashboard` dan `seeker` ke `loker`.
 
@@ -203,6 +216,13 @@ job_posts
  ├─ title, company, category, location, salary
  ├─ badge, job_type (default 'Full-Time'), perk, image_url
  ├─ description (nullable)
+ └─ timestamps
+
+password_otps
+ ├─ id, email (unik)
+ ├─ code            hash OTP (bukan kode asli)
+ ├─ attempts        jumlah salah input (maks. 5)
+ ├─ expires_at      berlaku 10 menit
  └─ timestamps
 
 applications

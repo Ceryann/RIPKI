@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
 
+        // User yang sudah login dan membuka halaman khusus tamu (mis. lupa sandi) diarahkan sesuai peran
+        $middleware->redirectUsersTo(fn (Request $request) => route(
+            $request->user()?->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard'
+        ));
+
         // Pengunjung yang belum login dan membuka area HR diarahkan ke login tab HR
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('hr', 'hr/*')
             ? route('login', ['role' => 'employer'])
