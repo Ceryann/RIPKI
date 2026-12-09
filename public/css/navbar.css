@@ -1,0 +1,329 @@
+/* ===== Navbar seragam RIPKI (dipakai <x-navbar />) ===== */
+
+.p2-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  padding: 18px 24px 0;
+  pointer-events: none;
+}
+
+.p2-nav-container {
+  pointer-events: auto;
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 10px 14px 10px 18px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 999px;
+  border: 1px solid rgba(6, 91, 152, 0.14);
+  box-shadow: 0 12px 35px -6px rgba(25, 53, 70, 0.2), 0 4px 12px rgba(6, 91, 152, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ---------- Logo ---------- */
+.p2-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.p2-logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(13, 184, 211, 0.34);
+}
+
+.p2-brand-text { display: flex; flex-direction: column; }
+
+.p2-brand-name {
+  font-family: 'Lato', sans-serif;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: .06em;
+  color: #065B98;
+  line-height: 1;
+}
+
+.p2-brand-sub {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 8.5px;
+  letter-spacing: .12em;
+  color: #0DB8D3;
+  margin-top: 3px;
+}
+
+/* ---------- Menu tengah ---------- */
+.p2-nav-links {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.p2-nav-link {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #5b707d;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: color .2s, background .2s, box-shadow .2s;
+}
+
+.p2-nav-link:hover {
+  color: #065B98;
+  background: #edf6fa;
+}
+
+/* Penanda halaman aktif */
+.p2-nav-link.active {
+  color: #065B98;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(6, 91, 152, 0.10) 0%, rgba(13, 184, 211, 0.18) 100%);
+  box-shadow: inset 0 0 0 1px rgba(13, 184, 211, 0.4);
+}
+
+.p2-nav-link.active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0DB8D3;
+  box-shadow: 0 0 0 3px rgba(13, 184, 211, 0.22);
+  flex-shrink: 0;
+}
+
+.p2-pill-badge {
+  background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ---------- Aksi kanan ---------- */
+.p2-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nav-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: #ebf4f8;
+  color: #065B98;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background .2s, color .2s, transform .15s;
+}
+
+.nav-circle-btn:hover {
+  background: #d8ecf5;
+  color: #1B7FDC;
+  transform: translateY(-1px);
+}
+
+.btn-login-pill {
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 4px 12px rgba(27, 127, 220, 0.32);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.btn-login-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(27, 127, 220, 0.45);
+}
+
+/* ---------- Profil & dropdown ---------- */
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: #eaf4fa;
+  border: 1.5px solid rgba(6, 91, 152, 0.15);
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  transition: all .2s;
+}
+
+.profile-trigger:hover { border-color: #0DB8D3; background: #ffffff; }
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
+  color: #ffffff;
+  font-family: 'Lato', sans-serif;
+  font-weight: 900;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(13, 184, 211, 0.32);
+}
+
+.profile-name-short {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #065B98;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 265px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(6, 91, 152, 0.14);
+  box-shadow: 0 20px 45px -8px rgba(25, 53, 70, 0.24);
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  z-index: 200;
+  animation: navDropFade .18s ease-out;
+}
+
+.profile-dropdown.show { display: flex; }
+
+@keyframes navDropFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.profile-header-info {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6f0f7;
+  margin-bottom: 6px;
+}
+
+.profile-header-info strong { display: block; font-size: 13.5px; color: #193546; font-weight: 700; }
+.profile-header-info span   { display: block; font-size: 11.5px; color: #557082; margin-top: 2px; word-break: break-all; }
+
+.profile-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #065B98;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  transition: background .15s, color .15s;
+}
+
+.profile-menu-item i { width: 16px; text-align: center; color: #6b818e; }
+.profile-menu-item .p2-pill-badge { margin-left: auto; }
+
+.profile-menu-item:hover { background: #eaf4fa; color: #1B7FDC; }
+.profile-menu-item:hover i { color: #0DB8D3; }
+
+/* Penanda halaman aktif di dropdown */
+.profile-menu-item.active-item {
+  background: linear-gradient(135deg, rgba(6, 91, 152, 0.08) 0%, rgba(13, 184, 211, 0.16) 100%);
+  color: #193546;
+  font-weight: 700;
+}
+
+.profile-menu-item.active-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: #0DB8D3;
+}
+
+.profile-menu-item.active-item i { color: #0DB8D3; }
+
+.profile-menu-item.danger {
+  color: #c92a42;
+  font-weight: 600;
+  margin-top: 4px;
+  border-top: 1px solid #e6f0f7;
+  border-radius: 0 0 12px 12px;
+  padding-top: 12px;
+}
+
+.profile-menu-item.danger i { color: #c92a42; }
+
+.profile-menu-item.danger:hover {
+  background: rgba(201, 42, 66, 0.08);
+  color: #a61e34;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1100px) {
+  .p2-nav-links { display: none; }
+  .p2-nav-container { justify-content: space-between; }
+}
+
+@media (max-width: 992px) {
+  .p2-header { padding: 12px 14px 0; }
+  .profile-name-short { display: none; }
+}
+
+@media (max-width: 480px) {
+  .p2-brand-sub { display: none; }
+  .p2-nav-container { padding: 8px 10px; gap: 8px; }
+  .p2-nav-actions .nav-circle-btn { display: none; }
+}

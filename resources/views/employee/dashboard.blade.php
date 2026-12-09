@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,278 +38,6 @@
       min-height: 100vh;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* ================= FLOATING PILL NAVBAR ================= */
-    .p2-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      padding: 18px 24px 0;
-      pointer-events: none;
-    }
-
-    .p2-nav-container {
-      pointer-events: auto;
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 10px 14px 10px 18px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-radius: 999px;
-      border: 1px solid rgba(6, 91, 152, 0.14);
-      box-shadow: 0 12px 35px -6px rgba(25, 53, 70, 0.2), 0 4px 12px rgba(6, 91, 152, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .p2-brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    .p2-logo-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(13, 184, 211, 0.34);
-    }
-
-    .p2-brand-text { display: flex; flex-direction: column; }
-
-    .p2-brand-name {
-      font-family: 'Lato', sans-serif;
-      font-weight: 900;
-      font-size: 18px;
-      letter-spacing: .06em;
-      color: #065B98;
-      line-height: 1;
-    }
-
-    .p2-brand-sub {
-      font-family: 'Poppins', sans-serif;
-      font-weight: 700;
-      font-size: 8.5px;
-      letter-spacing: .12em;
-      color: #0DB8D3;
-      margin-top: 3px;
-    }
-
-    .p2-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .p2-nav-link {
-      font-family: 'Poppins', sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      color: #5b707d;
-      text-decoration: none;
-      transition: all .2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
-      border-radius: 999px;
-    }
-
-    .p2-nav-link:hover {
-      color: #065B98;
-      background: #eaf4fa;
-    }
-
-    .p2-nav-link.active {
-      color: #193546;
-      font-weight: 700;
-    }
-
-    .p2-pill-badge {
-      background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: auto;
-    }
-
-    .p2-nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      position: relative;
-    }
-
-    .nav-circle-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: none;
-      background: #ebf4f8;
-      color: #065B98;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 14px;
-      position: relative;
-      transition: background 0.2s, color 0.2s, transform 0.15s;
-      text-decoration: none;
-    }
-
-    .nav-circle-btn:hover {
-      background: #d8ecf5;
-      color: #1B7FDC;
-      transform: translateY(-1px);
-    }
-
-    .profile-trigger {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 3px 10px 3px 3px;
-      border-radius: 999px;
-      background: #eaf4fa;
-      border: 1.5px solid rgba(6, 91, 152, 0.15);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .profile-trigger:hover {
-      border-color: #0DB8D3;
-      background: #ffffff;
-    }
-
-    .profile-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #065B98 0%, #0DB8D3 100%);
-      color: #ffffff;
-      font-family: 'Lato', sans-serif;
-      font-weight: 900;
-      font-size: 13px;
-      display: grid;
-      place-items: center;
-      text-transform: uppercase;
-      box-shadow: 0 2px 8px rgba(13, 184, 211, 0.32);
-    }
-
-    .profile-name-short {
-      font-family: 'Poppins', sans-serif;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #065B98;
-      max-width: 120px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .profile-dropdown {
-      position: absolute;
-      top: calc(100% + 12px);
-      right: 0;
-      width: 265px;
-      background: #ffffff;
-      border-radius: 20px;
-      border: 1px solid rgba(6, 91, 152, 0.14);
-      box-shadow: 0 20px 45px -8px rgba(25, 53, 70, 0.24);
-      padding: 8px;
-      display: none;
-      flex-direction: column;
-      z-index: 200;
-      animation: dropFade 0.18s ease-out;
-    }
-
-    .profile-dropdown.show { display: flex; }
-
-    @keyframes dropFade {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .profile-header-info {
-      padding: 12px 14px;
-      border-bottom: 1px solid #e6f0f7;
-      margin-bottom: 6px;
-    }
-
-    .profile-header-info strong {
-      display: block;
-      font-size: 13.5px;
-      color: #193546;
-      font-weight: 700;
-    }
-
-    .profile-header-info span {
-      display: block;
-      font-size: 11.5px;
-      color: #557082;
-      margin-top: 2px;
-      word-break: break-all;
-    }
-
-    .profile-menu-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #065B98;
-      text-decoration: none;
-      background: transparent;
-      border: none;
-      width: 100%;
-      text-align: left;
-      cursor: pointer;
-      font-family: 'Poppins', sans-serif;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .profile-menu-item i {
-      width: 16px;
-      text-align: center;
-    }
-
-    .profile-menu-item:hover {
-      background: #eaf4fa;
-      color: #1B7FDC;
-    }
-
-    .profile-menu-item.active-item {
-      background: #eaf4fa;
-      color: #193546;
-      font-weight: 700;
-    }
-
-    .profile-menu-item.danger {
-      color: #c92a42;
-      font-weight: 600;
-      margin-top: 4px;
-      border-top: 1px solid #e6f0f7;
-      border-radius: 0 0 12px 12px;
-      padding-top: 12px;
-    }
-
-    .profile-menu-item.danger:hover {
-      background: rgba(201, 42, 66, 0.08);
-      color: #a61e34;
     }
 
     /* ================= HERO SECTION ================= */
@@ -677,14 +406,10 @@
     }
 
     @media (max-width: 992px) {
-      .p2-header { padding: 12px 14px 0; }
-      .p2-nav-links, .profile-name-short { display: none; }
       .emp-hero { padding: 115px 20px 75px; }
     }
 
     @media (max-width: 480px) {
-      .p2-brand-sub { display: none; }
-      .p2-nav-container { padding: 8px 10px; gap: 8px; }
       .emp-container { padding: 0 14px 64px; }
       .card { padding: 20px 18px; }
     }
@@ -692,62 +417,7 @@
 </head>
 <body>
 
-  <header class="p2-header">
-    <div class="p2-nav-container">
-      <a href="{{ route('home') }}" class="p2-brand">
-        <div class="p2-logo-icon">
-          <img src="{{ asset('assets/logo-growth.png') }}" alt="RIPKI" style="height: 24px; width: auto; object-fit: contain; filter: brightness(0) invert(1);">
-        </div>
-        <div class="p2-brand-text">
-          <span class="p2-brand-name">RIPKI</span>
-          <span class="p2-brand-sub">KARIER INDONESIA</span>
-        </div>
-      </a>
-
-      <nav class="p2-nav-links">
-        <a href="{{ route('employee.dashboard') }}" class="p2-nav-link active">Dashboard Pelamar</a>
-        <a href="{{ route('loker') }}" class="p2-nav-link">Bursa Lowongan <span class="p2-pill-badge">45K+</span></a>
-        <a href="{{ route('about') }}" class="p2-nav-link">Tentang RIPKI</a>
-      </nav>
-
-      <div class="p2-nav-actions">
-        <a href="{{ route('loker') }}" class="nav-circle-btn" title="Cari Lowongan">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </a>
-
-        <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
-          <div class="profile-avatar">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</div>
-          <span class="profile-name-short">{{ $user->name }}</span>
-          <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #557082; margin-right: 4px;"></i>
-        </button>
-
-        <div class="profile-dropdown" id="profileDropdown">
-          <div class="profile-header-info">
-            <strong>{{ $user->name }}</strong>
-            <span>{{ $user->email }}</span>
-          </div>
-          <a href="{{ route('employee.dashboard') }}" class="profile-menu-item active-item">
-            <i class="fa-regular fa-id-badge"></i> Dashboard Pelamar
-          </a>
-          <a href="{{ route('loker') }}" class="profile-menu-item">
-            <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
-          </a>
-          <a href="{{ route('home') }}" class="profile-menu-item">
-            <i class="fa-solid fa-house"></i> Halaman Beranda
-          </a>
-          <a href="{{ route('about') }}" class="profile-menu-item">
-            <i class="fa-solid fa-circle-info"></i> Tentang RIPKI
-          </a>
-          <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
-            @csrf
-            <button type="submit" class="profile-menu-item danger">
-              <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-  </header>
+  <x-navbar />
 
   <section class="emp-hero">
     <div class="emp-hero-inner">
@@ -953,26 +623,6 @@
       </div>
     </section>
   </main>
-
-  <script>
-    const profileMenuBtn = document.getElementById('profileMenuBtn');
-    const profileDropdown = document.getElementById('profileDropdown');
-
-    if (profileMenuBtn && profileDropdown) {
-      profileMenuBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        const isOpen = profileDropdown.classList.toggle('show');
-        profileMenuBtn.setAttribute('aria-expanded', isOpen);
-      });
-
-      document.addEventListener('click', function (e) {
-        if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
-          profileDropdown.classList.remove('show');
-          profileMenuBtn.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-  </script>
 
 </body>
 </html>
