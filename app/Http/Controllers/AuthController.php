@@ -14,8 +14,12 @@ class AuthController extends Controller
     /**
      * Tampilkan halaman login/daftar.
      */
-    public function showLogin(): View
+    public function showLogin(Request $request): View|RedirectResponse
     {
+        if ($request->user()) {
+            return $this->redirectByRole($request->user());
+        }
+
         return view('login');
     }
 
@@ -32,12 +36,34 @@ class AuthController extends Controller
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors(['email' => 'Email atau password salah.'])
-                ->onlyInput('email');
+                ->onlyInput('email', 'role', 'mode');
+        }
+
+        $user = $request->user();
+        $selectedRole = $request->input('role');
+
+        if (is_string($selectedRole) && $selectedRole !== '') {
+            $isSelectedEmployer = $selectedRole === 'employer';
+            $isUserEmployer = $user->role === 'employer';
+
+            if ($isSelectedEmployer !== $isUserEmployer) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                $message = $isUserEmployer
+                    ? 'Akun ini terdaftar sebagai Penyedia Kerja (HR). Silakan masuk melalui tab Penyedia Kerja (HR).'
+                    : 'Akun ini terdaftar sebagai Pencari Kerja. Silakan masuk melalui tab Pencari Kerja.';
+
+                return back()
+                    ->withErrors(['role' => $message])
+                    ->onlyInput('email', 'role', 'mode');
+            }
         }
 
         $request->session()->regenerate();
 
-        return $this->redirectByRole($request->user());
+        return $this->redirectByRole($user);
     }
 
     /**
@@ -49,7 +75,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-            'role' => ['required', Rule::in(['seeker', 'employer'])],
+            'role' => ['required', Rule::in(['seeker', 'employee', 'employer'])],
         ]);
 
         $user = User::create($data);
@@ -78,6 +104,6 @@ class AuthController extends Controller
      */
     private function redirectByRole(User $user): RedirectResponse
     {
-        return redirect()->route($user->role === 'employer' ? 'hr.dashboard' : 'loker');
+        return redirect()->route($user->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard');
     }
 }

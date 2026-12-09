@@ -961,6 +961,9 @@
            </a>
          @else
            {{-- Menu khusus Pencari Kerja --}}
+           <a href="{{ route('employee.dashboard') }}" class="profile-menu-item">
+             <i class="fa-regular fa-id-badge"></i> Dashboard Pelamar
+           </a>
            <a href="{{ route('loker') }}" class="profile-menu-item">
              <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
            </a>
