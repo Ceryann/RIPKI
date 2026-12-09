@@ -12,13 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
+  
   <style>
     :root {
-      --arctic-dark: #193546;
-      --arctic-deep: #065B98;
-      --arctic-vibrant: #1B7FDC;
-      --arctic-cyan: #0DB8D3;
+      --arctic-dark: #193546;     /* Dark Navy / Slate Blue */
+      --arctic-deep: #065B98;     /* Deep Ocean Blue */
+      --arctic-vibrant: #1B7FDC;  /* Dodger / Glacier Blue */
+      --arctic-cyan: #0DB8D3;     /* Cyan / Bright Teal */
       --arctic-light-cyan: #E6F8FB;
       --arctic-light-blue: #EEF6FC;
       --arctic-gray-bg: #F5F8FA;
@@ -47,6 +47,7 @@
       color: var(--arctic-dark);
     }
 
+    /* ================= FLOATING PILL NAVBAR ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -75,6 +76,7 @@
       gap: 16px;
     }
 
+    /* Bagian Kiri: Logo RIPKI */
     .p2-brand {
       display: flex;
       align-items: center;
@@ -117,6 +119,7 @@
       margin-top: 3px;
     }
 
+    /* Bagian Tengah: Khusus Tulisan "Tentang RIPKI" */
     .p2-nav-links {
       position: absolute;
       left: 50%;
@@ -147,6 +150,7 @@
       font-weight: 700;
     }
 
+    /* Bagian Kanan: Tombol Masuk / Bursa Lowongan */
     .p2-nav-actions {
       display: flex;
       align-items: center;
@@ -174,6 +178,7 @@
       box-shadow: 0 6px 16px rgba(27, 127, 220, 0.45);
     }
 
+    /* ================= PROFILE PILL & DROPDOWN ================= */
  .p2-nav-actions {
    display: flex;
    align-items: center;
@@ -227,7 +232,7 @@
    position: absolute;
    top: calc(100% + 12px);
    right: 0;
-   width: 245px;
+   width: 265px;
    background: #ffffff;
    border-radius: 20px;
    border: 1px solid rgba(6, 91, 152, 0.14);
@@ -281,9 +286,20 @@
    transition: background 0.15s, color 0.15s;
  }
 
+ .profile-menu-item i {
+   width: 16px;
+   text-align: center;
+ }
+
  .profile-menu-item:hover {
    background: #eaf4fa;
    color: #1B7FDC;
+ }
+
+ .profile-menu-item.active-item {
+   background: #eaf4fa;
+   color: #193546;
+   font-weight: 700;
  }
 
  .profile-menu-item.danger {
@@ -300,17 +316,13 @@
    color: #193546;
  }
 
+
     @media (max-width: 768px) {
       .p2-header { padding: 12px 14px 0; }
       .p2-nav-links { display: none; }
     }
 
-    @media (max-width: 480px) {
-      .p2-brand-sub { display: none; }
-      .p2-nav-container { padding: 8px 10px; gap: 8px; }
-      .profile-name-short { display: none; }
-    }
-
+/* ================= SECTION 1: HERO SECTION (DISAMAKAN DENGAN LOKER) ================= */
     .hero-about {
       position: relative;
       background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
@@ -384,6 +396,7 @@
       margin: 10px auto 0;
     }
 
+    /* ================= SECTION 2: LATAR BELAKANG & OUR STORY ================= */
     .story-section {
     padding: 70px 24px 100px;
     background: #F4F9FC;
@@ -460,6 +473,7 @@
       line-height: 1.35;
     }
 
+    /* ================= SECTION 3: VISI & MISI ================= */
     .vision-mission-section {
       padding: 90px 24px;
       background: var(--arctic-gray-bg);
@@ -593,6 +607,7 @@
       margin-top: 2px;
     }
 
+    /* ================= SECTION 5: MAKNA IDENTITAS & FILOSOFI BRAND ================= */
     .philosophy-section {
     padding: 90px 24px;
     background: linear-gradient(180deg, #E8F4FB 0%, #F4F9FC 100%);
@@ -777,6 +792,7 @@
       line-height: 1.5;
     }
 
+/* ================= FOOTER ================= */
     .site-footer {
       margin-top: 0;
       background: linear-gradient(
@@ -788,7 +804,7 @@
         #193546 100%   
       );
       color: #E2F5FB;
-      padding: 245px 24px 60px;
+      padding: 245px 24px 60px; /* Atas 195px mendorong teks turun ke kotak merah, bawah 60px memberi napas di bawah */
       border-top: none;
     }
 
@@ -877,28 +893,41 @@
 </head>
 <body>
 
+  @php
+    $isEmployer = auth()->check() && auth()->user()->role === 'employer';
+  @endphp
+
+  <!-- Floating Pill Top Navigation Bar -->
   <header class="p2-header">
     <div class="p2-nav-container">
+      <!-- 1. Sisi Kiri: Logo tetap di kiri -->
       <a href="{{ route('home') }}" class="p2-brand">
         <div class="p2-logo-icon">
           <img src="{{ asset('assets/logo-growth.png') }}" alt="RIPKI" style="height: 24px; width: auto; object-fit: contain; filter: brightness(0) invert(1);">
         </div>
         <div class="p2-brand-text">
           <span class="p2-brand-name">RIPKI</span>
-          <span class="p2-brand-sub">KARIER INDONESIA</span>
+          <span class="p2-brand-sub">{{ $isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA' }}</span>
         </div>
       </a>
 
+      <!-- 2. Sisi Tengah: Navigasi sesuai peran -->
       <nav class="p2-nav-links">
-        <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @if ($isEmployer)
+          <a href="{{ route('hr.dashboard') }}" class="p2-nav-link">Dashboard HR</a>
+          <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @else
+          <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @endif
       </nav>
 
+      <!-- 3. Sisi Kanan: Tombol Masuk (atau menu profil jika sudah login) -->
      <div class="p2-nav-actions">
      @auth
        @php
          $userName = auth()->user()->name;
          $userEmail = auth()->user()->email;
-         $userInitials = strtoupper(substr($userName, 0, 2));
+         $userInitials = strtoupper(mb_substr($userName, 0, 2));
        @endphp
 
        <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
@@ -912,16 +941,39 @@
            <strong>{{ $userName }}</strong>
            <span>{{ $userEmail }}</span>
          </div>
-         <a href="{{ route('loker') }}" class="profile-menu-item">
-           <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
-         </a>
+
+         @if ($isEmployer)
+           {{-- Menu khusus HR / Penyedia Kerja --}}
+           <a href="{{ route('hr.dashboard') }}" class="profile-menu-item">
+             <i class="fa-solid fa-gauge-high"></i> Dashboard HR
+           </a>
+           <a href="{{ route('hr.lowongan') }}" class="profile-menu-item">
+             <i class="fa-solid fa-briefcase"></i> Lowongan Aktif
+           </a>
+           <a href="{{ route('hr.pelamar') }}" class="profile-menu-item">
+             <i class="fa-solid fa-users"></i> Total Pelamar
+           </a>
+           <a href="{{ route('hr.pasang') }}" class="profile-menu-item">
+             <i class="fa-solid fa-circle-plus"></i> Pasang Lowongan Baru
+           </a>
+           <a href="{{ route('about') }}" class="profile-menu-item active-item">
+             <i class="fa-solid fa-circle-info"></i> Tentang RIPKI
+           </a>
+         @else
+           {{-- Menu khusus Pencari Kerja --}}
+           <a href="{{ route('loker') }}" class="profile-menu-item">
+             <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
+           </a>
+         @endif
+
          <a href="{{ route('home') }}" class="profile-menu-item">
            <i class="fa-solid fa-house"></i> Halaman Beranda
          </a>
+
          <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
            @csrf
            <button type="submit" class="profile-menu-item danger">
-             <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+             <i class="fa-solid fa-right-from-bracket"></i> {{ $isEmployer ? 'Keluar Akun HR' : 'Keluar Akun' }}
            </button>
          </form>
        </div>
@@ -934,6 +986,7 @@
     </div>
   </header>
 
+  <!-- ================= 1. HERO SECTION ================= -->
   <section class="hero-about">
     <div class="hero-content">
       <h1>Mengenal Lebih Dekat RIPKI</h1>
@@ -944,6 +997,7 @@
     </div>
   </section>
 
+  <!-- ================= 2. LATAR BELAKANG & OUR STORY ================= -->
   <section class="story-section">
     <div class="story-container">
       <div class="story-left">
@@ -975,6 +1029,7 @@
     </div>
   </section>
 
+  <!-- ================= 3. VISI & MISI ================= -->
   <section class="vision-mission-section" id="visi-misi">
     <div class="section-header-center">
       <div class="section-badge">ARAH & PONDASI STRATEGIS</div>
@@ -983,6 +1038,7 @@
     </div>
 
     <div class="vm-cards-grid">
+      <!-- Card Visi -->
       <div class="vm-card card-visi">
         <div class="icon-bubble">
           <i class="fa-solid fa-eye"></i>
@@ -996,6 +1052,7 @@
         </div>
       </div>
 
+      <!-- Card Misi -->
       <div class="vm-card card-misi">
         <div class="icon-bubble">
           <i class="fa-solid fa-bullseye"></i>
@@ -1019,6 +1076,7 @@
     </div>
   </section>
 
+  <!-- ================= 5. MAKNA IDENTITAS & FILOSOFI BRAND ================= -->
   <section class="philosophy-section">
     <div class="section-header-center">
       <div class="section-badge">BRAND PHILOSOPHY</div>
@@ -1036,6 +1094,7 @@
         </button>
       </div>
 
+      <!-- Tab Content 1: Filosofi Logo -->
       <div class="tab-content active" id="tab-logo">
         <div class="logo-philo-grid">
           <div class="logo-visual-box">
@@ -1066,6 +1125,7 @@
         </div>
       </div>
 
+      <!-- Tab Content 2: Filosofi Warna -->
       <div class="tab-content" id="tab-warna">
         <p class="palette-philo-intro">
           Menggunakan palet biru samudra (<strong>Arctic Depths</strong>) yang memadukan ketenangan, profesionalisme tinggi (<span style="color: var(--arctic-deep); font-weight: 700;">#065B98</span>, <span style="color: var(--arctic-dark); font-weight: 700;">#193546</span>), serta energi inovasi generasi muda (<span style="color: var(--arctic-cyan); font-weight: 700;">#0DB8D3</span>, <span style="color: var(--arctic-vibrant); font-weight: 700;">#1B7FDC</span>).
@@ -1113,6 +1173,7 @@
     </div>
   </section>
 
+  <!-- ================= FOOTER ================= -->
   <footer class="site-footer">
     <div class="footer-container">
       <div class="footer-col">
@@ -1131,6 +1192,7 @@
   </footer>
 
   <script>
+    // Tab Switcher for Section 5 (Brand Philosophy)
     function switchPhiloTab(tabId) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
@@ -1144,23 +1206,24 @@
       }
     }
 
- const profileMenuBtn = document.getElementById('profileMenuBtn');
- const profileDropdown = document.getElementById('profileDropdown');
+    // Toggle Dropdown Profil di Navbar
+    const profileMenuBtn = document.getElementById('profileMenuBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
 
- if (profileMenuBtn && profileDropdown) {
-   profileMenuBtn.addEventListener('click', function (e) {
-     e.stopPropagation();
-     const isOpen = profileDropdown.classList.toggle('show');
-     profileMenuBtn.setAttribute('aria-expanded', isOpen);
-   });
+    if (profileMenuBtn && profileDropdown) {
+      profileMenuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = profileDropdown.classList.toggle('show');
+        profileMenuBtn.setAttribute('aria-expanded', isOpen);
+      });
 
-   document.addEventListener('click', function (e) {
-     if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
-       profileDropdown.classList.remove('show');
-       profileMenuBtn.setAttribute('aria-expanded', 'false');
-     }
-   });
- }
+      document.addEventListener('click', function (e) {
+        if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
+          profileDropdown.classList.remove('show');
+          profileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
   </script>
 </body>
 </html>
