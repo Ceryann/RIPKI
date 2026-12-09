@@ -443,11 +443,28 @@
       </button>
     </div>
 
-    <div id="statusBox" class="status-msg{{ $errors->any() ? ' error' : '' }}">{{ $errors->first() }}</div>
+    @if ($errors->any())
+      <div id="statusBox" class="status-msg error">{{ $errors->first() }}</div>
+    @elseif (session('status'))
+      <div id="statusBox" class="status-msg success">{{ session('status') }}</div>
+    @else
+      <div id="statusBox" class="status-msg"></div>
+    @endif
+
+    @php
+      $requestedRole = request('role');
+      $defaultRole = in_array($requestedRole, ['employer', 'seeker', 'employee'], true)
+          ? ($requestedRole === 'employee' ? 'seeker' : $requestedRole)
+          : 'seeker';
+      $initialRole = old('role', $defaultRole);
+      if ($initialRole === 'employee') {
+          $initialRole = 'seeker';
+      }
+    @endphp
 
     <form id="authForm" method="POST" action="{{ route('login.attempt') }}">
       @csrf
-      <input type="hidden" name="role" id="roleInput" value="{{ old('role', request('role') === 'employer' ? 'employer' : 'seeker') }}" />
+      <input type="hidden" name="role" id="roleInput" value="{{ $initialRole }}" />
       <input type="hidden" name="mode" id="modeInput" value="{{ old('mode', 'login') }}" />
       <!-- Input Nama Lengkap / Nama Perusahaan (Muncul saat Daftar) -->
       <div class="input-group hidden" id="nameGroup">
@@ -482,7 +499,7 @@
         <a href="#" onclick="alert('Silakan buat akun baru jika lupa kata sandi.'); return false;">Lupa kata sandi?</a>
       </div>
 
-      <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Bursa Loker</button>
+      <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Dashboard Pelamar</button>
     </form>
 
     <div class="divider">
@@ -531,7 +548,7 @@
 
     // State awal dari server (supaya pilihan tetap ada setelah error validasi)
     let isRegisterMode = @json(old('mode') === 'register');
-    let selectedRole = @json(old('role', request('role') === 'employer' ? 'employer' : 'seeker')); // 'seeker' = Pencari Kerja, 'employer' = Penyedia Kerja (HR)
+    let selectedRole = @json($initialRole); // 'seeker' = Pencari Kerja, 'employer' = Penyedia Kerja (HR)
 
     const roleSeekerBtn = document.getElementById('roleSeekerBtn');
     const roleEmployerBtn = document.getElementById('roleEmployerBtn');
@@ -565,11 +582,11 @@
         if (isRegisterMode) {
           formTitle.textContent = 'Daftar Pencari Kerja';
           formSubtitle.textContent = 'Buat akun pencari kerja gratis dan lamar ribuan lowongan resmi RIPKI.';
-          submitBtn.textContent = 'Daftar & Cari Loker';
+          submitBtn.textContent = 'Daftar & Buka Dashboard Pelamar';
         } else {
           formTitle.textContent = 'Masuk sebagai Pencari Kerja';
           formSubtitle.textContent = 'Jelajahi ribuan lowongan kerja terverifikasi dan wujudkan karier impianmu bersama RIPKI.';
-          submitBtn.textContent = 'Masuk ke Bursa Loker';
+          submitBtn.textContent = 'Masuk ke Dashboard Pelamar';
         }
       } else {
         roleEmployerBtn.classList.add('active');

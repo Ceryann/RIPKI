@@ -12,8 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- CDN GSAP + ScrollTrigger & Lenis -->
+
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -56,7 +55,6 @@
       background-color: #F6FAFC;
     }
 
-    /* ================= FLOATING PILL NAVBAR ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -339,7 +337,6 @@
     .profile-menu-item.danger i { color: #0DB8D3; }
     .profile-menu-item.danger:hover { background: rgba(13, 184, 211, 0.1); color: #193546; }
 
-    /* ================= SECTION 4: TRANSITION GATEWAY (ARCTIC DEPTHS) ================= */
     .portal-gateway {
       position: relative;
       z-index: 5;
@@ -389,7 +386,6 @@
       line-height: 1.6;
     }
 
-    /* ================= SECTION 5: BURSA INFO LOWONGAN KERJA LENGKAP ================= */
     #portal {
       position: relative;
       z-index: 5;
@@ -511,10 +507,9 @@
       box-shadow: 0 8px 25px -4px rgba(27, 127, 220, 0.38);
     }
 
-    /* Lowongan Kerja Cards Grid */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
       gap: 24px;
       margin-top: 36px;
     }
@@ -674,11 +669,16 @@
       .employer-banner { grid-template-columns: 1fr !important; padding: 28px 20px !important; border-radius: 20px !important; }
       .employer-banner h3 { font-size: 22px !important; }
     }
+
+    @media (max-width: 480px) {
+      .p2-brand-sub { display: none; }
+      .p2-nav-container { padding: 8px 10px; gap: 8px; }
+      .p2-nav-actions .nav-circle-btn:first-child { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Floating Pill Top Navigation Bar -->
   <header class="p2-header">
     <div class="p2-nav-container">
       <a href="{{ route('home') }}" class="p2-brand">
@@ -715,9 +715,9 @@
             <strong id="dropdownUserName">{{ auth()->user()->name }}</strong>
             <span id="dropdownUserEmail">{{ auth()->user()->email }}</span>
           </div>
-          <button type="button" class="profile-menu-item" onclick="openProfileSummary()">
+          <a href="{{ auth()->user()->role === 'employer' ? route('hr.dashboard') : route('employee.dashboard') }}" class="profile-menu-item">
             <i class="fa-regular fa-id-badge"></i> Profil & Data Pelamar
-          </button>
+          </a>
           <a href="#portal" class="profile-menu-item" onclick="closeProfileMenu()">
             <i class="fa-solid fa-briefcase"></i> Eksplorasi Lowongan
           </a>
@@ -738,7 +738,6 @@
     </div>
   </header>
 
-  <!-- ================= SECTION 4: TRANSITION GATEWAY ================= -->
   <div class="portal-gateway">
     <div class="portal-banner-badge">
       <i class="fa-solid fa-briefcase"></i> BURSA LOWONGAN KERJA RESMI INDONESIA
@@ -749,11 +748,9 @@
     </p>
   </div>
 
-  <!-- ================= SECTION 5: BURSA INFO LOWONGAN KERJA LENGKAP ================= -->
   <section id="portal">
     <div class="portal-container">
-      
-      <!-- Smart Search Box -->
+
       <div class="portal-search-box">
         <div class="portal-tabs">
           @php
@@ -814,6 +811,19 @@
         <span style="font-size: 13px; color: #546d7a;">Menampilkan <strong>{{ $jobs->count() }}</strong> posisi</span>
       </div>
 
+      @if (session('apply_success'))
+        <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <span><i class="fa-solid fa-circle-check"></i> {{ session('apply_success') }}</span>
+          <a href="{{ route('employee.dashboard') }}" style="color: #0e724d; font-weight: 700; text-decoration: underline;">Lihat di Dashboard Pelamar &rarr;</a>
+        </div>
+      @endif
+
+      @if (session('apply_error'))
+        <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3); color: #b91c1c; font-size: 13.5px; font-weight: 600;">
+          <i class="fa-solid fa-circle-exclamation"></i> {{ session('apply_error') }}
+        </div>
+      @endif
+
       <div class="cards-grid" id="cardsGrid">
         @forelse ($jobs as $job)
           @php
@@ -849,7 +859,11 @@
                   <span>Estimasi Gaji Pokok</span>
                   <strong>{{ $job->salary }}</strong>
                 </div>
-                <button class="j-apply-btn" onclick="openApplyModal(@js($job->title), @js($job->company))">Lamar Loker</button>
+                @if (in_array($job->id, $appliedJobIds ?? [], true))
+                  <button type="button" class="j-apply-btn" disabled style="opacity: 0.65; cursor: not-allowed; background: #eaf4f8; color: #546d7a;">Sudah Dilamar</button>
+                @else
+                  <button type="button" class="j-apply-btn" onclick="openApplyModal({{ $job->id }}, @js($job->title), @js($job->company))">Lamar Loker</button>
+                @endif
               </div>
             </div>
           </div>
@@ -896,32 +910,42 @@
     </div>
   </section>
 
-  <!-- Interactive Modal Lamar Pekerjaan -->
-  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px;">
-    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">
+  <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
+    <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">
       <button onclick="closeApplyModal()" style="position: absolute; top: 20px; right: 20px; border: none; background: #ebf4f8; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #065B98;"><i class="fa-solid fa-xmark"></i></button>
       <div style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(13, 184, 211, 0.12); color: #065B98; font-size: 11px; font-weight: 700; margin-bottom: 12px;">
         <i class="fa-solid fa-file-signature" style="color: #0DB8D3;"></i> LAMAR PEKERJAAN RESMI
       </div>
-      <h3 id="modalJobTitle" style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 800; color: #193546; margin-bottom: 4px;">Posisi Pekerjaan</h3>
-      <p id="modalCompany" style="font-size: 13px; color: #546d7a; margin-bottom: 20px;">Nama Perusahaan</p>
+      <h3 id="modalJobTitle" style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 800; color: #193546; margin-bottom: 4px;">{{ old('job_title', 'Posisi Pekerjaan') }}</h3>
+      <p id="modalCompany" style="font-size: 13px; color: #546d7a; margin-bottom: 20px;">{{ old('job_company', 'Nama Perusahaan') }}</p>
 
-      <form onsubmit="event.preventDefault(); alert('Lamaran berhasil dikirim ke HRD! Cek email Anda untuk konfirmasi proses seleksi.'); closeApplyModal();" style="display: flex; flex-direction: column; gap: 14px;">
+      @if ($errors->any())
+        <div style="margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(220, 38, 38, 0.08); border: 1px solid rgba(220, 38, 38, 0.3); color: #b91c1c; font-size: 12.5px; font-weight: 500;">
+          {{ $errors->first() }}
+        </div>
+      @endif
+
+      <form id="applyForm" method="POST" action="{{ old('job_post_id') ? route('loker.apply', ['jobPost' => old('job_post_id')]) : '#' }}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 14px;">
+        @csrf
+        <input type="hidden" name="job_post_id" id="modalJobId" value="{{ old('job_post_id') }}">
+        <input type="hidden" name="job_title" id="modalJobTitleInput" value="{{ old('job_title') }}">
+        <input type="hidden" name="job_company" id="modalJobCompanyInput" value="{{ old('job_company') }}">
+
         <div>
           <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Nama Lengkap</label>
-          <input type="text" id="applicantName" required placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <input type="text" id="applicantName" name="name" value="{{ old('name', auth()->user()->name) }}" required placeholder="Contoh: Budi Santoso" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
           <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Email Aktif</label>
-          <input type="email" id="applicantEmail" required placeholder="budi.santoso@email.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <input type="email" id="applicantEmail" name="email" value="{{ old('email', auth()->user()->email) }}" required placeholder="budi.santoso@email.com" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
           <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Nomor WhatsApp</label>
-          <input type="tel" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <input type="tel" id="applicantPhone" name="phone" value="{{ old('phone') }}" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
         <div>
-          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF)</label>
-          <input type="file" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
+          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF, maks. 5 MB)</label>
+          <input type="file" id="applicantCv" name="cv" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
         </div>
         <button type="submit" style="margin-top: 10px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(27, 127, 220, 0.38);">
           Kirim Lamaran Sekarang &rarr;
@@ -930,13 +954,11 @@
     </div>
   </div>
 
-  <!-- Script Animasi: Lenis + GSAP ScrollTrigger + Motion (Card Entrance & Hover) -->
   <script type="module">
     import { animate, inView, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Inisialisasi Lenis Smooth Scroll
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true
@@ -945,7 +967,6 @@
     gsap.ticker.add((time) => { lenis.raf(time * 1000); });
     gsap.ticker.lagSmoothing(0);
 
-    // Smooth scroll untuk anchor link (#portal, #employer)
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
         const targetId = this.getAttribute('href');
@@ -956,7 +977,6 @@
       });
     });
 
-    // 2. GSAP + ScrollTrigger untuk Navbar, Hero Gateway, Search Box, & Banner
     gsap.from(".p2-nav-container", {
       y: -30,
       opacity: 0,
@@ -1016,7 +1036,6 @@
       ease: "power2.out"
     });
 
-    // 3. MOTION: Animasi Masuk Kartu Lowongan (Stagger) & Interaksi Hover Membal
     const cardsGrid = document.getElementById("cardsGrid");
     const jobCards = document.querySelectorAll(".j-card");
 
@@ -1065,10 +1084,11 @@
 
   <script>
     const currentUser = @js(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
+    const APPLY_URL_TEMPLATE = @js(route('loker.apply', ['jobPost' => '__JOB__']));
     const nameField = document.getElementById('applicantName');
     const emailField = document.getElementById('applicantEmail');
-    if (nameField) nameField.value = currentUser.name;
-    if (emailField) emailField.value = currentUser.email;
+    if (nameField && !nameField.value) nameField.value = currentUser.name;
+    if (emailField && !emailField.value) emailField.value = currentUser.email;
 
     const profileMenuBtn = document.getElementById('profileMenuBtn');
     const profileDropdown = document.getElementById('profileDropdown');
@@ -1090,18 +1110,17 @@
       }
     });
 
-    function openProfileSummary() {
-      closeProfileMenu();
-      if (currentUser) {
-        alert('Profil Pelamar Aktif:\nNama: ' + currentUser.name + '\nEmail: ' + currentUser.email + '\nStatus: Terverifikasi Siap Melamar');
-      }
-    }
-
-    window.openApplyModal = function(title, company) {
+    // 6. Modal Interaction
+    window.openApplyModal = function(jobId, title, company) {
       const modal = document.getElementById('applyModal');
-      if (modal) {
+      const form = document.getElementById('applyForm');
+      if (modal && form) {
+        form.action = APPLY_URL_TEMPLATE.replace('__JOB__', jobId);
+        document.getElementById('modalJobId').value = jobId;
         document.getElementById('modalJobTitle').innerText = title;
         document.getElementById('modalCompany').innerText = company;
+        document.getElementById('modalJobTitleInput').value = title;
+        document.getElementById('modalJobCompanyInput').value = company;
         modal.style.display = 'flex';
       }
     };
@@ -1110,6 +1129,13 @@
       const modal = document.getElementById('applyModal');
       if (modal) modal.style.display = 'none';
     };
+
+    @if ($errors->any() && old('job_post_id'))
+      document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('applyModal');
+        if (modal) modal.style.display = 'flex';
+      });
+    @endif
   </script>
 </body>
 </html>

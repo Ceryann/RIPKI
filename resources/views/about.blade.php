@@ -232,7 +232,7 @@
    position: absolute;
    top: calc(100% + 12px);
    right: 0;
-   width: 245px;
+   width: 265px;
    background: #ffffff;
    border-radius: 20px;
    border: 1px solid rgba(6, 91, 152, 0.14);
@@ -286,9 +286,20 @@
    transition: background 0.15s, color 0.15s;
  }
 
+ .profile-menu-item i {
+   width: 16px;
+   text-align: center;
+ }
+
  .profile-menu-item:hover {
    background: #eaf4fa;
    color: #1B7FDC;
+ }
+
+ .profile-menu-item.active-item {
+   background: #eaf4fa;
+   color: #193546;
+   font-weight: 700;
  }
 
  .profile-menu-item.danger {
@@ -882,6 +893,10 @@
 </head>
 <body>
 
+  @php
+    $isEmployer = auth()->check() && auth()->user()->role === 'employer';
+  @endphp
+
   <!-- Floating Pill Top Navigation Bar -->
   <header class="p2-header">
     <div class="p2-nav-container">
@@ -892,22 +907,27 @@
         </div>
         <div class="p2-brand-text">
           <span class="p2-brand-name">RIPKI</span>
-          <span class="p2-brand-sub">KARIER INDONESIA</span>
+          <span class="p2-brand-sub">{{ $isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA' }}</span>
         </div>
       </a>
 
-      <!-- 2. Sisi Tengah: Hanya tulisan "Tentang RIPKI" -->
+      <!-- 2. Sisi Tengah: Navigasi sesuai peran -->
       <nav class="p2-nav-links">
-        <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @if ($isEmployer)
+          <a href="{{ route('hr.dashboard') }}" class="p2-nav-link">Dashboard HR</a>
+          <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @else
+          <a href="{{ route('about') }}" class="p2-nav-link active">Tentang RIPKI</a>
+        @endif
       </nav>
 
-      <!-- 3. Sisi Kanan: Tombol Masuk (atau Bursa Lowongan jika sudah login) -->
+      <!-- 3. Sisi Kanan: Tombol Masuk (atau menu profil jika sudah login) -->
      <div class="p2-nav-actions">
      @auth
        @php
          $userName = auth()->user()->name;
          $userEmail = auth()->user()->email;
-         $userInitials = strtoupper(substr($userName, 0, 2));
+         $userInitials = strtoupper(mb_substr($userName, 0, 2));
        @endphp
 
        <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
@@ -921,16 +941,42 @@
            <strong>{{ $userName }}</strong>
            <span>{{ $userEmail }}</span>
          </div>
-         <a href="{{ route('loker') }}" class="profile-menu-item">
-           <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
-         </a>
+
+         @if ($isEmployer)
+           {{-- Menu khusus HR / Penyedia Kerja --}}
+           <a href="{{ route('hr.dashboard') }}" class="profile-menu-item">
+             <i class="fa-solid fa-gauge-high"></i> Dashboard HR
+           </a>
+           <a href="{{ route('hr.lowongan') }}" class="profile-menu-item">
+             <i class="fa-solid fa-briefcase"></i> Lowongan Aktif
+           </a>
+           <a href="{{ route('hr.pelamar') }}" class="profile-menu-item">
+             <i class="fa-solid fa-users"></i> Total Pelamar
+           </a>
+           <a href="{{ route('hr.pasang') }}" class="profile-menu-item">
+             <i class="fa-solid fa-circle-plus"></i> Pasang Lowongan Baru
+           </a>
+           <a href="{{ route('about') }}" class="profile-menu-item active-item">
+             <i class="fa-solid fa-circle-info"></i> Tentang RIPKI
+           </a>
+         @else
+           {{-- Menu khusus Pencari Kerja --}}
+           <a href="{{ route('employee.dashboard') }}" class="profile-menu-item">
+             <i class="fa-regular fa-id-badge"></i> Dashboard Pelamar
+           </a>
+           <a href="{{ route('loker') }}" class="profile-menu-item">
+             <i class="fa-solid fa-briefcase"></i> Bursa Lowongan
+           </a>
+         @endif
+
          <a href="{{ route('home') }}" class="profile-menu-item">
            <i class="fa-solid fa-house"></i> Halaman Beranda
          </a>
+
          <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
            @csrf
            <button type="submit" class="profile-menu-item danger">
-             <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+             <i class="fa-solid fa-right-from-bracket"></i> {{ $isEmployer ? 'Keluar Akun HR' : 'Keluar Akun' }}
            </button>
          </form>
        </div>
@@ -1162,24 +1208,25 @@
         document.getElementById('tab-warna').classList.add('active');
       }
     }
+
     // Toggle Dropdown Profil di Navbar
- const profileMenuBtn = document.getElementById('profileMenuBtn');
- const profileDropdown = document.getElementById('profileDropdown');
+    const profileMenuBtn = document.getElementById('profileMenuBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
 
- if (profileMenuBtn && profileDropdown) {
-   profileMenuBtn.addEventListener('click', function (e) {
-     e.stopPropagation();
-     const isOpen = profileDropdown.classList.toggle('show');
-     profileMenuBtn.setAttribute('aria-expanded', isOpen);
-   });
+    if (profileMenuBtn && profileDropdown) {
+      profileMenuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = profileDropdown.classList.toggle('show');
+        profileMenuBtn.setAttribute('aria-expanded', isOpen);
+      });
 
-   document.addEventListener('click', function (e) {
-     if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
-       profileDropdown.classList.remove('show');
-       profileMenuBtn.setAttribute('aria-expanded', 'false');
-     }
-   });
- }
+      document.addEventListener('click', function (e) {
+        if (!profileDropdown.contains(e.target) && !profileMenuBtn.contains(e.target)) {
+          profileDropdown.classList.remove('show');
+          profileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
   </script>
 </body>
 </html>

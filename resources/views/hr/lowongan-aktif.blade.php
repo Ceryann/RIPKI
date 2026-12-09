@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- CDN GSAP + ScrollTrigger & Lenis -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -40,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= FLOATING PILL NAVBAR (ARCTIC DEPTHS) ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -281,7 +279,6 @@
       color: #a61e34;
     }
 
-    /* ================= HERO BANNER HR (ARCTIC DEPTHS) ================= */
     .hr-hero {
       background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
       color: #ffffff;
@@ -325,7 +322,6 @@
       max-width: 660px;
     }
 
-    /* ================= MAIN CONTAINER & FILTER BAR ================= */
     .hr-container {
       max-width: 1240px;
       margin: 0 auto;
@@ -380,7 +376,6 @@
       background: #ffffff;
     }
 
-    /* ================= SECTION HEADERS & JOB CARDS ================= */
     .section-block { margin-top: 40px; }
 
     .block-header {
@@ -419,7 +414,7 @@
 
     .hr-jobs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
       gap: 20px;
     }
 
@@ -542,7 +537,6 @@
       color: var(--muted);
     }
 
-    /* ================= MODAL EDIT LOWONGAN ================= */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -553,6 +547,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
 
     .modal-box {
@@ -560,6 +555,9 @@
       border-radius: 24px;
       max-width: 500px;
       width: 100%;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
       padding: 30px;
       box-shadow: 0 24px 60px rgba(25, 53, 70, 0.35);
       position: relative;
@@ -612,11 +610,15 @@
       .hr-hero { padding: 115px 20px 75px; }
       .filter-panel { grid-template-columns: 1fr; }
     }
+
+    @media (max-width: 480px) {
+      .p2-brand-sub { display: none; }
+      .p2-nav-container { padding: 8px 10px; gap: 8px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Floating Pill Navbar -->
   <header class="p2-header">
     <div class="p2-nav-container">
       <a href="{{ route('home') }}" class="p2-brand">
@@ -629,12 +631,10 @@
         </div>
       </a>
 
-      <!-- Navigasi Utama -->
       <nav class="p2-nav-links">
         <a href="{{ route('hr.dashboard') }}" class="p2-nav-link">Dashboard HR</a>
       </nav>
 
-      <!-- Aksi Navbar: Profil & Dropdown -->
       <div class="p2-nav-actions">
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
           <div class="profile-avatar" id="avatarInitials">HR</div>
@@ -678,7 +678,6 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
   <section class="hr-hero">
     <div class="hr-hero-inner">
       <div>
@@ -691,10 +690,8 @@
     </div>
   </section>
 
-  <!-- Konten Utama -->
   <main class="hr-container">
-    
-    <!-- Panel Filter & Pencarian -->
+
     <div class="filter-panel" id="filterPanel">
       <div class="search-input-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
@@ -720,7 +717,6 @@
       </a>
     </div>
 
-    <!-- Daftar Lowongan Perusahaan -->
     <section class="section-block">
       <div class="block-header">
         <div>
@@ -734,13 +730,11 @@
       </div>
 
       <div class="hr-jobs-grid" id="hrJobsGrid">
-        <!-- Kartu lowongan akan dirender otomatis via JavaScript -->
       </div>
     </section>
 
   </main>
 
-  <!-- Modal Edit Lowongan -->
   <div class="modal-overlay" id="editJobModal">
     <div class="modal-box">
       <button type="button" class="modal-close" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -786,19 +780,16 @@
     </div>
   </div>
 
-  <!-- Animasi: Lenis + GSAP + Motion -->
   <script type="module">
     import { animate, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Lenis Smooth Scroll
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => { lenis.raf(time * 1000); });
     gsap.ticker.lagSmoothing(0);
 
-    // 2. GSAP Hero & Filter Panel Animation
     gsap.from(".p2-nav-container", { y: -30, opacity: 0, duration: 0.85, ease: "power3.out" });
     gsap.from(".hr-hero .hr-badge, .hr-hero h1, .hr-hero p", {
       y: 26,
@@ -809,7 +800,6 @@
     });
     gsap.from(".filter-panel", { y: 24, opacity: 0, duration: 0.75, delay: 0.25, ease: "power3.out" });
 
-    // 3. Fungsi global untuk animasi kartu lowongan
     window.bindHrCardMotion = function() {
       const cards = document.querySelectorAll(".hr-job-card");
       if (!cards.length) return;
@@ -828,7 +818,6 @@
   </script>
 
   <script>
-    // 1. Tampilkan Data Perusahaan yang Sedang Login
     const currentHr = @json(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
     if (currentHr) {
       const compName = currentHr.name || 'Perusahaan Mitra';
@@ -838,7 +827,6 @@
       document.getElementById('dropdownCompanyEmail').textContent = currentHr.email || '';
     }
 
-    // 2. Dropdown Profil HR
     const profileMenuBtn = document.getElementById('profileMenuBtn');
     const profileDropdown = document.getElementById('profileDropdown');
 
@@ -859,8 +847,6 @@
       }
     });
 
-
-    // 3. Data & Render Lowongan Perusahaan
     const defaultHrJobs = [
       { id: 1, title: 'Fullstack Web Developer', category: 'Full-Time Profesional', location: 'Jakarta Selatan', salary: 'Rp 14.000.000 - 20.000.000', applicants: 64, badge: 'Aktif' },
       { id: 2, title: 'Management Trainee (MT) Business', category: 'Fresh Graduate (MT/ODP)', location: 'Surabaya & Nasional', salary: 'Rp 9.500.000 - 13.000.000', applicants: 53, badge: 'Prioritas' },
@@ -951,7 +937,6 @@
       }
     };
 
-    // Modal Edit
     window.openEditModal = function(id) {
       const job = hrJobs.find(j => j.id === id);
       if (!job) return;
@@ -987,12 +972,10 @@
       closeEditModal();
     });
 
-    // Event Listener Filter
     document.getElementById('searchJobInput').addEventListener('input', renderHrJobs);
     document.getElementById('filterCategory').addEventListener('change', renderHrJobs);
     document.getElementById('filterBadge').addEventListener('change', renderHrJobs);
 
-    // Render awal
     renderHrJobs();
   </script>
 </body>

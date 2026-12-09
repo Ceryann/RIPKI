@@ -13,7 +13,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- CDN GSAP + ScrollTrigger & Lenis -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
@@ -40,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= FLOATING PILL NAVBAR (ARCTIC DEPTHS) ================= */
     .p2-header {
       position: fixed;
       top: 0;
@@ -252,7 +250,6 @@
       color: #a61e34;
     }
 
-    /* ================= HERO BANNER HR (ARCTIC DEPTHS) ================= */
     .hr-hero {
       background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
       color: #ffffff;
@@ -296,7 +293,6 @@
       max-width: 660px;
     }
 
-    /* ================= MAIN CONTAINER & FILTER BAR ================= */
     .hr-container {
       max-width: 1240px;
       margin: 0 auto;
@@ -351,7 +347,6 @@
       background: #ffffff;
     }
 
-    /* ================= SECTION HEADERS & SUMMARY CHIPS ================= */
     .section-block { margin-top: 40px; }
 
     .block-header {
@@ -388,7 +383,6 @@
       gap: 6px;
     }
 
-    /* ================= TABEL KANDIDAT PELAMAR ================= */
     .table-card {
       background: #ffffff;
       border-radius: 22px;
@@ -496,7 +490,6 @@
       color: #ffffff;
     }
 
-    /* ================= MODAL DETAIL PROFIL & CV KANDIDAT ================= */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -507,6 +500,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
 
     .modal-box {
@@ -514,6 +508,9 @@
       border-radius: 24px;
       max-width: 540px;
       width: 100%;
+      max-height: calc(100vh - 40px);
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
       padding: 30px;
       box-shadow: 0 24px 60px rgba(25, 53, 70, 0.35);
       position: relative;
@@ -612,11 +609,15 @@
       .filter-panel { grid-template-columns: 1fr; }
       .cv-info-grid { grid-template-columns: 1fr; }
     }
+
+    @media (max-width: 480px) {
+      .p2-brand-sub { display: none; }
+      .p2-nav-container { padding: 8px 10px; gap: 8px; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Floating Pill Navbar -->
   <header class="p2-header">
     <div class="p2-nav-container">
       <a href="{{ route('home') }}" class="p2-brand">
@@ -629,12 +630,10 @@
         </div>
       </a>
 
-      <!-- Navigasi Utama -->
       <nav class="p2-nav-links">
         <a href="{{ route('hr.dashboard') }}" class="p2-nav-link">Dashboard HR</a>
       </nav>
 
-      <!-- Aksi Navbar: Profil & Dropdown -->
       <div class="p2-nav-actions">
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false">
           <div class="profile-avatar" id="avatarInitials">HR</div>
@@ -678,7 +677,6 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
   <section class="hr-hero">
     <div class="hr-hero-inner">
       <div>
@@ -691,10 +689,8 @@
     </div>
   </section>
 
-  <!-- Konten Utama -->
   <main class="hr-container">
-    
-    <!-- Panel Filter & Pencarian -->
+
     <div class="filter-panel">
       <div class="search-input-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
@@ -717,7 +713,6 @@
       </select>
     </div>
 
-    <!-- Daftar Kandidat Pelamar -->
     <section class="section-block">
       <div class="block-header">
         <div>
@@ -743,7 +738,6 @@
             </tr>
           </thead>
           <tbody id="applicantsTableBody">
-            <!-- Baris kandidat dirender via JavaScript -->
           </tbody>
         </table>
       </div>
@@ -751,7 +745,6 @@
 
   </main>
 
-  <!-- Modal Detail Profil & CV Kandidat -->
   <div class="modal-overlay" id="candidateModal">
     <div class="modal-box">
       <button type="button" class="modal-close" onclick="closeCandidateModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -795,19 +788,16 @@
     </div>
   </div>
 
-  <!-- Animasi: Lenis + GSAP -->
   <script type="module">
     import { animate, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Lenis Smooth Scroll
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((time) => { lenis.raf(time * 1000); });
     gsap.ticker.lagSmoothing(0);
 
-    // 2. GSAP Hero & Table Entrance
     gsap.from(".p2-nav-container", { y: -30, opacity: 0, duration: 0.85, ease: "power3.out" });
     gsap.from(".hr-hero .hr-badge, .hr-hero h1, .hr-hero p", {
       y: 26,
@@ -821,7 +811,6 @@
   </script>
 
   <script>
-    // 1. Tampilkan Data Perusahaan yang Sedang Login
     const currentHr = @json(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
     if (currentHr) {
       const compName = currentHr.name || 'Perusahaan Mitra';
@@ -831,13 +820,11 @@
       document.getElementById('dropdownCompanyEmail').textContent = currentHr.email || '';
     }
 
-    // Sinkronisasi badge jumlah loker aktif dari localStorage
     const savedJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null');
     if (savedJobs) {
       document.getElementById('navJobBadge').textContent = savedJobs.length;
     }
 
-    // 2. Dropdown Profil HR
     const profileMenuBtn = document.getElementById('profileMenuBtn');
     const profileDropdown = document.getElementById('profileDropdown');
 
@@ -858,8 +845,6 @@
       }
     });
 
-
-    // 3. Data & Render Kandidat Pelamar
     const defaultApplicants = [
       {
         id: 101,
@@ -1032,12 +1017,10 @@
       document.getElementById('candidateModal').style.display = 'none';
     };
 
-    // Event Listeners Filter
     document.getElementById('searchCandInput').addEventListener('input', renderApplicants);
     document.getElementById('filterPosition').addEventListener('change', renderApplicants);
     document.getElementById('filterStage').addEventListener('change', renderApplicants);
 
-    // Render awal
     renderApplicants();
   </script>
 </body>

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Application;
 use App\Models\JobPost;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -28,8 +30,13 @@ class JobController extends Controller
     /**
      * Halaman bursa lowongan dengan filter di sisi server.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        // HR (employer) tidak memakai bursa pencari kerja, arahkan ke dashboard HR
+        if ($request->user()?->role === 'employer') {
+            return redirect()->route('hr.dashboard');
+        }
+
         $cat = $request->query('cat');
         $cat = is_string($cat) && in_array($cat, self::TABS, true) ? $cat : 'all';
 
@@ -61,8 +68,16 @@ class JobController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $appliedJobIds = $request->user()
+            ? Application::query()
+                ->where('user_id', $request->user()->id)
+                ->pluck('job_post_id')
+                ->all()
+            : [];
+
         return view('loker', [
             'jobs' => $jobs,
+            'appliedJobIds' => $appliedJobIds,
             'cat' => $cat,
             'q' => $q,
             'industry' => $industry,

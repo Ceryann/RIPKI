@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\JobController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,15 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/loker', [JobController::class, 'index'])
     ->middleware('auth')
     ->name('loker');
+
+// Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
+Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
+    Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
+    Route::patch('/employee/profile', [EmployeeController::class, 'updateProfile'])->name('employee.profile.update');
+    Route::patch('/employee/password', [EmployeeController::class, 'updatePassword'])->name('employee.password.update');
+    Route::get('/employee/applications/{application}/cv', [EmployeeController::class, 'downloadCv'])->name('employee.applications.cv');
+    Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->name('loker.apply');
+});
 
 // Pintu masuk portal HR (tombol "Pasang Loker (HR)"):
 // HR yang sudah login -> dashboard; selain itu -> halaman login tab HR.

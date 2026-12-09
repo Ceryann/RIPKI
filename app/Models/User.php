@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(JobPost::class);
     }
+
+    /**
+     * Lamaran yang dikirim oleh user ini (untuk pelamar/employee).
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
+    }
 }
