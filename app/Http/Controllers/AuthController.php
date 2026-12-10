@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\TwoFactorAuthenticator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,20 +27,22 @@ class AuthController extends Controller
     /**
      * Proses login.
      */
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request, TwoFactorAuthenticator $twoFactor): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Cek email & sandi dulu tanpa login: user dengan 2FA baru boleh login setelah kodenya benar.
+        if (! Auth::validate($credentials)) {
             return back()
                 ->withErrors(['email' => 'Email atau password salah.'])
                 ->onlyInput('email', 'role', 'mode');
         }
 
-        $user = $request->user();
+        /** @var User $user */
+        $user = Auth::getLastAttempted();
         $selectedRole = $request->input('role');
 
         if (is_string($selectedRole) && $selectedRole !== '') {
@@ -47,10 +50,6 @@ class AuthController extends Controller
             $isUserEmployer = $user->role === 'employer';
 
             if ($isSelectedEmployer !== $isUserEmployer) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
                 $message = $isUserEmployer
                     ? 'Akun ini terdaftar sebagai Penyedia Kerja (HR). Silakan masuk melalui tab Penyedia Kerja (HR).'
                     : 'Akun ini terdaftar sebagai Pencari Kerja. Silakan masuk melalui tab Pencari Kerja.';
@@ -61,6 +60,18 @@ class AuthController extends Controller
             }
         }
 
+        if ($user->hasTwoFactorEnabled()) {
+            $twoFactor->startChallenge(
+                $request,
+                $user,
+                $user->role === 'employer' ? 'employer' : 'seeker',
+                $request->boolean('remember'),
+            );
+
+            return redirect()->route('two-factor.challenge');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return $this->redirectByRole($user);
