@@ -452,6 +452,9 @@
         </form>
       </div>
 
+      {{-- Peta pulau interaktif: pulau > provinsi > kota > lowongan --}}
+      @include('partials.island-map')
+
       <div class="section-heading-row" style="margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 700; color: #0DB8D3; text-transform: uppercase; letter-spacing: .08em;">
@@ -651,6 +654,18 @@
       duration: 0.8,
       delay: 0.25,
       ease: "power3.out"
+    });
+
+    gsap.from(".ism-section", {
+      scrollTrigger: {
+        trigger: ".ism-section",
+        start: "top 90%",
+        once: true
+      },
+      y: 30,
+      opacity: 0,
+      duration: 0.75,
+      ease: "power2.out"
     });
 
     gsap.from(".section-heading-row", {

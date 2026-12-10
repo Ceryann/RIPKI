@@ -126,9 +126,30 @@
       margin-top: 4px;
     }
 
+    .form-section-title {
+      font-family: 'Lato', sans-serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--arctic-slate);
+      margin: 6px 0 4px;
+    }
+
+    .form-section-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+
     .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 16px;
     }
 
@@ -162,11 +183,43 @@
       line-height: 1.6;
     }
 
+    .form-field textarea.short { min-height: 78px; }
+
     .form-field input:focus,
     .form-field select:focus,
     .form-field textarea:focus {
       border-color: #0DB8D3;
       background: #ffffff;
+    }
+
+    .form-field select:disabled {
+      background: #eaf4fa;
+      color: #8aa0ad;
+      cursor: not-allowed;
+    }
+
+    .form-field.has-error input,
+    .form-field.has-error select,
+    .form-field.has-error textarea {
+      border-color: #dc2626;
+      background: #fff8f8;
+    }
+
+    .field-error {
+      font-size: 11.5px;
+      color: #b91c1c;
+      margin-top: 5px;
+    }
+
+    .alert-error {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 500;
     }
 
     .form-actions {
@@ -218,6 +271,12 @@
     .btn-post-nav:hover {
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(27, 127, 220, 0.4);
+    }
+
+    .btn-post-nav:disabled {
+      opacity: .7;
+      cursor: wait;
+      transform: none;
     }
 
     .preview-sticky {
@@ -298,6 +357,13 @@
       border-radius: 8px;
     }
 
+    .preview-address {
+      font-size: 12px;
+      color: #557082;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
     .preview-desc {
       font-size: 12px;
       line-height: 1.6;
@@ -305,6 +371,7 @@
       border-top: 1px solid #dce9f2;
       padding-top: 12px;
       margin-top: 12px;
+      overflow-wrap: anywhere;
     }
 
     .tips-box {
@@ -391,6 +458,7 @@
       .post-layout { grid-template-columns: 1fr; }
       .preview-sticky { position: static; }
       .form-grid-2 { grid-template-columns: 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -405,7 +473,7 @@
           <i class="fa-solid fa-bullhorn"></i> PUBLIKASI REKRUTMEN RESMI
         </div>
         <h1>Pasang Lowongan Baru</h1>
-        <p>Lengkapi detail jabatan, rentang kompensasi, dan kualifikasi talenta yang dibutuhkan agar iklan lowongan Anda langsung menjangkau kandidat terverifikasi RIPKI.</p>
+        <p>Lengkapi detail jabatan, rentang kompensasi, dan alamat penempatan. Setelah tayang, lowongan Anda otomatis muncul di peta pulau pada bursa lowongan pencari kerja.</p>
       </div>
     </div>
   </section>
@@ -416,59 +484,136 @@
       <div class="form-card" id="postFormCard">
         <div class="form-card-header">
           <h2>Informasi Detail Lowongan</h2>
-          <p>Isi seluruh kolom wajib di bawah ini sebelum menayangkan posisi ke bursa kerja.</p>
+          <p>Isi seluruh kolom bertanda * sebelum menayangkan posisi ke bursa kerja.</p>
         </div>
 
-        <form id="fullPostJobForm">
-          <div class="form-field">
-            <label>Nama Posisi / Jabatan *</label>
-            <input type="text" id="jobTitleInput" required placeholder="Contoh: Senior Backend Laravel Developer">
+        @if ($errors->any())
+          <div class="alert-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            Lowongan belum tersimpan. Periksa {{ $errors->count() }} isian yang ditandai merah di bawah.
+          </div>
+        @endif
+
+        <form id="fullPostJobForm" method="POST" action="{{ route('hr.pasang.store') }}" novalidate>
+          @csrf
+
+          <div class="form-field @error('title') has-error @enderror">
+            <label for="jobTitleInput">Nama Posisi / Jabatan *</label>
+            <input type="text" id="jobTitleInput" name="title" value="{{ old('title') }}" maxlength="255" placeholder="Contoh: Senior Backend Laravel Developer">
+            @error('title') <div class="field-error">{{ $message }}</div> @enderror
           </div>
 
           <div class="form-grid-2">
-            <div class="form-field">
-              <label>Tipe Pekerjaan *</label>
-              <select id="jobCategoryInput">
-                <option value="Full-Time">Full-Time</option>
-                <option value="Internship">Internship</option>
+            <div class="form-field @error('job_type') has-error @enderror">
+              <label for="jobTypeInput">Tipe Pekerjaan *</label>
+              <select id="jobTypeInput" name="job_type">
+                @foreach ($jobTypes as $type)
+                  <option value="{{ $type }}" @selected(old('job_type', 'Full-Time') === $type)>{{ $type }}</option>
+                @endforeach
               </select>
+              @error('job_type') <div class="field-error">{{ $message }}</div> @enderror
             </div>
 
-            <div class="form-field">
-              <label>Lokasi Kerja *</label>
-              <select id="jobBadgeInput">
-                <option value="Onsite">Onsite</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Remote">Remote</option>
+            <div class="form-field @error('work_mode') has-error @enderror">
+              <label for="workModeInput">Sistem Kerja *</label>
+              <select id="workModeInput" name="work_mode">
+                @foreach ($workModes as $mode)
+                  <option value="{{ $mode }}" @selected(old('work_mode', 'Onsite') === $mode)>{{ $mode }}</option>
+                @endforeach
               </select>
+              @error('work_mode') <div class="field-error">{{ $message }}</div> @enderror
             </div>
           </div>
 
           <div class="form-grid-2">
-            <div class="form-field">
-              <label>Lokasi Penempatan *</label>
-              <input type="text" id="jobLocationInput" required placeholder="Contoh: Surabaya / Jakarta Selatan">
+            <div class="form-field @error('career_level') has-error @enderror">
+              <label for="careerLevelInput">Jenjang Karier *</label>
+              <select id="careerLevelInput" name="career_level">
+                @foreach ($careerLevels as $value => $label)
+                  <option value="{{ $value }}" @selected(old('career_level', 'profesional') === $value)>{{ $label }}</option>
+                @endforeach
+              </select>
+              @error('career_level') <div class="field-error">{{ $message }}</div> @enderror
             </div>
 
-            <div class="form-field">
-              <label>Estimasi Rentang Gaji *</label>
-              <input type="text" id="jobSalaryInput" required placeholder="Contoh: Rp 10.000.000 - 15.000.000">
+            <div class="form-field @error('industry') has-error @enderror">
+              <label for="industryInput">Kategori Industri *</label>
+              <select id="industryInput" name="industry">
+                @foreach ($industries as $value => $label)
+                  <option value="{{ $value }}" @selected(old('industry', 'tech') === $value)>{{ $label }}</option>
+                @endforeach
+              </select>
+              @error('industry') <div class="field-error">{{ $message }}</div> @enderror
             </div>
           </div>
 
-          <div class="form-field">
-            <label>Deskripsi Pekerjaan & Tanggung Jawab *</label>
-            <textarea id="jobDescInput" required placeholder="Jelaskan peran utama, lingkup proyek, dan kolaborasi tim pada posisi ini..."></textarea>
+          <h3 class="form-section-title">Lokasi penempatan</h3>
+          <p class="form-section-hint">Pilih pulau, provinsi, dan kota, lalu tulis alamat lengkapnya. Data ini dipakai untuk menempatkan lowongan Anda di peta pulau.</p>
+
+          <div class="form-grid-3">
+            <div class="form-field @error('island') has-error @enderror">
+              <label for="islandInput">Pulau *</label>
+              <select id="islandInput" name="island">
+                <option value="">Pilih pulau</option>
+                @foreach ($regions as $key => $island)
+                  <option value="{{ $key }}" @selected(old('island') === $key)>{{ $island['label'] }}</option>
+                @endforeach
+              </select>
+              @error('island') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field @error('province') has-error @enderror">
+              <label for="provinceInput">Provinsi *</label>
+              <select id="provinceInput" name="province" disabled>
+                <option value="">Pilih pulau dulu</option>
+              </select>
+              @error('province') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field @error('city') has-error @enderror">
+              <label for="cityInput">Kota *</label>
+              <select id="cityInput" name="city" disabled>
+                <option value="">Pilih provinsi dulu</option>
+              </select>
+              @error('city') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
           </div>
 
-          <div class="form-field">
-            <label>Kualifikasi & Keahlian yang Dibutuhkan</label>
-            <textarea id="jobReqInput" placeholder="Contoh: Minimal S1 Teknik Informatika, menguasai PHP/Laravel, PostgreSQL, serta terbiasa menggunakan Git."></textarea>
+          <div class="form-field @error('address') has-error @enderror">
+            <label for="addressInput">Alamat Lengkap Kantor / Penempatan *</label>
+            <textarea id="addressInput" name="address" class="short" maxlength="255" placeholder="Contoh: Gedung Graha Niaga Lt. 5, Jl. Jenderal Sudirman Kav. 58, Jakarta Selatan">{{ old('address') }}</textarea>
+            @error('address') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field @error('salary') has-error @enderror">
+              <label for="jobSalaryInput">Estimasi Rentang Gaji *</label>
+              <input type="text" id="jobSalaryInput" name="salary" value="{{ old('salary') }}" maxlength="255" placeholder="Contoh: Rp 10.000.000 - 15.000.000">
+              @error('salary') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field @error('perk') has-error @enderror">
+              <label for="jobPerkInput">Keunggulan Singkat (opsional)</label>
+              <input type="text" id="jobPerkInput" name="perk" value="{{ old('perk') }}" maxlength="255" placeholder="Contoh: Asuransi kesehatan keluarga">
+              @error('perk') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+          </div>
+
+          <div class="form-field @error('description') has-error @enderror">
+            <label for="jobDescInput">Deskripsi Pekerjaan & Tanggung Jawab *</label>
+            <textarea id="jobDescInput" name="description" maxlength="5000" placeholder="Jelaskan peran utama, lingkup proyek, dan kolaborasi tim pada posisi ini...">{{ old('description') }}</textarea>
+            @error('description') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
+          <div class="form-field @error('requirements') has-error @enderror">
+            <label for="jobReqInput">Kualifikasi & Keahlian yang Dibutuhkan</label>
+            <textarea id="jobReqInput" name="requirements" maxlength="3000" placeholder="Contoh: Minimal S1 Teknik Informatika, menguasai PHP/Laravel, PostgreSQL, serta terbiasa menggunakan Git.">{{ old('requirements') }}</textarea>
+            @error('requirements') <div class="field-error">{{ $message }}</div> @enderror
           </div>
 
           <div class="form-actions">
-            <a href="{{ route('hr.lowongan') }}" class="btn-secondary">Batal</a>
-            <button type="submit" class="btn-post-nav">
+            <a href="{{ route('hr.dashboard') }}" class="btn-secondary">Batal</a>
+            <button type="submit" class="btn-post-nav" id="submitPostBtn">
               <i class="fa-solid fa-paper-plane"></i> Tayangkan Lowongan Sekarang
             </button>
           </div>
@@ -478,7 +623,7 @@
       <div class="preview-sticky">
         <div class="preview-wrapper">
           <div class="preview-label">
-            <i class="fa-solid"></i> PRATINJAU LANGSUNG KARTU LOKER
+            <i class="fa-solid fa-eye"></i> PRATINJAU LANGSUNG KARTU LOKER
           </div>
 
           <div class="preview-job-card">
@@ -491,10 +636,12 @@
             <div class="preview-company" id="prevCompany">Perusahaan Mitra RIPKI</div>
 
             <div class="hr-job-meta">
-              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> <span id="prevLocation">Lokasi Penempatan</span></span>
+              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> <span id="prevLocation">Kota, Provinsi</span></span>
               <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> <span id="prevCategory">Full-Time</span></span>
               <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> <span id="prevSalary">Estimasi Gaji</span></span>
             </div>
+
+            <div class="preview-address" id="prevAddress">Alamat lengkap akan tampil di sini.</div>
 
             <div class="preview-desc" id="prevDesc">
               Ringkasan deskripsi pekerjaan akan muncul di sini sesuai dengan rincian yang Anda ketik pada formulir.
@@ -507,7 +654,7 @@
           <ul>
             <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Gunakan judul posisi yang spesifik dan standar industri agar mudah ditemukan pencari kerja.</li>
             <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Cantumkan rentang gaji yang transparan untuk meningkatkan rasio pelamar relevan hingga 2x lipat.</li>
-            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Tentukan sistem kerja (<strong>Onsite</strong>, <strong>Hybrid</strong>, atau <strong>Remote</strong>) secara jelas sesuai kebijakan tim.</li>
+            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Tulis alamat selengkap mungkin. Pencari kerja menemukan lowongan Anda lewat peta berdasarkan kota penempatan.</li>
           </ul>
         </div>
       </div>
@@ -515,25 +662,27 @@
     </div>
   </main>
 
-  <div class="modal-overlay" id="successPublishModal">
-    <div class="modal-box">
-      <div class="success-icon-circle">
-        <i class="fa-solid fa-check"></i>
-      </div>
-      <h3 style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 900; color: #193546;">Lowongan Berhasil Ditayangkan!</h3>
-      <p style="font-size: 13px; color: #557082; margin-top: 8px; line-height: 1.6;">
-        Posisi <strong id="publishedJobTitle" style="color: #065B98;">-</strong> kini sudah masuk ke daftar lowongan aktif perusahaan Anda dan siap menerima lamaran.
-      </p>
-      <div class="modal-btn-group">
-        <a href="{{ route('hr.lowongan') }}" class="btn-post-nav" style="justify-content: center;">
-          <i class="fa-solid fa-briefcase"></i> Lihat Daftar Lowongan Aktif
-        </a>
-        <button type="button" class="btn-secondary" onclick="resetAndCloseSuccess()">
-          Pasang Lowongan Lainnya
-        </button>
+  @if (session('post_success'))
+    <div class="modal-overlay" id="successPublishModal" style="display: flex;">
+      <div class="modal-box">
+        <div class="success-icon-circle">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 900; color: #193546;">Lowongan Berhasil Ditayangkan!</h3>
+        <p style="font-size: 13px; color: #557082; margin-top: 8px; line-height: 1.6;">
+          Posisi <strong style="color: #065B98;">{{ session('post_success')['title'] }}</strong> sudah tersimpan dan kini tampil di peta pulau bursa lowongan, pada kota <strong style="color: #065B98;">{{ session('post_success')['place'] }}</strong>.
+        </p>
+        <div class="modal-btn-group">
+          <a href="{{ route('hr.dashboard') }}" class="btn-post-nav" style="justify-content: center;">
+            <i class="fa-solid fa-gauge-high"></i> Kembali ke Dashboard HR
+          </a>
+          <button type="button" class="btn-secondary" onclick="closeSuccessModal()">
+            Pasang Lowongan Lainnya
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  @endif
 
   <script type="module">
     gsap.registerPlugin(ScrollTrigger);
@@ -562,76 +711,105 @@
   </script>
 
   <script>
-    const currentHr = @json(['name' => auth()->user()->name, 'email' => auth()->user()->email]);
-    if (currentHr) {
-      const compName = currentHr.name || 'Perusahaan Mitra';
-      document.getElementById('prevCompany').textContent = compName;
+    // Data wilayah dari config/regions.php: pulau > provinsi > daftar kota
+    const REGIONS = @js($regions);
+    const OLD = @js(['island' => old('island'), 'province' => old('province'), 'city' => old('city')]);
+    const COMPANY_NAME = @js(auth()->user()->name ?: 'Perusahaan Mitra');
+
+    const $ = (id) => document.getElementById(id);
+    const titleInput = $('jobTitleInput');
+    const typeInput = $('jobTypeInput');
+    const modeInput = $('workModeInput');
+    const islandInput = $('islandInput');
+    const provinceInput = $('provinceInput');
+    const cityInput = $('cityInput');
+    const addressInput = $('addressInput');
+    const salaryInput = $('jobSalaryInput');
+    const descInput = $('jobDescInput');
+
+    $('prevCompany').textContent = COMPANY_NAME;
+
+    function fillSelect(select, placeholder, values, selected) {
+      select.textContent = '';
+      const first = document.createElement('option');
+      first.value = '';
+      first.textContent = placeholder;
+      select.appendChild(first);
+
+      values.forEach((value) => {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = value;
+        if (value === selected) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      select.disabled = values.length === 0;
     }
 
-    const defaultHrJobs = [
-      { id: 1, title: 'Fullstack Web Developer', category: 'Full-Time', location: 'Jakarta Selatan', salary: 'Rp 14.000.000 - 20.000.000', applicants: 64, badge: 'Onsite' },
-      { id: 2, title: 'Management Trainee (MT) Business', category: 'Full-Time', location: 'Surabaya & Nasional', salary: 'Rp 9.500.000 - 13.000.000', applicants: 53, badge: 'Hybrid' },
-      { id: 3, title: 'UI/UX Product Designer', category: 'Internship', location: 'Remote (Indonesia)', salary: 'Rp 12.000.000 - 17.500.000', applicants: 31, badge: 'Remote' }
-    ];
-    let hrJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null') || defaultHrJobs;
-    document.getElementById('navJobBadge').textContent = hrJobs.length;
+    function syncProvinces(selectedProvince) {
+      const island = REGIONS[islandInput.value];
+      if (!island) {
+        fillSelect(provinceInput, 'Pilih pulau dulu', [], null);
+        syncCities(null);
+        return;
+      }
+      fillSelect(provinceInput, 'Pilih provinsi', Object.keys(island.provinces), selectedProvince);
+      syncCities(null);
+    }
 
-    const titleInput = document.getElementById('jobTitleInput');
-    const categoryInput = document.getElementById('jobCategoryInput');
-    const badgeInput = document.getElementById('jobBadgeInput');
-    const locationInput = document.getElementById('jobLocationInput');
-    const salaryInput = document.getElementById('jobSalaryInput');
-    const descInput = document.getElementById('jobDescInput');
+    function syncCities(selectedCity) {
+      const island = REGIONS[islandInput.value];
+      const cities = island && island.provinces[provinceInput.value];
+      if (!cities) {
+        fillSelect(cityInput, 'Pilih provinsi dulu', [], null);
+        return;
+      }
+      fillSelect(cityInput, 'Pilih kota', cities, selectedCity);
+    }
 
     function updateLivePreview() {
-      const workModeText = badgeInput.options[badgeInput.selectedIndex].text;
+      const mode = modeInput.value;
+      const place = [cityInput.value, provinceInput.value].filter(Boolean).join(', ');
 
-      document.getElementById('prevTitle').textContent = titleInput.value.trim() || 'Nama Posisi / Jabatan';
-      document.getElementById('prevCategory').textContent = categoryInput.value;
-      document.getElementById('prevLocation').textContent = locationInput.value.trim() || 'Lokasi Penempatan';
-      document.getElementById('prevSalary').textContent = salaryInput.value.trim() || 'Estimasi Gaji';
-      document.getElementById('prevDesc').textContent = descInput.value.trim() || 'Ringkasan deskripsi pekerjaan akan muncul di sini sesuai dengan rincian yang Anda ketik pada formulir.';
+      $('prevTitle').textContent = titleInput.value.trim() || 'Nama Posisi / Jabatan';
+      $('prevCategory').textContent = typeInput.value + (mode !== 'Onsite' ? ' · ' + mode : '');
+      $('prevLocation').textContent = place || 'Kota, Provinsi';
+      $('prevSalary').textContent = salaryInput.value.trim() || 'Estimasi Gaji';
+      $('prevAddress').textContent = addressInput.value.trim() || 'Alamat lengkap akan tampil di sini.';
+      $('prevDesc').textContent = descInput.value.trim() || 'Ringkasan deskripsi pekerjaan akan muncul di sini sesuai dengan rincian yang Anda ketik pada formulir.';
 
-      const prevBadge = document.getElementById('prevBadge');
-      prevBadge.textContent = workModeText;
-      prevBadge.className = 'status-pill ' + (workModeText === 'Remote' ? 'urgent' : 'aktif');
+      const prevBadge = $('prevBadge');
+      prevBadge.textContent = mode;
+      prevBadge.className = 'status-pill ' + (mode === 'Remote' ? 'urgent' : 'aktif');
     }
 
-    [titleInput, categoryInput, badgeInput, locationInput, salaryInput, descInput].forEach(el => {
+    islandInput.addEventListener('change', () => { syncProvinces(null); updateLivePreview(); });
+    provinceInput.addEventListener('change', () => { syncCities(null); updateLivePreview(); });
+    cityInput.addEventListener('change', updateLivePreview);
+
+    [titleInput, typeInput, modeInput, addressInput, salaryInput, descInput].forEach((el) => {
       el.addEventListener('input', updateLivePreview);
       el.addEventListener('change', updateLivePreview);
     });
 
-    document.getElementById('fullPostJobForm').addEventListener('submit', function(e) {
-      e.preventDefault();
+    // Pulihkan pilihan wilayah setelah validasi server gagal
+    if (OLD.island && REGIONS[OLD.island]) {
+      syncProvinces(OLD.province);
+      if (OLD.province) syncCities(OLD.city);
+    }
+    updateLivePreview();
 
-      const newTitle = titleInput.value.trim();
-      const workModeText = badgeInput.options[badgeInput.selectedIndex].text;
-
-      const newJob = {
-        id: Math.floor(100 + Math.random() * 900),
-        title: newTitle,
-        category: categoryInput.value,
-        location: locationInput.value.trim(),
-        salary: salaryInput.value.trim(),
-        badge: workModeText,
-        description: descInput.value.trim(),
-        requirements: document.getElementById('jobReqInput').value.trim(),
-        applicants: 0
-      };
-
-      hrJobs.unshift(newJob);
-      localStorage.setItem('ripki_hr_jobs', JSON.stringify(hrJobs));
-      document.getElementById('navJobBadge').textContent = hrJobs.length;
-
-      document.getElementById('publishedJobTitle').textContent = newTitle;
-      document.getElementById('successPublishModal').style.display = 'flex';
+    // Cegah kirim ganda saat tombol ditekan berulang
+    $('fullPostJobForm').addEventListener('submit', () => {
+      const btn = $('submitPostBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menayangkan...';
     });
 
-    window.resetAndCloseSuccess = function() {
-      document.getElementById('fullPostJobForm').reset();
-      updateLivePreview();
-      document.getElementById('successPublishModal').style.display = 'none';
+    window.closeSuccessModal = function () {
+      const modal = $('successPublishModal');
+      if (modal) modal.style.display = 'none';
     };
   </script>
 </body>
