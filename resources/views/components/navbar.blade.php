@@ -97,6 +97,15 @@
             <i class="fa-solid fa-house"></i> Halaman Beranda
           </a>
 
+          <a href="{{ route('two-factor.show') }}"
+             class="profile-menu-item {{ request()->routeIs('two-factor.show') ? 'active-item' : '' }}"
+             @if (request()->routeIs('two-factor.show')) aria-current="page" @endif>
+            <i class="fa-solid fa-shield-halved"></i> Keamanan Akun (2FA)
+            @if ($user->hasTwoFactorEnabled())
+              <span class="p2-pill-badge">Aktif</span>
+            @endif
+          </a>
+
           <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
             @csrf
             <button type="submit" class="profile-menu-item danger" id="logoutBtn">

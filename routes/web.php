@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\TwoFactorChallengeController;
+use App\Http\Controllers\TwoFactorController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +40,22 @@ Route::middleware('guest')->group(function () use ($passwordResetRoutes) {
 
     // HR: /hr/lupa-sandi/*
     Route::prefix('hr/lupa-sandi')->name('hr.password.')->group(fn () => $passwordResetRoutes('hr'));
+});
+
+// Langkah kedua login untuk akun yang mengaktifkan autentikasi dua faktor (Google Authenticator).
+Route::middleware('guest')->prefix('verifikasi-dua-langkah')->group(function () {
+    Route::get('/', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+    Route::post('/', [TwoFactorChallengeController::class, 'verify'])->middleware('throttle:10,1')->name('two-factor.challenge.attempt');
+});
+
+// Pengaturan autentikasi dua faktor (opsional): pencari kerja maupun HR yang sudah login.
+Route::middleware('auth')->prefix('keamanan/dua-langkah')->name('two-factor.')->group(function () {
+    Route::get('/', [TwoFactorController::class, 'show'])->name('show');
+    Route::post('/', [TwoFactorController::class, 'enable'])->name('enable');
+    Route::post('/konfirmasi', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('confirm');
+    Route::post('/batal', [TwoFactorController::class, 'cancel'])->name('cancel');
+    Route::post('/kode-pemulihan', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:5,1')->name('recovery-codes');
+    Route::delete('/', [TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('disable');
 });
 
 // Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
