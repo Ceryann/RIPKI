@@ -6,9 +6,16 @@ use App\Mail\PasswordOtpMail;
 use App\Models\PasswordOtp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\RawMessage;
 use Tests\TestCase;
 
 class PasswordResetOtpTest extends TestCase
@@ -45,6 +52,30 @@ class PasswordResetOtpTest extends TestCase
     private function wrongCodeFor(string $otp): string
     {
         return $otp === '123456' ? '654321' : '123456';
+    }
+
+    private function useFailingMailer(): void
+    {
+        $manager = new MailManager($this->app);
+        $manager->extend('failing', fn (): TransportInterface => new class implements TransportInterface
+        {
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                throw new TransportException('SMTP authentication failed.');
+            }
+
+            public function __toString(): string
+            {
+                return 'failing://default';
+            }
+        });
+
+        config([
+            'mail.default' => 'failing',
+            'mail.mailers.failing' => ['transport' => 'failing'],
+        ]);
+
+        Mail::swap($manager);
     }
 
     public function test_employer_can_reset_password_with_otp_via_hr_portal(): void
@@ -306,5 +337,37 @@ class PasswordResetOtpTest extends TestCase
             ->assertOk()
             ->assertSee(route('password.request'), false)
             ->assertSee(route('hr.password.request'), false);
+    }
+
+    public function test_send_otp_returns_error_and_does_not_store_otp_when_mail_delivery_fails(): void
+    {
+        User::factory()->create(['role' => 'seeker', 'email' => 'pelamar@example.test']);
+        Exceptions::fake();
+        $this->useFailingMailer();
+
+        $response = $this->from(route('password.request'))
+            ->post(route('password.send'), ['email' => 'pelamar@example.test']);
+
+        $response->assertRedirect(route('password.request'))
+            ->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('password_otps', 0);
+        Exceptions::assertReported(TransportException::class);
+    }
+
+    public function test_resend_otp_returns_error_and_preserves_existing_otp_when_mail_delivery_fails(): void
+    {
+        User::factory()->create(['role' => 'employer', 'email' => 'hrd@perusahaan.test']);
+        $otp = $this->requestOtp('hr.password.', 'hrd@perusahaan.test');
+        $this->travel(PasswordOtp::RESEND_COOLDOWN_SECONDS + 1)->seconds();
+        Exceptions::fake();
+        $this->useFailingMailer();
+
+        $response = $this->from(route('hr.password.verify'))
+            ->post(route('hr.password.resend'));
+
+        $response->assertRedirect(route('hr.password.verify'))
+            ->assertSessionHasErrors('otp');
+        $this->assertTrue(Hash::check($otp, (string) PasswordOtp::where('email', 'hrd@perusahaan.test')->value('code')));
+        Exceptions::assertReported(TransportException::class);
     }
 }

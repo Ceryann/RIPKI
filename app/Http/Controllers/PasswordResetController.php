@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Reset kata sandi dengan kode OTP lewat email.
@@ -65,7 +66,14 @@ class PasswordResetController extends Controller
 
         $email = Str::lower($data['email']);
 
-        $this->issueOtp($email, $portal);
+        $sent = $this->issueOtp($email, $portal);
+
+        if ($sent === 'failed') {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Gagal mengirim email kode OTP. Periksa konfigurasi email atau coba beberapa saat lagi.']);
+        }
+
         $this->rememberFlow($request, $portal, $email);
 
         // Respons sama untuk email terdaftar maupun tidak, supaya email tidak bisa ditebak.
@@ -87,6 +95,10 @@ class PasswordResetController extends Controller
         }
 
         $sent = $this->issueOtp($email, $portal);
+
+        if ($sent === 'failed') {
+            return back()->withErrors(['otp' => 'Gagal mengirim ulang email kode OTP. Silakan coba beberapa saat lagi.']);
+        }
 
         $message = $sent === 'cooldown'
             ? 'Tunggu sebentar sebelum meminta kode baru.'
@@ -224,7 +236,7 @@ class PasswordResetController extends Controller
     /**
      * Buat dan kirim OTP baru kalau akun ada di portal ini.
      *
-     * @return 'sent'|'cooldown'|'skipped'
+     * @return 'sent'|'cooldown'|'skipped'|'failed'
      */
     private function issueOtp(string $email, string $portal): string
     {
@@ -246,6 +258,14 @@ class PasswordResetController extends Controller
 
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
+        try {
+            Mail::to($user->email)->send(new PasswordOtpMail($code, $user->name));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return 'failed';
+        }
+
         PasswordOtp::query()->updateOrCreate(
             ['email' => $email],
             [
@@ -254,8 +274,6 @@ class PasswordResetController extends Controller
                 'expires_at' => now()->addMinutes(PasswordOtp::TTL_MINUTES),
             ],
         );
-
-        Mail::to($user->email)->send(new PasswordOtpMail($code, $user->name));
 
         return 'sent';
     }
