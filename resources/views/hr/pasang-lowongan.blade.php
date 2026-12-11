@@ -92,7 +92,7 @@
 
     .post-layout {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
       gap: 26px;
       margin-top: -45px;
       position: relative;
@@ -490,12 +490,13 @@
 
     @media (max-width: 992px) {
       .hr-hero { padding: 115px 20px 75px; }
-      .post-layout { grid-template-columns: 1fr; }
+      .post-layout { grid-template-columns: minmax(0, 1fr); }
       .preview-sticky { position: static; }
-      .form-grid-2 { grid-template-columns: 1fr; }
-      .form-grid-3 { grid-template-columns: 1fr; }
+      .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .form-grid-3 { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 </head>
 <body>
 
@@ -701,9 +702,9 @@
         <div class="tips-box">
           <h4><i class="fa-solid fa-lightbulb" style="color: #0DB8D3;"></i> Tips Menarik Pelamar Terbaik</h4>
           <ul>
-            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Gunakan judul posisi yang spesifik dan standar industri agar mudah ditemukan pencari kerja.</li>
-            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Cantumkan rentang gaji yang transparan untuk meningkatkan rasio pelamar relevan hingga 2x lipat.</li>
-            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> Tulis alamat selengkap mungkin. Pencari kerja menemukan lowongan Anda lewat peta berdasarkan kota penempatan.</li>
+            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> <span>Gunakan judul posisi yang spesifik dan standar industri agar mudah ditemukan pencari kerja.</span></li>
+            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> <span>Cantumkan rentang gaji yang transparan untuk meningkatkan rasio pelamar relevan hingga 2x lipat.</span></li>
+            <li><i class="fa-solid fa-check" style="color: #0DB8D3; margin-top: 3px;"></i> <span>Tulis alamat selengkap mungkin. Pencari kerja menemukan lowongan Anda lewat peta berdasarkan kota penempatan.</span></li>
           </ul>
         </div>
       </div>
