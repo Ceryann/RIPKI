@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -203,6 +204,40 @@
     .form-field.has-error textarea {
       border-color: #dc2626;
       background: #fff8f8;
+    }
+
+    .picker-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .picker-bar .btn-secondary { padding: 9px 16px; font-size: 12.5px; }
+
+    #coordText {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #pickerMap {
+      width: 100%;
+      height: 300px;
+      border-radius: 14px;
+      border: 1.5px solid #cfe0ec;
+      overflow: hidden;
+      background: #dff0f7;
+    }
+
+    .form-field.has-error #pickerMap { border-color: #dc2626; }
+
+    #geoMsg {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 16px;
     }
 
     .field-error {
@@ -585,6 +620,20 @@
             @error('address') <div class="field-error">{{ $message }}</div> @enderror
           </div>
 
+          <div class="form-field @if ($errors->has('latitude') || $errors->has('longitude')) has-error @endif">
+            <label>Titik Lokasi Pada Peta *</label>
+            <div class="picker-bar">
+              <button type="button" class="btn-secondary" id="geocodeBtn"><i class="fa-solid fa-magnifying-glass-location"></i> Cari alamat di peta</button>
+              <span id="coordText">Belum ada titik</span>
+            </div>
+            <div id="pickerMap"></div>
+            <div id="geoMsg">Pilih kota dulu, lalu geser pin atau klik peta tepat di lokasi kantor. Titik ini dipakai untuk menaruh lowongan Anda di peta pencari kerja.</div>
+            <input type="hidden" name="latitude" id="latInput" value="{{ old('latitude') }}">
+            <input type="hidden" name="longitude" id="lngInput" value="{{ old('longitude') }}">
+            @error('latitude') <div class="field-error">{{ $message }}</div> @enderror
+            @error('longitude') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
           <div class="form-grid-2">
             <div class="form-field @error('salary') has-error @enderror">
               <label for="jobSalaryInput">Estimasi Rentang Gaji *</label>
@@ -710,10 +759,11 @@
     });
   </script>
 
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
-    // Data wilayah dari config/regions.php: pulau > provinsi > daftar kota
+    // Data wilayah dari config/regions.php: pulau > provinsi > kota > [lat, lng]
     const REGIONS = @js($regions);
-    const OLD = @js(['island' => old('island'), 'province' => old('province'), 'city' => old('city')]);
+    const OLD = @js(['island' => old('island'), 'province' => old('province'), 'city' => old('city'), 'latitude' => old('latitude'), 'longitude' => old('longitude')]);
     const COMPANY_NAME = @js(auth()->user()->name ?: 'Perusahaan Mitra');
 
     const $ = (id) => document.getElementById(id);
@@ -765,7 +815,7 @@
         fillSelect(cityInput, 'Pilih provinsi dulu', [], null);
         return;
       }
-      fillSelect(cityInput, 'Pilih kota', cities, selectedCity);
+      fillSelect(cityInput, 'Pilih kota', Object.keys(cities), selectedCity);
     }
 
     function updateLivePreview() {
@@ -786,12 +836,104 @@
 
     islandInput.addEventListener('change', () => { syncProvinces(null); updateLivePreview(); });
     provinceInput.addEventListener('change', () => { syncCities(null); updateLivePreview(); });
-    cityInput.addEventListener('change', updateLivePreview);
+    cityInput.addEventListener('change', () => {
+      updateLivePreview();
+      const cities = REGIONS[islandInput.value] && REGIONS[islandInput.value].provinces[provinceInput.value];
+      const c = cities && cities[cityInput.value];
+      if (c && pickerMap) {
+        setPin(c[0], c[1], false);
+        pickerMap.flyTo({ center: [c[1], c[0]], zoom: 12.5, duration: 900 });
+        setGeoMsg('Pin diletakkan di pusat ' + cityInput.value + '. Geser pin ke lokasi kantor yang tepat atau klik "Cari alamat di peta".');
+      }
+    });
 
     [titleInput, typeInput, modeInput, addressInput, salaryInput, descInput].forEach((el) => {
       el.addEventListener('input', updateLivePreview);
       el.addEventListener('change', updateLivePreview);
     });
+
+
+    // ---- Pemilih titik lokasi (MapLibre + OpenFreeMap) ----
+    const latInput = $('latInput');
+    const lngInput = $('lngInput');
+    let pickerMap = null;
+    let pickerMarker = null;
+
+    function setGeoMsg(text) { $('geoMsg').textContent = text; }
+
+    function setPin(lat, lng, fly) {
+      latInput.value = lat.toFixed(7);
+      lngInput.value = lng.toFixed(7);
+      $('coordText').textContent = lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+      if (!pickerMarker) {
+        pickerMarker = new maplibregl.Marker({ draggable: true, color: '#065B98' }).setLngLat([lng, lat]).addTo(pickerMap);
+        pickerMarker.on('dragend', () => {
+          const p = pickerMarker.getLngLat();
+          setPin(p.lat, p.lng, false);
+        });
+      } else {
+        pickerMarker.setLngLat([lng, lat]);
+      }
+
+      if (fly) pickerMap.flyTo({ center: [lng, lat], zoom: Math.max(pickerMap.getZoom(), 16), duration: 900 });
+    }
+
+    function initPicker() {
+      try {
+        pickerMap = new maplibregl.Map({
+          container: 'pickerMap',
+          style: 'https://tiles.openfreemap.org/styles/liberty',
+          center: [118, -2.5],
+          zoom: 3.8,
+          attributionControl: { compact: true },
+          cooperativeGestures: true,
+          locale: {
+            'CooperativeGesturesHandler.WindowsHelpText': 'Gunakan Ctrl + gulir untuk memperbesar peta',
+            'CooperativeGesturesHandler.MacHelpText': 'Gunakan ⌘ + gulir untuk memperbesar peta',
+            'CooperativeGesturesHandler.MobileHelpText': 'Gunakan dua jari untuk menggeser peta'
+          }
+        });
+      } catch (err) {
+        setGeoMsg('Peta tidak dapat dimuat di perangkat ini. Muat ulang halaman atau coba browser lain.');
+        return;
+      }
+
+      pickerMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      pickerMap.on('click', (e) => setPin(e.lngLat.lat, e.lngLat.lng, false));
+
+      pickerMap.on('load', () => {
+        // Pulihkan titik setelah validasi server gagal
+        if (OLD.latitude && OLD.longitude) {
+          setPin(parseFloat(OLD.latitude), parseFloat(OLD.longitude), false);
+          pickerMap.jumpTo({ center: [parseFloat(OLD.longitude), parseFloat(OLD.latitude)], zoom: 15 });
+        }
+      });
+    }
+
+    $('geocodeBtn').addEventListener('click', async () => {
+      if (!pickerMap) return;
+      if (!addressInput.value.trim()) { setGeoMsg('Isi alamat lengkap dulu, lalu klik Cari alamat di peta.'); return; }
+
+      const query = [addressInput.value.trim(), cityInput.value, provinceInput.value, 'Indonesia'].filter(Boolean).join(', ');
+      setGeoMsg('Mencari alamat...');
+      try {
+        const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&q=' + encodeURIComponent(query), {
+          headers: { 'Accept': 'application/json' }
+        });
+        const found = await res.json();
+        if (!found.length) {
+          setGeoMsg('Alamat tidak ditemukan. Geser pin atau klik peta secara manual di lokasi kantor.');
+          return;
+        }
+        setPin(parseFloat(found[0].lat), parseFloat(found[0].lon), true);
+        setGeoMsg('Alamat ditemukan. Periksa posisinya dan geser pin bila perlu.');
+      } catch (err) {
+        setGeoMsg('Pencarian alamat gagal. Geser pin atau klik peta secara manual di lokasi kantor.');
+      }
+    });
+
+    initPicker();
 
     // Pulihkan pilihan wilayah setelah validasi server gagal
     if (OLD.island && REGIONS[OLD.island]) {

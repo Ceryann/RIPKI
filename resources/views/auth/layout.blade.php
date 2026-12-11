@@ -165,7 +165,11 @@
   <main class="auth-card">
     @yield('content')
 
-    <a href="{{ route('login', ['role' => $loginRole]) }}" class="back-home">&larr; Kembali ke halaman masuk</a>
+    @hasSection('back-link')
+      @yield('back-link')
+    @else
+      <a href="{{ route('login', ['role' => $loginRole]) }}" class="back-home">&larr; Kembali ke halaman masuk</a>
+    @endif
   </main>
 
   @stack('scripts')

@@ -2,13 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Mail\PasswordOtpMail;
 use App\Models\Application;
 use App\Models\JobPost;
+use App\Models\PasswordOtp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\MailManager;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\RawMessage;
 use Tests\TestCase;
 
 class EmployeeFlowTest extends TestCase
@@ -133,6 +143,8 @@ class EmployeeFlowTest extends TestCase
 
     public function test_employee_can_update_name_and_password(): void
     {
+        Mail::fake();
+
         $employee = User::factory()->create([
             'name' => 'Nama Lama',
             'role' => 'seeker',
@@ -147,23 +159,268 @@ class EmployeeFlowTest extends TestCase
 
         $this->assertSame('Nama Baru Pelamar', $employee->fresh()->name);
 
+        // Langkah 1: sandi saat ini salah -> ditolak dan tidak mengirim OTP
         $this->actingAs($employee)
-            ->patch(route('employee.password.update'), [
+            ->from(route('employee.dashboard'))
+            ->post(route('employee.password.start'), [
                 'current_password' => 'wrongpassword',
-                'password' => 'newpassword123',
-                'password_confirmation' => 'newpassword123',
             ])
+            ->assertRedirect(route('employee.dashboard'))
             ->assertSessionHasErrors('current_password');
+
+        Mail::assertNothingSent();
+
+        // Langkah 1: sandi saat ini benar -> kirim OTP dan pindah ke halaman OTP
+        $otp = $this->startChangePasswordFlow($employee, 'oldpassword');
+
+        $this->actingAs($employee)
+            ->get(route('employee.password.verify'))
+            ->assertOk();
+
+        // Langkah 2: verifikasi OTP -> pindah ke halaman kata sandi baru
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), [
+                'otp' => $otp,
+            ])
+            ->assertRedirect(route('employee.password.reset'));
+
+        $this->assertDatabaseMissing('password_otps', ['email' => $employee->email]);
+
+        // Langkah 3: masukkan kata sandi baru + konfirmasi -> simpan & kembali ke dashboard
+        $this->actingAs($employee)
+            ->get(route('employee.password.reset'))
+            ->assertOk();
 
         $this->actingAs($employee)
             ->patch(route('employee.password.update'), [
-                'current_password' => 'oldpassword',
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ])
+            ->assertRedirect(route('employee.dashboard'))
             ->assertSessionHas('password_status');
 
         $this->assertTrue(Hash::check('newpassword123', $employee->fresh()->password));
+
+        // Setelah selesai, sesi langkah ubah sandi dibersihkan sehingga tidak bisa langsung akses halaman sandi baru
+        $this->actingAs($employee)
+            ->get(route('employee.password.reset'))
+            ->assertRedirect(route('employee.dashboard'));
+    }
+
+    public function test_change_password_pages_enforce_step_order_and_new_password_validation(): void
+    {
+        Mail::fake();
+
+        $employee = User::factory()->create([
+            'role' => 'seeker',
+            'password' => Hash::make('oldpassword'),
+        ]);
+
+        // Belum memasukkan sandi saat ini -> tidak bisa buka halaman OTP maupun sandi baru
+        $this->actingAs($employee)
+            ->get(route('employee.password.verify'))
+            ->assertRedirect(route('employee.dashboard'));
+
+        $this->actingAs($employee)
+            ->get(route('employee.password.reset'))
+            ->assertRedirect(route('employee.dashboard'));
+
+        $this->actingAs($employee)
+            ->patch(route('employee.password.update'), [
+                'password' => 'newpassword123',
+                'password_confirmation' => 'newpassword123',
+            ])
+            ->assertRedirect(route('employee.dashboard'))
+            ->assertSessionHasErrors('current_password');
+
+        // Sudah lewat langkah 1, tetapi belum verifikasi OTP -> diarahkan kembali ke halaman OTP
+        $otp = $this->startChangePasswordFlow($employee, 'oldpassword');
+
+        $this->actingAs($employee)
+            ->get(route('employee.password.reset'))
+            ->assertRedirect(route('employee.password.verify'));
+
+        $this->actingAs($employee)
+            ->patch(route('employee.password.update'), [
+                'password' => 'newpassword123',
+                'password_confirmation' => 'newpassword123',
+            ])
+            ->assertRedirect(route('employee.dashboard'));
+
+        // Setelah verifikasi OTP, validasi panjang & konfirmasi kata sandi baru tetap berlaku
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), ['otp' => $otp])
+            ->assertRedirect(route('employee.password.reset'));
+
+        $this->actingAs($employee)
+            ->patch(route('employee.password.update'), [
+                'password' => 'pendek',
+                'password_confirmation' => 'pendek',
+            ])
+            ->assertSessionHasErrors('password');
+
+        $this->actingAs($employee)
+            ->patch(route('employee.password.update'), [
+                'password' => 'newpassword123',
+                'password_confirmation' => 'tidak-cocok-456',
+            ])
+            ->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('oldpassword', $employee->fresh()->password));
+    }
+
+    public function test_change_password_otp_validation_expiry_and_max_attempts(): void
+    {
+        Mail::fake();
+
+        $employee = User::factory()->create([
+            'role' => 'seeker',
+            'password' => Hash::make('oldpassword'),
+        ]);
+
+        $otp = $this->startChangePasswordFlow($employee, 'oldpassword');
+        $wrongOtp = $otp === '123456' ? '654321' : '123456';
+
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), ['otp' => '12ab'])
+            ->assertSessionHasErrors('otp');
+
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), ['otp' => $wrongOtp])
+            ->assertSessionHasErrors('otp');
+
+        $this->assertSame(1, PasswordOtp::where('email', $employee->email)->value('attempts'));
+
+        for ($i = 1; $i < PasswordOtp::MAX_ATTEMPTS; $i++) {
+            $this->actingAs($employee)
+                ->post(route('employee.password.verify.attempt'), ['otp' => $wrongOtp])
+                ->assertSessionHasErrors('otp');
+        }
+
+        // Setelah batas salah tercapai, kode asli pun ditolak dan dihapus
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), ['otp' => $otp])
+            ->assertSessionHasErrors('otp');
+
+        $this->assertDatabaseMissing('password_otps', ['email' => $employee->email]);
+
+        // Kirim ulang lalu uji kedaluwarsa
+        $this->travel(PasswordOtp::RESEND_COOLDOWN_SECONDS + 1)->seconds();
+        $this->actingAs($employee)
+            ->post(route('employee.password.resend'))
+            ->assertSessionHas('status');
+
+        $freshOtp = null;
+        Mail::assertSent(PasswordOtpMail::class, function (PasswordOtpMail $mail) use (&$freshOtp, $employee) {
+            $freshOtp = $mail->otp;
+
+            return $mail->hasTo($employee->email);
+        });
+
+        $this->travel(PasswordOtp::TTL_MINUTES + 1)->minutes();
+
+        $this->actingAs($employee)
+            ->post(route('employee.password.verify.attempt'), ['otp' => $freshOtp])
+            ->assertSessionHasErrors('otp');
+
+        $this->assertTrue(Hash::check('oldpassword', $employee->fresh()->password));
+    }
+
+    public function test_change_password_resend_respects_cooldown_and_authorization(): void
+    {
+        Mail::fake();
+
+        $this->post(route('employee.password.start'), ['current_password' => 'anything'])
+            ->assertRedirect(route('login'));
+
+        $employer = User::factory()->create([
+            'role' => 'employer',
+            'password' => Hash::make('oldpassword'),
+        ]);
+        $this->actingAs($employer)
+            ->post(route('employee.password.start'), ['current_password' => 'oldpassword'])
+            ->assertForbidden();
+
+        $employee = User::factory()->create([
+            'role' => 'seeker',
+            'password' => Hash::make('oldpassword'),
+        ]);
+
+        $this->startChangePasswordFlow($employee, 'oldpassword');
+
+        $this->actingAs($employee)
+            ->post(route('employee.password.resend'))
+            ->assertSessionHas('status');
+
+        Mail::assertSentCount(1);
+
+        $this->travel(PasswordOtp::RESEND_COOLDOWN_SECONDS + 1)->seconds();
+
+        $this->actingAs($employee)
+            ->post(route('employee.password.resend'))
+            ->assertSessionHas('status');
+
+        Mail::assertSentCount(2);
+    }
+
+    public function test_start_change_password_returns_error_when_mail_delivery_fails(): void
+    {
+        $employee = User::factory()->create([
+            'role' => 'seeker',
+            'password' => Hash::make('oldpassword'),
+        ]);
+
+        Exceptions::fake();
+
+        $manager = new MailManager($this->app);
+        $manager->extend('failing', fn (): TransportInterface => new class implements TransportInterface
+        {
+            public function send(RawMessage $message, ?Envelope $envelope = null): ?SentMessage
+            {
+                throw new TransportException('SMTP authentication failed.');
+            }
+
+            public function __toString(): string
+            {
+                return 'failing://default';
+            }
+        });
+
+        config([
+            'mail.default' => 'failing',
+            'mail.mailers.failing' => ['transport' => 'failing'],
+        ]);
+
+        Mail::swap($manager);
+
+        $this->actingAs($employee)
+            ->from(route('employee.dashboard'))
+            ->post(route('employee.password.start'), ['current_password' => 'oldpassword'])
+            ->assertRedirect(route('employee.dashboard'))
+            ->assertSessionHasErrors('current_password');
+
+        $this->assertDatabaseCount('password_otps', 0);
+        Exceptions::assertReported(TransportException::class);
+    }
+
+    private function startChangePasswordFlow(User $employee, string $currentPassword): string
+    {
+        $this->actingAs($employee)
+            ->post(route('employee.password.start'), [
+                'current_password' => $currentPassword,
+            ])
+            ->assertRedirect(route('employee.password.verify'));
+
+        $otp = null;
+        Mail::assertSent(PasswordOtpMail::class, function (PasswordOtpMail $mail) use (&$otp, $employee) {
+            $otp = $mail->otp;
+
+            return $mail->hasTo($employee->email) && $mail->purpose === PasswordOtpMail::PURPOSE_CHANGE;
+        });
+
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $otp);
+
+        return (string) $otp;
     }
 
     public function test_employee_can_apply_to_job_from_loker_and_prevents_duplicates(): void

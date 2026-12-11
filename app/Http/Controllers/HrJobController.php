@@ -54,6 +54,8 @@ class HrJobController extends Controller
             'province' => ['required', 'string', 'max:60'],
             'city' => ['required', 'string', 'max:80'],
             'address' => ['required', 'string', 'min:10', 'max:255'],
+            'latitude' => ['required', 'numeric', 'between:-11.5,6.5'],
+            'longitude' => ['required', 'numeric', 'between:94.5,141.5'],
             'salary' => ['required', 'string', 'max:255'],
             'perk' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
@@ -69,6 +71,10 @@ class HrJobController extends Controller
             'city.required' => 'Pilih kota penempatan.',
             'address.required' => 'Alamat lengkap wajib diisi.',
             'address.min' => 'Alamat terlalu pendek. Tulis nama jalan, nomor, atau nama gedung.',
+            'latitude.required' => 'Tentukan titik lokasi pada peta (geser pin ke lokasi kantor).',
+            'longitude.required' => 'Tentukan titik lokasi pada peta (geser pin ke lokasi kantor).',
+            'latitude.between' => 'Titik lokasi berada di luar wilayah Indonesia.',
+            'longitude.between' => 'Titik lokasi berada di luar wilayah Indonesia.',
             'salary.required' => 'Estimasi rentang gaji wajib diisi.',
             'description.required' => 'Deskripsi pekerjaan wajib diisi.',
         ]);
@@ -82,9 +88,19 @@ class HrJobController extends Controller
             ]);
         }
 
-        if (! in_array($data['city'], $provinces[$data['province']], true)) {
+        if (! array_key_exists($data['city'], $provinces[$data['province']])) {
             throw ValidationException::withMessages([
                 'city' => 'Kota tidak sesuai dengan provinsi yang dipilih.',
+            ]);
+        }
+
+        // Titik pin harus berada di sekitar kota yang dipilih (maks. 120 km dari pusat kota)
+        [$cityLat, $cityLng] = $provinces[$data['province']][$data['city']];
+        $distanceKm = self::distanceKm($cityLat, $cityLng, (float) $data['latitude'], (float) $data['longitude']);
+
+        if ($distanceKm > 120) {
+            throw ValidationException::withMessages([
+                'latitude' => 'Titik lokasi terlalu jauh dari kota '.$data['city'].' ('.round($distanceKm).' km). Geser pin ke lokasi yang benar.',
             ]);
         }
 
@@ -115,6 +131,8 @@ class HrJobController extends Controller
             'province' => $data['province'],
             'city' => $data['city'],
             'address' => trim($data['address']),
+            'latitude' => round((float) $data['latitude'], 7),
+            'longitude' => round((float) $data['longitude'], 7),
             'salary' => trim($data['salary']),
             'badge' => self::CAREER_LEVELS[$data['career_level']],
             'job_type' => $jobType,
@@ -128,5 +146,20 @@ class HrJobController extends Controller
                 'title' => $job->title,
                 'place' => $job->city.', '.$job->province,
             ]);
+    }
+
+    /**
+     * Jarak dua titik koordinat dalam kilometer (rumus haversine).
+     */
+    private static function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadius = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

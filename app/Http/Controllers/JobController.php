@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\JobPost;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -75,88 +76,112 @@ class JobController extends Controller
                 ->all()
             : [];
 
-        $mapData = $this->buildMapData($appliedJobIds);
+        $mapJobs = $this->buildMapJobs($appliedJobIds);
+        $cvProfile = $request->user()?->cvProfile()->first();
 
         return view('loker', [
             'jobs' => $jobs,
             'appliedJobIds' => $appliedJobIds,
+            'cvProfile' => $cvProfile,
             'cat' => $cat,
             'q' => $q,
             'industry' => $industry,
             'loc' => $loc,
             'industries' => self::INDUSTRIES,
             'locations' => self::LOCATIONS,
-            'mapData' => $mapData,
-            'mapTotal' => array_sum(array_column($mapData, 'total')),
+            'mapJobs' => $mapJobs,
+            'mapVersion' => $this->mapVersion(),
         ]);
     }
 
     /**
-     * Susun lowongan menjadi pohon pulau > provinsi > kota > lowongan
-     * untuk peta interaktif. Hanya lowongan yang sudah punya alamat wilayah
-     * yang ikut tampil. Peta tidak terpengaruh filter pencarian di atasnya.
+     * Data lowongan untuk peta 3D (JSON). Dipanggil berkala oleh peta di /loker
+     * supaya lowongan baru atau yang ditutup langsung ikut berubah tanpa memuat ulang halaman.
+     */
+    public function mapData(Request $request): JsonResponse
+    {
+        $appliedJobIds = Application::query()
+            ->where('user_id', $request->user()->id)
+            ->pluck('job_post_id')
+            ->all();
+
+        return response()
+            ->json([
+                'version' => $this->mapVersion(),
+                'generated_at' => now()->toIso8601String(),
+                'jobs' => $this->buildMapJobs($appliedJobIds),
+            ])
+            ->header('Cache-Control', 'no-store');
+    }
+
+    /**
+     * Penanda perubahan data peta. Berubah bila ada lowongan baru, diedit, atau dihapus.
+     */
+    private function mapVersion(): string
+    {
+        $rows = JobPost::query()
+            ->whereNotNull('province')
+            ->whereNotNull('city')
+            ->orderBy('id')
+            ->get(['id', 'updated_at']);
+
+        return md5($rows->map(fn (JobPost $job) => $job->id.'-'.$job->updated_at?->timestamp)->implode(','));
+    }
+
+    /**
+     * Daftar lowongan datar untuk peta. Pengelompokan pulau > provinsi > kota
+     * dilakukan di sisi browser. Lowongan tanpa titik koordinat ditaruh di sekitar
+     * pusat kotanya dan ditandai `approx` (lokasi perkiraan).
      *
      * @param  array<int, int>  $appliedJobIds
-     * @return array<string, array{label: string, total: int, provinces: array<int, array<string, mixed>>}>
+     * @return array<int, array<string, mixed>>
      */
-    private function buildMapData(array $appliedJobIds): array
+    private function buildMapJobs(array $appliedJobIds): array
     {
         $regions = config('regions');
 
-        $jobs = JobPost::query()
+        return JobPost::query()
             ->whereNotNull('island')
             ->whereNotNull('province')
             ->whereNotNull('city')
             ->orderByDesc('id')
-            ->get();
+            ->limit(2000)
+            ->get()
+            ->filter(fn (JobPost $job) => isset($regions[$job->island]['provinces'][$job->province][$job->city]))
+            ->map(function (JobPost $job) use ($regions, $appliedJobIds) {
+                $hasPoint = $job->latitude !== null && $job->longitude !== null;
+                $lat = $job->latitude;
+                $lng = $job->longitude;
 
-        $map = [];
+                if (! $hasPoint) {
+                    [$cityLat, $cityLng] = $regions[$job->island]['provinces'][$job->province][$job->city];
 
-        foreach ($regions as $islandKey => $island) {
-            $islandJobs = $jobs->where('island', $islandKey);
+                    // Sebar secara deterministik di sekitar pusat kota agar pin tidak menumpuk.
+                    $angle = deg2rad(fmod($job->id * 137.5, 360));
+                    $radiusKm = 0.6 + ($job->id % 5) * 0.35;
+                    $lat = $cityLat + ($radiusKm * sin($angle)) / 111.32;
+                    $lng = $cityLng + ($radiusKm * cos($angle)) / (111.32 * cos(deg2rad($cityLat)));
+                }
 
-            $provinces = $islandJobs
-                ->groupBy('province')
-                ->map(function ($provinceJobs, $province) use ($appliedJobIds) {
-                    $cities = $provinceJobs
-                        ->groupBy('city')
-                        ->map(function ($cityJobs, $city) use ($appliedJobIds) {
-                            return [
-                                'name' => $city,
-                                'total' => $cityJobs->count(),
-                                'jobs' => $cityJobs->map(fn (JobPost $job) => [
-                                    'id' => $job->id,
-                                    'title' => $job->title,
-                                    'company' => $job->company,
-                                    'salary' => $job->salary,
-                                    'type' => $job->job_type,
-                                    'badge' => $job->badge,
-                                    'address' => $job->address,
-                                    'applied' => in_array($job->id, $appliedJobIds, true),
-                                ])->values()->all(),
-                            ];
-                        })
-                        ->sortByDesc('total')
-                        ->values()
-                        ->all();
-
-                    return [
-                        'name' => $province,
-                        'total' => $provinceJobs->count(),
-                        'cities' => $cities,
-                    ];
-                })
-                ->sortByDesc('total')
-                ->values()
-                ->all();
-
-            $map[$islandKey] = [
-                'label' => $island['label'],
-                'total' => $islandJobs->count(),
-                'provinces' => $provinces,
-            ];
-        }
-
-        return $map;
+                return [
+                    'id' => $job->id,
+                    'title' => $job->title,
+                    'company' => $job->company,
+                    'salary' => $job->salary,
+                    'type' => $job->job_type,
+                    'badge' => $job->badge,
+                    'address' => $job->address,
+                    'island' => $job->island,
+                    'province' => $job->province,
+                    'city' => $job->city,
+                    'lat' => round($lat, 6),
+                    'lng' => round($lng, 6),
+                    'approx' => ! $hasPoint,
+                    'posted' => $job->created_at?->diffForHumans(),
+                    'applied' => in_array($job->id, $appliedJobIds, true),
+                ];
+            })
+            ->values()
+            ->all();
     }
 }

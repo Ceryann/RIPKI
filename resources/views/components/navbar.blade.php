@@ -23,6 +23,7 @@
         $navLinks = [];
         if ($user) {
             $navLinks[] = ['route' => 'employee.dashboard', 'label' => 'Dashboard Pelamar', 'icon' => 'fa-regular fa-id-badge'];
+            $navLinks[] = ['route' => 'employee.cv.builder', 'label' => 'Buat CV ATS', 'icon' => 'fa-regular fa-file-lines'];
         }
         $navLinks[] = ['route' => 'loker', 'label' => 'Bursa Lowongan', 'icon' => 'fa-briefcase', 'nav_badge' => '45K+'];
     }

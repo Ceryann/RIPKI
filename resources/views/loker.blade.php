@@ -452,9 +452,6 @@
         </form>
       </div>
 
-      {{-- Peta pulau interaktif: pulau > provinsi > kota > lowongan --}}
-      @include('partials.island-map')
-
       <div class="section-heading-row" style="margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 700; color: #0DB8D3; text-transform: uppercase; letter-spacing: .08em;">
@@ -530,6 +527,9 @@
         @endforelse
       </div>
 
+      {{-- Peta lowongan 3D: pulau > provinsi > kota > pin lowongan (di bawah daftar loker) --}}
+      @include('partials.island-map')
+
       <div class="employer-banner" id="employer">
         <div>
           <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #9ce3f0; text-transform: uppercase;">
@@ -597,12 +597,37 @@
         </div>
         <div>
           <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Nomor WhatsApp</label>
-          <input type="tel" id="applicantPhone" name="phone" value="{{ old('phone') }}" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
+          <input type="tel" id="applicantPhone" name="phone" value="{{ old('phone', $cvProfile?->data['phone'] ?? '') }}" required placeholder="0812-XXXX-XXXX" style="width: 100%; padding: 12px 16px; border: 1.5px solid #d9e7ef; border-radius: 10px; font-size: 13px; outline: none; box-sizing: border-box;">
         </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF, maks. 5 MB)</label>
-          <input type="file" id="applicantCv" name="cv" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
-        </div>
+        @if ($cvProfile)
+          @php $selectedCvSource = old('cv_source', 'ats'); @endphp
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <label style="font-size: 12px; font-weight: 600; color: #193546; display: block;">Pilih CV untuk Lamaran</label>
+            <label style="display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #0DB8D3; background: #F2F9FC; cursor: pointer;">
+              <input type="radio" name="cv_source" value="ats" @checked($selectedCvSource === 'ats') style="margin-top: 3px; accent-color: #065B98;">
+              <span style="font-size: 12.5px; color: #193546; line-height: 1.45;">
+                <strong>Gunakan CV ATS Tersimpan</strong> ({{ $cvProfile->data['name'] ?? auth()->user()->name }})
+                <span style="display: block; font-size: 11.5px; color: #546d7a; margin-top: 2px;">PDF ATS dibuat otomatis saat lamaran dikirim. <a href="{{ route('employee.cv.builder') }}" style="color: #065B98; font-weight: 600;">Edit CV ATS &rarr;</a></span>
+              </span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #d9e7ef; background: #ffffff; cursor: pointer;">
+              <input type="radio" name="cv_source" value="upload" @checked($selectedCvSource === 'upload') style="accent-color: #065B98;">
+              <span style="font-size: 12.5px; color: #193546; font-weight: 600;">Upload File CV Sendiri (PDF, maks. 5 MB)</span>
+            </label>
+            <div id="cvUploadWrap" style="display: {{ $selectedCvSource === 'upload' ? 'block' : 'none' }};">
+              <input type="file" id="applicantCv" name="cv" @required($selectedCvSource === 'upload') accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
+            </div>
+          </div>
+        @else
+          <div>
+            <input type="hidden" name="cv_source" value="upload">
+            <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF, maks. 5 MB)</label>
+            <input type="file" id="applicantCv" name="cv" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
+            <a href="{{ route('employee.cv.builder') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Buat CV ATS otomatis &rarr;
+            </a>
+          </div>
+        @endif
         <button type="submit" style="margin-top: 10px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(27, 127, 220, 0.38);">
           Kirim Lamaran Sekarang &rarr;
         </button>
@@ -654,18 +679,6 @@
       duration: 0.8,
       delay: 0.25,
       ease: "power3.out"
-    });
-
-    gsap.from(".ism-section", {
-      scrollTrigger: {
-        trigger: ".ism-section",
-        start: "top 90%",
-        once: true
-      },
-      y: 30,
-      opacity: 0,
-      duration: 0.75,
-      ease: "power2.out"
     });
 
     gsap.from(".section-heading-row", {
@@ -757,6 +770,20 @@
     const emailField = document.getElementById('applicantEmail');
     if (nameField && !nameField.value) nameField.value = currentUser.name;
     if (emailField && !emailField.value) emailField.value = currentUser.email;
+
+    const cvSourceRadios = document.querySelectorAll('input[name="cv_source"][type="radio"]');
+    const cvUploadWrap = document.getElementById('cvUploadWrap');
+    const cvFileInput = document.getElementById('applicantCv');
+    function syncCvSource() {
+      const selected = document.querySelector('input[name="cv_source"][type="radio"]:checked');
+      if (!selected || !cvUploadWrap || !cvFileInput) return;
+      const isUpload = selected.value === 'upload';
+      cvUploadWrap.style.display = isUpload ? 'block' : 'none';
+      cvFileInput.required = isUpload;
+      if (!isUpload) cvFileInput.value = '';
+    }
+    cvSourceRadios.forEach((radio) => radio.addEventListener('change', syncCvSource));
+    syncCvSource();
 
     // 6. Modal Interaction
     window.openApplyModal = function(jobId, title, company) {

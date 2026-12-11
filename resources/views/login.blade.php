@@ -519,7 +519,7 @@
       </div>
 
       <div class="forgot-row" id="forgotRow">
-        <a href="#" onclick="alert('Silakan buat akun baru jika lupa kata sandi.'); return false;">Lupa kata sandi?</a>
+        <a href="{{ route($initialRole === 'employer' ? 'hr.password.request' : 'password.request') }}" id="forgotLink">Lupa kata sandi?</a>
       </div>
 
       <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Dashboard Pelamar</button>
@@ -581,6 +581,10 @@
   <script>
     const LOGIN_URL = "{{ route('login.attempt') }}";
     const REGISTER_URL = "{{ route('register') }}";
+    const FORGOT_URLS = {
+      seeker: "{{ route('password.request') }}",
+      employer: "{{ route('hr.password.request') }}",
+    };
     const GOOGLE_URL = "{{ route('google.redirect') }}";
 
     // State awal dari server (supaya pilihan tetap ada setelah error validasi)
@@ -597,6 +601,7 @@
     const formSubtitle = document.getElementById('formSubtitle');
     const submitBtn = document.getElementById('submitBtn');
     const forgotRow = document.getElementById('forgotRow');
+    const forgotLink = document.getElementById('forgotLink');
     const dividerText = document.getElementById('dividerText');
     const toggleModeBtn = document.getElementById('toggleModeBtn');
     const statusBox = document.getElementById('statusBox');
@@ -611,6 +616,7 @@
       roleInput.value = selectedRole;
       modeInput.value = isRegisterMode ? 'register' : 'login';
       authForm.action = isRegisterMode ? REGISTER_URL : LOGIN_URL;
+      forgotLink.href = FORGOT_URLS[selectedRole];
 
       if (selectedRole === 'seeker') {
         roleSeekerBtn.classList.add('active');

@@ -109,6 +109,13 @@
       margin-top: 6px;
     }
 
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .hero-cta {
       display: inline-flex;
       align-items: center;
@@ -128,6 +135,18 @@
     .hero-cta:hover {
       transform: translateY(-2px);
       box-shadow: 0 14px 28px rgba(25, 53, 70, 0.3);
+    }
+
+    .hero-cta.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: none;
+    }
+
+    .hero-cta.secondary:hover {
+      background: rgba(255, 255, 255, 0.24);
+      box-shadow: none;
     }
 
     /* ================= MAIN CONTAINER & STATS ================= */
@@ -431,9 +450,14 @@
           <p class="emp-hero-sub">{{ $user->email }} &bull; Bergabung sejak {{ $user->created_at?->format('d M Y') }}</p>
         </div>
       </div>
-      <a href="{{ route('loker') }}" class="hero-cta">
-        <i class="fa-solid fa-magnifying-glass"></i> Cari & Lamar Lowongan
-      </a>
+      <div class="hero-cta-group">
+        <a href="{{ route('employee.cv.builder') }}" class="hero-cta secondary">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> {{ ! empty($hasSavedCv) ? 'Kelola CV ATS' : 'Buat CV ATS' }}
+        </a>
+        <a href="{{ route('loker') }}" class="hero-cta">
+          <i class="fa-solid fa-magnifying-glass"></i> Cari &amp; Lamar Lowongan
+        </a>
+      </div>
     </div>
   </section>
 
@@ -578,12 +602,12 @@
         </form>
       </div>
 
-      <!-- Form Ganti Password -->
+      <!-- Form Ganti Password (Langkah 1: Verifikasi Kata Sandi Saat Ini) -->
       <div class="card">
         <div class="card-header">
           <div>
             <h2 class="card-title"><i class="fa-solid fa-lock"></i> Ubah Kata Sandi</h2>
-            <p class="card-sub">Gunakan minimal 8 karakter untuk menjaga keamanan akun Anda.</p>
+            <p class="card-sub">Masukkan kata sandi saat ini, lalu kami akan mengirim kode OTP ke email Anda untuk verifikasi.</p>
           </div>
         </div>
 
@@ -593,32 +617,18 @@
           </div>
         @endif
 
-        <form method="POST" action="{{ route('employee.password.update') }}">
+        <form method="POST" action="{{ route('employee.password.start') }}">
           @csrf
-          @method('PATCH')
 
           <div class="form-group">
             <label for="currentPassword">Kata Sandi Saat Ini</label>
-            <input type="password" id="currentPassword" name="current_password" required>
+            <input type="password" id="currentPassword" name="current_password" required autocomplete="current-password">
             @error('current_password')
               <div class="field-error">{{ $message }}</div>
             @enderror
           </div>
 
-          <div class="form-group">
-            <label for="newPassword">Kata Sandi Baru</label>
-            <input type="password" id="newPassword" name="password" required minlength="8">
-            @error('password')
-              <div class="field-error">{{ $message }}</div>
-            @enderror
-          </div>
-
-          <div class="form-group">
-            <label for="confirmPassword">Konfirmasi Kata Sandi Baru</label>
-            <input type="password" id="confirmPassword" name="password_confirmation" required minlength="8">
-          </div>
-
-          <button type="submit" class="btn-primary">Perbarui Kata Sandi</button>
+          <button type="submit" class="btn-primary">Lanjutkan &amp; Kirim OTP</button>
         </form>
       </div>
     </section>

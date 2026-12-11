@@ -13,7 +13,7 @@ class IslandMapAndHrJobTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_loker_builds_island_map_tree_for_jobs_with_regions_and_marks_applied_jobs(): void
+    public function test_loker_builds_island_map_jobs_for_jobs_with_regions_and_marks_applied_jobs(): void
     {
         $employer = User::factory()->create(['role' => 'employer']);
         $seeker = User::factory()->create(['role' => 'seeker']);
@@ -28,12 +28,15 @@ class IslandMapAndHrJobTest extends TestCase
             'province' => 'DKI Jakarta',
             'city' => 'Jakarta Selatan',
             'address' => 'Jl. Jenderal Sudirman Kav. 52, Jakarta Selatan',
+            'latitude' => -6.225,
+            'longitude' => 106.8095,
             'salary' => 'Rp 15.000.000 - 20.000.000',
             'badge' => 'Profesional',
             'job_type' => 'Full-Time',
         ]);
 
-        JobPost::create([
+        // Lowongan tanpa titik koordinat tetap tampil memakai perkiraan pusat kota
+        $medanJob = JobPost::create([
             'user_id' => $employer->id,
             'title' => 'Operations Lead Medan',
             'company' => 'PT Sumatera Logistik',
@@ -48,7 +51,7 @@ class IslandMapAndHrJobTest extends TestCase
             'job_type' => 'Full-Time',
         ]);
 
-        // Lowongan lama tanpa data wilayah tidak ikut dihitung di peta pulau
+        // Lowongan lama tanpa data wilayah tidak ikut dihitung di peta
         JobPost::create([
             'user_id' => $employer->id,
             'title' => 'Legacy Remote Role',
@@ -72,23 +75,71 @@ class IslandMapAndHrJobTest extends TestCase
         $response = $this->actingAs($seeker)->get(route('loker'));
 
         $response->assertOk()
-            ->assertSee('id="peta-pulau"', false)
-            ->assertViewHas('mapTotal', 2);
+            ->assertSee('id="peta-lowongan"', false)
+            ->assertViewHas('mapVersion')
+            ->assertViewHas('mapJobs');
 
-        $mapData = $response->viewData('mapData');
+        $mapJobs = collect($response->viewData('mapJobs'));
+        $this->assertCount(2, $mapJobs);
 
-        $this->assertSame(1, $mapData['jawa']['total']);
-        $this->assertSame('DKI Jakarta', $mapData['jawa']['provinces'][0]['name']);
-        $this->assertSame('Jakarta Selatan', $mapData['jawa']['provinces'][0]['cities'][0]['name']);
-        $this->assertSame('Backend Engineer Jakarta', $mapData['jawa']['provinces'][0]['cities'][0]['jobs'][0]['title']);
-        $this->assertTrue($mapData['jawa']['provinces'][0]['cities'][0]['jobs'][0]['applied']);
+        $jakartaItem = $mapJobs->firstWhere('id', $jakartaJob->id);
+        $this->assertNotNull($jakartaItem);
+        $this->assertSame('jawa', $jakartaItem['island']);
+        $this->assertSame('DKI Jakarta', $jakartaItem['province']);
+        $this->assertSame('Jakarta Selatan', $jakartaItem['city']);
+        $this->assertSame(-6.225, $jakartaItem['lat']);
+        $this->assertSame(106.8095, $jakartaItem['lng']);
+        $this->assertFalse($jakartaItem['approx']);
+        $this->assertTrue($jakartaItem['applied']);
 
-        $this->assertSame(1, $mapData['sumatera']['total']);
-        $this->assertSame('Medan', $mapData['sumatera']['provinces'][0]['cities'][0]['name']);
-        $this->assertFalse($mapData['sumatera']['provinces'][0]['cities'][0]['jobs'][0]['applied']);
+        $medanItem = $mapJobs->firstWhere('id', $medanJob->id);
+        $this->assertNotNull($medanItem);
+        $this->assertTrue($medanItem['approx']);
+        $this->assertFalse($medanItem['applied']);
+        $this->assertEqualsWithDelta(3.5952, $medanItem['lat'], 0.05);
+        $this->assertEqualsWithDelta(98.6722, $medanItem['lng'], 0.05);
+    }
 
-        $this->assertSame(0, $mapData['papua']['total']);
-        $this->assertSame([], $mapData['papua']['provinces']);
+    public function test_loker_map_data_endpoint_enforces_authorization_and_updates_version(): void
+    {
+        $this->get(route('loker.map'))->assertRedirect(route('login'));
+
+        $employer = User::factory()->create(['role' => 'employer']);
+        $seeker = User::factory()->create(['role' => 'seeker']);
+
+        $this->actingAs($employer)->get(route('loker.map'))->assertForbidden();
+
+        $firstResponse = $this->actingAs($seeker)->getJson(route('loker.map'));
+        $firstResponse->assertOk()
+            ->assertJsonStructure(['version', 'generated_at', 'jobs'])
+            ->assertJsonCount(0, 'jobs');
+        $this->assertStringContainsString('no-store', (string) $firstResponse->headers->get('Cache-Control'));
+
+        $firstVersion = $firstResponse->json('version');
+
+        JobPost::create([
+            'user_id' => $employer->id,
+            'title' => 'Data Engineer Surabaya',
+            'company' => 'PT Jatim Digital',
+            'category' => 'profesional tech',
+            'location' => 'Surabaya, Jawa Timur',
+            'island' => 'jawa',
+            'province' => 'Jawa Timur',
+            'city' => 'Surabaya',
+            'address' => 'Jl. Basuki Rahmat No. 5, Surabaya',
+            'latitude' => -7.265,
+            'longitude' => 112.741,
+            'salary' => 'Rp 14.000.000',
+            'job_type' => 'Full-Time',
+        ]);
+
+        $secondResponse = $this->actingAs($seeker)->getJson(route('loker.map'));
+        $secondResponse->assertOk()
+            ->assertJsonCount(1, 'jobs')
+            ->assertJsonPath('jobs.0.title', 'Data Engineer Surabaya')
+            ->assertJsonPath('jobs.0.approx', false);
+
+        $this->assertNotSame($firstVersion, $secondResponse->json('version'));
     }
 
     public function test_guest_and_seeker_cannot_access_hr_job_posting_endpoints(): void
@@ -126,6 +177,8 @@ class IslandMapAndHrJobTest extends TestCase
                 'province' => 'Kalimantan Timur',
                 'city' => 'Balikpapan',
                 'address' => 'Kompleks Perkantoran Sudirman No. 88, Balikpapan',
+                'latitude' => -1.2412,
+                'longitude' => 116.8581,
                 'salary' => 'Rp 12.000.000 - 16.000.000',
                 'perk' => 'Asuransi Kesehatan Keluarga',
                 'description' => 'Mengelola infrastruktur cloud dan otomasi deployment harian.',
@@ -147,16 +200,19 @@ class IslandMapAndHrJobTest extends TestCase
         $this->assertSame('Kalimantan Timur', $job->province);
         $this->assertSame('Balikpapan', $job->city);
         $this->assertSame('Kompleks Perkantoran Sudirman No. 88, Balikpapan', $job->address);
+        $this->assertSame(-1.2412, $job->latitude);
+        $this->assertSame(116.8581, $job->longitude);
         $this->assertSame('Full-Time · Remote', $job->job_type);
         $this->assertSame('Fresh Graduate', $job->badge);
         $this->assertStringContainsString('Kualifikasi & Keahlian:', $job->description);
 
         $lokerResponse = $this->actingAs($seeker)->get(route('loker'));
-        $lokerResponse->assertOk()->assertViewHas('mapTotal', 1);
+        $lokerResponse->assertOk()->assertViewHas('mapJobs');
 
-        $mapData = $lokerResponse->viewData('mapData');
-        $this->assertSame(1, $mapData['kalimantan']['total']);
-        $this->assertSame('Cloud Reliability Engineer', $mapData['kalimantan']['provinces'][0]['cities'][0]['jobs'][0]['title']);
+        $mapJobs = $lokerResponse->viewData('mapJobs');
+        $this->assertCount(1, $mapJobs);
+        $this->assertSame('Cloud Reliability Engineer', $mapJobs[0]['title']);
+        $this->assertFalse($mapJobs[0]['approx']);
     }
 
     public function test_hr_job_posting_validates_required_fields_and_region_hierarchy(): void
@@ -175,6 +231,8 @@ class IslandMapAndHrJobTest extends TestCase
                 'province',
                 'city',
                 'address',
+                'latitude',
+                'longitude',
                 'salary',
                 'description',
             ]);
@@ -189,6 +247,8 @@ class IslandMapAndHrJobTest extends TestCase
             'province' => 'DKI Jakarta',
             'city' => 'Jakarta Selatan',
             'address' => 'Jl. Jenderal Sudirman No. 10, Jakarta Selatan',
+            'latitude' => -6.225,
+            'longitude' => 106.8095,
             'salary' => 'Rp 14.000.000',
             'description' => 'Membangun antarmuka pengguna responsif.',
         ];
@@ -220,6 +280,30 @@ class IslandMapAndHrJobTest extends TestCase
                 'address' => 'Alamat terlalu pendek. Tulis nama jalan, nomor, atau nama gedung.',
             ]);
 
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), array_merge($basePayload, [
+                'island' => 'jawa',
+                'province' => 'DKI Jakarta',
+                'city' => 'Jakarta Selatan',
+                'latitude' => 15.0,
+                'longitude' => 200.0,
+            ]))
+            ->assertSessionHasErrors([
+                'latitude' => 'Titik lokasi berada di luar wilayah Indonesia.',
+                'longitude' => 'Titik lokasi berada di luar wilayah Indonesia.',
+            ]);
+
+        // Koordinat Surabaya tidak boleh dipakai untuk lowongan di Jakarta Selatan (> 120 km)
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), array_merge($basePayload, [
+                'island' => 'jawa',
+                'province' => 'DKI Jakarta',
+                'city' => 'Jakarta Selatan',
+                'latitude' => -7.2575,
+                'longitude' => 112.7521,
+            ]))
+            ->assertSessionHasErrors('latitude');
+
         $this->assertDatabaseCount('job_posts', 0);
     }
 
@@ -239,5 +323,6 @@ class IslandMapAndHrJobTest extends TestCase
             ->all();
 
         $this->assertSame(['balinusa', 'jawa', 'kalimantan', 'sulawesi', 'sumatera'], $islands);
+        $this->assertSame(0, JobPost::query()->whereNull('latitude')->orWhereNull('longitude')->count());
     }
 }

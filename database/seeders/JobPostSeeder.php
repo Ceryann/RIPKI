@@ -10,9 +10,9 @@ use Illuminate\Support\Str;
 class JobPostSeeder extends Seeder
 {
     /**
-     * Isi lowongan contoh (sudah lengkap dengan pulau, provinsi, kota, dan alamat
-     * agar langsung tampil di peta pulau). Aman dijalankan berulang kali.
-     * Semua alamat di bawah hanyalah data contoh.
+     * Isi lowongan contoh (lengkap dengan pulau, provinsi, kota, alamat, dan titik
+     * koordinat agar langsung tampil di peta 3D). Aman dijalankan berulang kali.
+     * Semua alamat dan titik koordinat di bawah hanyalah data contoh.
      */
     public function run(): void
     {
@@ -32,6 +32,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'DKI Jakarta',
                 'city' => 'Jakarta Selatan',
                 'address' => 'Kantor Pusat, Jl. Jenderal Gatot Subroto, Jakarta Selatan',
+                'latitude' => -6.229,
+                'longitude' => 106.818,
                 'salary' => 'Rp 15.000.000 - 22.000.000',
                 'badge' => 'BUMN Unggulan',
                 'job_type' => 'Full-Time',
@@ -47,6 +49,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'DKI Jakarta',
                 'city' => 'Jakarta Selatan',
                 'address' => 'Kantor Pusat, Jl. Jenderal Gatot Subroto, Jakarta Selatan',
+                'latitude' => -6.2323,
+                'longitude' => 106.8186,
                 'salary' => 'Rp 10.000.000 - 14.500.000',
                 'badge' => 'Fresh Graduate ODP',
                 'job_type' => 'Full-Time',
@@ -62,6 +66,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Jawa Barat',
                 'city' => 'Bandung',
                 'address' => 'Kantor perwakilan, Jl. Asia Afrika, Bandung',
+                'latitude' => -6.9218,
+                'longitude' => 107.6071,
                 'salary' => 'Rp 24.000.000 - 35.000.000',
                 'badge' => 'Senior Professional',
                 'job_type' => 'Remote OK',
@@ -77,6 +83,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Jawa Timur',
                 'city' => 'Surabaya',
                 'address' => 'Area Pelabuhan Tanjung Perak, Surabaya',
+                'latitude' => -7.2,
+                'longitude' => 112.733,
                 'salary' => 'Rp 18.000.000 - 26.000.000',
                 'badge' => 'Logistik & Maritim',
                 'job_type' => 'Full-Time',
@@ -94,6 +102,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Sumatera Utara',
                 'city' => 'Medan',
                 'address' => 'Kantor Regional, Jl. Letjen Suprapto, Medan',
+                'latitude' => 3.585,
+                'longitude' => 98.68,
                 'salary' => 'Rp 8.500.000 - 11.000.000',
                 'badge' => 'Fresh Graduate',
                 'job_type' => 'Full-Time',
@@ -109,6 +119,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Kalimantan Timur',
                 'city' => 'Balikpapan',
                 'address' => 'Kompleks Kilang Balikpapan, Jl. Yos Sudarso, Balikpapan',
+                'latitude' => -1.2744,
+                'longitude' => 116.819,
                 'salary' => 'Rp 16.000.000 - 24.000.000',
                 'badge' => 'BUMN Unggulan',
                 'job_type' => 'Full-Time',
@@ -124,6 +136,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Sulawesi Selatan',
                 'city' => 'Makassar',
                 'address' => 'Terminal Peti Kemas, Jl. Soekarno, Makassar',
+                'latitude' => -5.1167,
+                'longitude' => 119.406,
                 'salary' => 'Rp 12.000.000 - 17.000.000',
                 'badge' => 'Logistik & Maritim',
                 'job_type' => 'Full-Time',
@@ -139,6 +153,8 @@ class JobPostSeeder extends Seeder
                 'province' => 'Bali',
                 'city' => 'Badung',
                 'address' => 'Kawasan Nusa Dua, Badung',
+                'latitude' => -8.8008,
+                'longitude' => 115.2305,
                 'salary' => 'Rp 9.000.000 - 13.000.000',
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time · Hybrid',

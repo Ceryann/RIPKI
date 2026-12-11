@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CvBuilderController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HrJobController;
@@ -69,9 +70,21 @@ Route::middleware('auth')->prefix('keamanan/dua-langkah')->name('two-factor.')->
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
     Route::patch('/employee/profile', [EmployeeController::class, 'updateProfile'])->name('employee.profile.update');
-    Route::patch('/employee/password', [EmployeeController::class, 'updatePassword'])->name('employee.password.update');
+    // Alur ubah kata sandi: (1) sandi saat ini -> (2) verifikasi OTP -> (3) kata sandi baru
+    Route::post('/employee/password/mulai', [EmployeeController::class, 'startPasswordChange'])->middleware('throttle:5,1')->name('employee.password.start');
+    Route::get('/employee/password/verifikasi', [EmployeeController::class, 'showPasswordVerify'])->name('employee.password.verify');
+    Route::post('/employee/password/verifikasi', [EmployeeController::class, 'verifyPasswordOtp'])->middleware('throttle:10,1')->name('employee.password.verify.attempt');
+    Route::post('/employee/password/kirim-ulang', [EmployeeController::class, 'resendPasswordOtp'])->middleware('throttle:5,1')->name('employee.password.resend');
+    Route::get('/employee/password/sandi-baru', [EmployeeController::class, 'showPasswordReset'])->name('employee.password.reset');
+    Route::patch('/employee/password', [EmployeeController::class, 'updatePassword'])->middleware('throttle:10,1')->name('employee.password.update');
     Route::get('/employee/applications/{application}/cv', [EmployeeController::class, 'downloadCv'])->name('employee.applications.cv');
+    Route::get('/loker/peta-data', [JobController::class, 'mapData'])->name('loker.map');
     Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->name('loker.apply');
+
+    // Pembuat CV ATS otomatis
+    Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
+    Route::post('/employee/cv-builder', [CvBuilderController::class, 'save'])->name('employee.cv.save');
+    Route::post('/employee/cv-builder/pdf', [CvBuilderController::class, 'pdf'])->name('employee.cv.pdf');
 });
 
 // Pintu masuk portal HR (tombol "Pasang Loker (HR)"):

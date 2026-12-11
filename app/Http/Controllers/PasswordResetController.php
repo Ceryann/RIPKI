@@ -5,14 +5,12 @@ namespace App\Http\Controllers;
 use App\Mail\PasswordOtpMail;
 use App\Models\PasswordOtp;
 use App\Models\User;
+use App\Services\PasswordOtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Throwable;
 
 /**
  * Reset kata sandi dengan kode OTP lewat email.
@@ -41,6 +39,8 @@ class PasswordResetController extends Controller
     private const VERIFIED_TTL_MINUTES = 15;
 
     private const SENT_MESSAGE = 'Jika email terdaftar, kode OTP sudah dikirim. Periksa kotak masuk Anda.';
+
+    public function __construct(private readonly PasswordOtpService $otpService) {}
 
     /**
      * Langkah 1: form masukkan email.
@@ -120,7 +120,7 @@ class PasswordResetController extends Controller
         }
 
         return $this->page($request, 'auth.password.verify', [
-            'maskedEmail' => $this->maskEmail($email),
+            'maskedEmail' => $this->otpService->maskEmail($email),
             'ttl' => PasswordOtp::TTL_MINUTES,
         ]);
     }
@@ -144,28 +144,11 @@ class PasswordResetController extends Controller
             'otp.digits' => 'Kode OTP terdiri dari 6 angka.',
         ]);
 
-        $otp = PasswordOtp::query()->where('email', $email)->first();
+        $error = $this->otpService->verify($email, $data['otp']);
 
-        if ($otp === null || $otp->isExpired()) {
-            $otp?->delete();
-
-            return back()->withErrors(['otp' => 'Kode OTP tidak valid atau sudah kedaluwarsa. Minta kode baru.']);
+        if ($error !== null) {
+            return back()->withErrors(['otp' => $error]);
         }
-
-        if ($otp->attempts >= PasswordOtp::MAX_ATTEMPTS) {
-            $otp->delete();
-
-            return back()->withErrors(['otp' => 'Terlalu banyak percobaan salah. Minta kode baru.']);
-        }
-
-        if (! Hash::check($data['otp'], $otp->code)) {
-            $otp->increment('attempts');
-
-            return back()->withErrors(['otp' => 'Kode OTP salah.']);
-        }
-
-        // Kode sekali pakai: hapus, lalu izinkan langkah 3 untuk sementara waktu.
-        $otp->delete();
 
         $request->session()->put('password_reset.verified_until', now()->addMinutes(self::VERIFIED_TTL_MINUTES)->timestamp);
         $request->session()->regenerate();
@@ -185,7 +168,7 @@ class PasswordResetController extends Controller
         }
 
         return $this->page($request, 'auth.password.reset', [
-            'maskedEmail' => $this->maskEmail($this->flowEmail($request, $portal)),
+            'maskedEmail' => $this->otpService->maskEmail($this->flowEmail($request, $portal)),
         ]);
     }
 
@@ -246,36 +229,7 @@ class PasswordResetController extends Controller
             return 'skipped';
         }
 
-        $existing = PasswordOtp::query()->where('email', $email)->first();
-
-        // Kode dibuat kurang dari RESEND_COOLDOWN_SECONDS lalu -> jangan kirim ulang dulu.
-        $cooldownEnds = now()->addMinutes(PasswordOtp::TTL_MINUTES)
-            ->subSeconds(PasswordOtp::RESEND_COOLDOWN_SECONDS);
-
-        if ($existing !== null && $existing->expires_at->gt($cooldownEnds)) {
-            return 'cooldown';
-        }
-
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        try {
-            Mail::to($user->email)->send(new PasswordOtpMail($code, $user->name));
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return 'failed';
-        }
-
-        PasswordOtp::query()->updateOrCreate(
-            ['email' => $email],
-            [
-                'code' => Hash::make($code),
-                'attempts' => 0,
-                'expires_at' => now()->addMinutes(PasswordOtp::TTL_MINUTES),
-            ],
-        );
-
-        return 'sent';
+        return $this->otpService->send($user, PasswordOtpMail::PURPOSE_RESET);
     }
 
     private function findUser(?string $email, string $portal): ?User
@@ -347,17 +301,6 @@ class PasswordResetController extends Controller
         return redirect()
             ->route($this->routes($portal)['prefix'].'request')
             ->withErrors(['email' => 'Sesi reset sandi tidak ditemukan atau sudah habis. Mulai lagi dari awal.']);
-    }
-
-    private function maskEmail(?string $email): string
-    {
-        if ($email === null || ! str_contains($email, '@')) {
-            return '';
-        }
-
-        [$local, $domain] = explode('@', $email, 2);
-
-        return Str::substr($local, 0, 2).str_repeat('*', max(Str::length($local) - 2, 1)).'@'.$domain;
     }
 
     /**

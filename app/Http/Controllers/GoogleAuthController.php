@@ -42,7 +42,10 @@ class GoogleAuthController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return $fail('Login dengan Google gagal. Silakan coba lagi.');
+            // Saat APP_DEBUG=true tampilkan penyebab aslinya (hanya untuk development)
+            return $fail(config('app.debug')
+                ? 'Login Google gagal: '.class_basename($e).' — '.$e->getMessage()
+                : 'Login dengan Google gagal. Silakan coba lagi.');
         }
 
         $raw = $googleUser->user;
