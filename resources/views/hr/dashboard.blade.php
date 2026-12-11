@@ -354,6 +354,7 @@
       .hr-hero { padding: 115px 20px 75px; }
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 </head>
 <body>
 

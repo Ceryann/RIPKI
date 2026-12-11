@@ -394,6 +394,7 @@
       .filter-panel { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 </head>
 <body>
 

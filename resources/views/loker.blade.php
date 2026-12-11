@@ -386,6 +386,7 @@
       .employer-banner h3 { font-size: 22px !important; }
     }
   </style>
+  <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
 </head>
 <body>
 

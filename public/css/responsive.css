@@ -1,0 +1,143 @@
+/* ===== Lapisan responsif & kerapian bersama RIPKI =====
+   Dimuat SETELAH <style> tiap halaman, jadi aturan di sini boleh menimpa
+   CSS inline halaman. Isinya hanya hal yang berlaku lintas halaman:
+   gutter seragam, ukuran sentuh, aksesibilitas, dan perilaku di HP.
+   Breakpoint: 992px (tablet), 768px (tablet kecil), 480px (HP).
+*/
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+/* Anak grid boleh menyusut; tanpa ini isi panjang melebarkan kolom 1fr
+   sampai keluar dari layar. */
+.post-layout > *,
+.stats-grid > *,
+.hr-jobs-grid > *,
+.cards-grid > *,
+.form-grid-2 > *,
+.portal-inputs > *,
+.employer-banner > * {
+  min-width: 0;
+}
+
+/* Fokus keyboard yang jelas, hanya muncul untuk navigasi keyboard */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgba(13, 184, 211, 0.6);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(13, 184, 211, 0.35);
+  outline-offset: 1px;
+}
+
+/* Hormati pengguna yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Tablet (<= 992px): gutter hero & konten sama ---------- */
+@media (max-width: 992px) {
+  .hr-container,
+  .emp-container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* ---------- Tablet kecil & HP (<= 768px) ---------- */
+@media (max-width: 768px) {
+  /* Font input < 16px membuat iOS Safari zoom otomatis saat input disentuh */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  textarea {
+    min-height: 120px;
+  }
+
+  .form-card {
+    padding: 24px 20px;
+  }
+}
+
+/* ---------- Perangkat sentuh: target minimal ~44px ---------- */
+@media (pointer: coarse) {
+  form button[type='submit'],
+  .p-tab {
+    min-height: 44px;
+  }
+
+  .status-select {
+    min-height: 40px;
+  }
+
+  .toggle-pass {
+    min-width: 40px;
+    min-height: 40px;
+    right: 6px !important;
+  }
+
+  .back-home,
+  .forgot-row a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+}
+
+/* ---------- HP (<= 480px) ---------- */
+@media (max-width: 480px) {
+  .hr-hero,
+  .emp-hero {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hr-container,
+  .emp-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .form-card,
+  .preview-wrapper {
+    padding: 22px 16px;
+    border-radius: 20px;
+  }
+
+  /* Tombol aksi ditumpuk penuh lebar, aksi utama di atas */
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .form-actions > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
