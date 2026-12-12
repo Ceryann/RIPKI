@@ -25,6 +25,9 @@
         </ul>
         <a href="{{ route('employee.cv.builder') }}" class="m-btn">Buat CV ATS</a>
         <a href="{{ route('loker') }}" class="m-link">Cari lowongan</a>
+        @if ($receipt)
+          <a href="{{ route('member.receipt', $receipt) }}" class="m-link">Lihat struk pembayaran</a>
+        @endif
       @else
         <h1>Jadi Member RIPKI</h1>
         <p class="m-muted">Sisa kuota Anda hari ini: <strong>{{ $remaining }} dari {{ $limit }} perusahaan</strong>.</p>

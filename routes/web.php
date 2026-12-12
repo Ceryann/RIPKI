@@ -96,7 +96,9 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
     Route::post('/member/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:10,1')->name('member.checkout');
     Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->name('member.payment');
+    Route::post('/member/bayar/{payment}/metode', [MembershipController::class, 'chooseMethod'])->middleware('throttle:20,1')->name('member.method');
     Route::post('/member/bayar/{payment}', [MembershipController::class, 'pay'])->middleware('throttle:10,1')->name('member.pay');
+    Route::get('/member/struk/{payment}', [MembershipController::class, 'receipt'])->name('member.receipt');
 
     // Pembuat CV ATS otomatis (khusus member)
     Route::middleware('member')->group(function () {

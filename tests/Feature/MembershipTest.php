@@ -105,8 +105,15 @@ class MembershipTest extends TestCase
         $payment = Payment::firstOrFail();
         $this->assertFalse($seeker->fresh()->isMember());
 
-        $this->actingAs($seeker)->get(route('member.payment', $payment))->assertOk();
-        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.index'));
+        // Tanpa metode pembayaran, tagihan tidak bisa dilunasi.
+        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.payment', $payment));
+        $this->assertFalse($seeker->fresh()->isMember());
+
+        $this->actingAs($seeker)->get(route('member.payment', $payment))->assertOk()->assertSee('Pilih Metode Pembayaran');
+        $this->actingAs($seeker)->post(route('member.method', $payment), ['method' => 'qris']);
+        $this->actingAs($seeker)->get(route('member.payment', $payment))->assertOk()->assertSee('Bayar dengan QRIS');
+
+        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.receipt', $payment));
         $paidAt = $payment->fresh()->paid_at;
 
         $this->travel(1)->hours();
@@ -115,6 +122,37 @@ class MembershipTest extends TestCase
         $this->assertTrue($seeker->fresh()->isMember());
         $this->assertSame(Payment::PAID, $payment->fresh()->status);
         $this->assertTrue($paidAt->equalTo($payment->fresh()->paid_at));
+        $this->actingAs($seeker)->get(route('member.receipt', $payment))->assertOk()->assertSee('Pembayaran Berhasil');
+    }
+
+    public function test_unknown_payment_method_is_rejected(): void
+    {
+        $seeker = User::factory()->create(['role' => 'seeker']);
+        $this->actingAs($seeker)->post(route('member.checkout'));
+        $payment = Payment::firstOrFail();
+
+        $this->actingAs($seeker)
+            ->post(route('member.method', $payment), ['method' => 'pulsa'])
+            ->assertSessionHasErrors('method');
+
+        $this->assertNull($payment->fresh()->method);
+    }
+
+    public function test_expired_payment_cannot_be_paid_and_checkout_makes_a_new_one(): void
+    {
+        $seeker = User::factory()->create(['role' => 'seeker']);
+        $this->actingAs($seeker)->post(route('member.checkout'));
+        $payment = Payment::firstOrFail();
+        $this->actingAs($seeker)->post(route('member.method', $payment), ['method' => 'bca']);
+
+        $this->travel(16)->minutes();
+
+        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.index'));
+        $this->assertFalse($seeker->fresh()->isMember());
+        $this->assertSame(Payment::EXPIRED, $payment->fresh()->status);
+
+        $this->actingAs($seeker)->post(route('member.checkout'));
+        $this->assertSame(2, Payment::count());
     }
 
     public function test_user_cannot_pay_another_users_payment(): void
@@ -126,7 +164,9 @@ class MembershipTest extends TestCase
         $payment = Payment::firstOrFail();
 
         $this->actingAs($other)->get(route('member.payment', $payment))->assertForbidden();
+        $this->actingAs($other)->post(route('member.method', $payment), ['method' => 'qris'])->assertForbidden();
         $this->actingAs($other)->post(route('member.pay', $payment))->assertForbidden();
+        $this->actingAs($other)->get(route('member.receipt', $payment))->assertForbidden();
         $this->assertFalse($owner->fresh()->isMember());
     }
 
