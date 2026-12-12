@@ -522,6 +522,10 @@
         <a href="{{ route($initialRole === 'employer' ? 'hr.password.request' : 'password.request') }}" id="forgotLink">Lupa kata sandi?</a>
       </div>
 
+      <p class="hidden" id="registerPrivacyNote" style="font-size: 12px; color: #557082; line-height: 1.5; margin-bottom: 12px;">
+        Dengan mendaftar, Anda menyetujui <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #065B98; font-weight: 600;">Kebijakan Privasi</a> RIPKI.
+      </p>
+
       <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Dashboard Pelamar</button>
     </form>
 
@@ -654,12 +658,14 @@
         nameGroup.classList.remove('hidden');
         fullNameInput.required = true;
         forgotRow.classList.add('hidden');
+        document.getElementById('registerPrivacyNote').classList.remove('hidden');
         dividerText.textContent = 'Sudah memiliki akun?';
         toggleModeBtn.textContent = 'Masuk dengan Email';
       } else {
         nameGroup.classList.add('hidden');
         fullNameInput.required = false;
         forgotRow.classList.remove('hidden');
+        document.getElementById('registerPrivacyNote').classList.add('hidden');
         dividerText.textContent = 'Belum punya akun?';
         toggleModeBtn.textContent = 'Daftar Akun Baru Gratis';
       }

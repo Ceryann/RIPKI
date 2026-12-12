@@ -424,6 +424,23 @@
       box-shadow: 0 10px 24px -4px rgba(27, 127, 220, 0.45);
     }
 
+    .danger-zone { border-color: rgba(220, 38, 38, 0.3); }
+
+    .btn-danger {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 999px;
+      background: #b91c1c;
+      color: #ffffff;
+      font-family: 'Lato', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .btn-danger:hover { background: #991b1b; }
+
     @media (max-width: 992px) {
       .emp-hero { padding: 115px 20px 75px; }
     }
@@ -631,6 +648,44 @@
           <button type="submit" class="btn-primary">Lanjutkan &amp; Kirim OTP</button>
         </form>
       </div>
+    </section>
+
+    <!-- Hapus akun dan seluruh data pribadi -->
+    <section class="card danger-zone">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title"><i class="fa-solid fa-user-slash"></i> Hapus Akun &amp; Data Saya</h2>
+          <p class="card-sub">
+            Menghapus akun akan menghapus permanen profil, CV ATS tersimpan, seluruh riwayat lamaran, dan file CV yang pernah Anda kirim. Tindakan ini tidak dapat dibatalkan.
+            Lihat <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #065B98; font-weight: 600;">Kebijakan Privasi</a>.
+          </p>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ route('employee.account.destroy') }}" onsubmit="return confirm('Hapus akun dan semua data lamaran Anda secara permanen? Tindakan ini tidak dapat dibatalkan.');">
+        @csrf
+        @method('DELETE')
+
+        @if ($user->password === null)
+          <div class="form-group">
+            <label for="deleteConfirmation">Ketik HAPUS untuk mengonfirmasi</label>
+            <input type="text" id="deleteConfirmation" name="confirmation" required autocomplete="off">
+            @error('confirmation', 'deleteAccount')
+              <div class="field-error">{{ $message }}</div>
+            @enderror
+          </div>
+        @else
+          <div class="form-group">
+            <label for="deletePassword">Kata Sandi Anda</label>
+            <input type="password" id="deletePassword" name="current_password" required autocomplete="current-password">
+            @error('current_password', 'deleteAccount')
+              <div class="field-error">{{ $message }}</div>
+            @enderror
+          </div>
+        @endif
+
+        <button type="submit" class="btn-danger">Hapus Akun Saya</button>
+      </form>
     </section>
   </main>
 

@@ -628,6 +628,10 @@
             </a>
           </div>
         @endif
+        <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: #193546; line-height: 1.5; cursor: pointer;">
+          <input type="checkbox" name="consent" value="1" required @checked(old('consent')) style="margin-top: 3px; accent-color: #065B98;">
+          <span>Saya menyetujui RIPKI memproses data saya (nama, email, nomor WhatsApp, dan CV) serta membagikannya kepada perusahaan pemilik lowongan ini untuk keperluan rekrutmen, sesuai <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #065B98; font-weight: 600;">Kebijakan Privasi</a>.</span>
+        </label>
         <button type="submit" style="margin-top: 10px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%); color: #ffffff; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(27, 127, 220, 0.38);">
           Kirim Lamaran Sekarang &rarr;
         </button>

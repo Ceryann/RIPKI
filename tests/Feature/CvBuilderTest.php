@@ -194,6 +194,7 @@ class CvBuilderTest extends TestCase
         // Tanpa CV ATS tersimpan, memilih cv_source=ats ditolak
         $this->actingAs($seeker)
             ->post(route('loker.apply', $jobPost), [
+                'consent' => '1',
                 'name' => $seeker->name,
                 'email' => $seeker->email,
                 'phone' => '081234567890',
@@ -222,6 +223,7 @@ class CvBuilderTest extends TestCase
 
         $this->actingAs($seeker)
             ->post(route('loker.apply', $jobPost), [
+                'consent' => '1',
                 'name' => $seeker->name,
                 'email' => $seeker->email,
                 'phone' => '081234567890',

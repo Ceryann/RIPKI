@@ -16,6 +16,8 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
+Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
@@ -70,6 +72,8 @@ Route::middleware('auth')->prefix('keamanan/dua-langkah')->name('two-factor.')->
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
     Route::patch('/employee/profile', [EmployeeController::class, 'updateProfile'])->name('employee.profile.update');
+    // Hapus akun beserta seluruh data lamaran dan file CV (hak penghapusan data pribadi)
+    Route::delete('/employee/account', [EmployeeController::class, 'destroyAccount'])->middleware('throttle:5,1')->name('employee.account.destroy');
     // Alur ubah kata sandi: (1) sandi saat ini -> (2) verifikasi OTP -> (3) kata sandi baru
     Route::post('/employee/password/mulai', [EmployeeController::class, 'startPasswordChange'])->middleware('throttle:5,1')->name('employee.password.start');
     Route::get('/employee/password/verifikasi', [EmployeeController::class, 'showPasswordVerify'])->name('employee.password.verify');

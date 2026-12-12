@@ -444,6 +444,7 @@ class EmployeeFlowTest extends TestCase
 
         $this->actingAs($employee)
             ->post(route('loker.apply', $jobPost), [
+                'consent' => '1',
                 'name' => $employee->name,
                 'email' => $employee->email,
                 'phone' => '081298765432',
@@ -463,6 +464,7 @@ class EmployeeFlowTest extends TestCase
         // Duplicate application check
         $this->actingAs($employee)
             ->post(route('loker.apply', $jobPost), [
+                'consent' => '1',
                 'name' => $employee->name,
                 'email' => $employee->email,
                 'phone' => '081298765432',
@@ -502,6 +504,7 @@ class EmployeeFlowTest extends TestCase
 
         $this->actingAs($employee)
             ->post(route('loker.apply', $jobPost), [
+                'consent' => '1',
                 'name' => $employee->name,
                 'email' => $employee->email,
                 'phone' => '081200000000',

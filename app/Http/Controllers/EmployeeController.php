@@ -10,10 +10,13 @@ use App\Services\PasswordOtpService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -23,7 +26,7 @@ class EmployeeController extends Controller
     /**
      * Disk privat untuk CV: tidak punya URL publik, hanya bisa dibuka lewat controller.
      */
-    public const CV_DISK = 'local';
+    public const CV_DISK = Application::CV_DISK;
 
     /**
      * Tampilkan dashboard profil dan riwayat lamaran pelamar.
@@ -194,10 +197,11 @@ class EmployeeController extends Controller
         }
 
         $validated = $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['bail', 'required', 'string', 'min:8', Password::defaults(), 'confirmed'],
         ], [
             'password.required' => 'Kata sandi baru wajib diisi.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'password.uncompromised' => 'Kata sandi ini pernah muncul dalam kebocoran data. Pilih kata sandi lain.',
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
@@ -264,6 +268,7 @@ class EmployeeController extends Controller
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'cv_source' => ['nullable', Rule::in(['upload', 'ats'])],
+            'consent' => ['accepted'],
             'cv' => [
                 Rule::requiredIf(fn () => $cvSource !== 'ats'),
                 'nullable',
@@ -277,6 +282,7 @@ class EmployeeController extends Controller
             'email.email' => 'Format email tidak valid.',
             'phone.required' => 'Nomor WhatsApp wajib diisi.',
             'cv_source.in' => 'Sumber CV tidak valid.',
+            'consent.accepted' => 'Anda harus menyetujui pemrosesan data pribadi untuk dapat melamar.',
             'cv.required' => 'File CV (PDF) wajib diunggah.',
             'cv.mimes' => 'File CV harus berformat PDF.',
             'cv.max' => 'Ukuran file CV maksimal 5 MB.',
@@ -309,6 +315,7 @@ class EmployeeController extends Controller
                 'phone' => $validated['phone'],
                 'cv_path' => $cvPath,
                 'status' => 'baru',
+                'consented_at' => now(),
             ]);
         } catch (UniqueConstraintViolationException) {
             // Dua request bersamaan lolos cek di atas; constraint unik di database yang menentukan.
@@ -320,6 +327,55 @@ class EmployeeController extends Controller
         return redirect()
             ->route('loker')
             ->with('apply_success', 'Lamaran untuk posisi '.$jobPost->title.' berhasil dikirim! Pantau statusnya di Dashboard Pelamar.');
+    }
+
+    /**
+     * Hapus akun pelamar beserta seluruh data pribadinya: lamaran (nama, email, telepon),
+     * file CV, CV ATS tersimpan, dan sesi login. Tidak bisa dibatalkan.
+     */
+    public function destroyAccount(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        // Akun yang dibuat lewat Google tidak punya kata sandi: konfirmasi dengan mengetik HAPUS.
+        $rules = $user->password === null
+            ? ['confirmation' => ['required', Rule::in(['HAPUS'])]]
+            : ['current_password' => ['required', 'current_password']];
+
+        $request->validateWithBag('deleteAccount', $rules, [
+            'current_password.required' => 'Masukkan kata sandi Anda untuk menghapus akun.',
+            'current_password.current_password' => 'Kata sandi tidak sesuai.',
+            'confirmation.required' => 'Ketik HAPUS untuk mengonfirmasi.',
+            'confirmation.in' => 'Ketik HAPUS (huruf besar) untuk mengonfirmasi.',
+        ]);
+
+        $userId = $user->id;
+        $email = $user->email;
+        $cvPaths = $user->applications()->pluck('cv_path');
+
+        // Logout lebih dulu: untuk user dengan "ingat saya", logout menyimpan ulang remember token,
+        // dan itu akan menghidupkan kembali baris user kalau dilakukan setelah dihapus.
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        DB::transaction(function () use ($user, $email) {
+            // Hapus barisnya, bukan sekadar melepas user_id (nama/email/telepon tetap data pribadi).
+            $user->applications()->delete();
+            PasswordOtp::where('email', $email)->delete();
+            $user->delete(); // cv_profiles ikut terhapus lewat cascade
+        });
+
+        // File dihapus setelah database berhasil, supaya tidak ada baris yang kehilangan filenya.
+        $cvPaths->each(fn (?string $path) => $path ? Storage::disk(self::CV_DISK)->delete($path) : null);
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $userId)->delete();
+        }
+
+        return redirect()
+            ->route('home')
+            ->with('status', 'Akun dan seluruh data lamaran Anda telah dihapus.');
     }
 
     /**
