@@ -617,6 +617,9 @@
       document.getElementById('chipOfferingCount').textContent = applicants.filter(a => a.status === 'Diterima / Offering').length;
     }
 
+    // Escape semua teks sebelum dimasukkan ke innerHTML supaya tidak bisa menyisipkan HTML/script.
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     function renderApplicants() {
       const tbody = document.getElementById('applicantsTableBody');
       const keyword = document.getElementById('searchCandInput').value.toLowerCase().trim();
@@ -655,21 +658,21 @@
         tr.innerHTML = `
           <td>
             <div class="cand-profile-cell">
-              <div class="cand-avatar">${initials}</div>
+              <div class="cand-avatar">${esc(initials)}</div>
               <div class="cand-name">
-                <strong>${cand.name}</strong>
-                <span>${cand.email} &bull; ${cand.education}</span>
+                <strong>${esc(cand.name)}</strong>
+                <span>${esc(cand.email)} &bull; ${esc(cand.education)}</span>
               </div>
             </div>
           </td>
-          <td><span class="pos-badge">${cand.position}</span></td>
+          <td><span class="pos-badge">${esc(cand.position)}</span></td>
           <td>
-            <div style="font-weight: 600; color: #193546;">${cand.city}</div>
-            <div style="font-size: 11.5px; color: #557082;">${cand.experience}</div>
+            <div style="font-weight: 600; color: #193546;">${esc(cand.city)}</div>
+            <div style="font-size: 11.5px; color: #557082;">${esc(cand.experience)}</div>
           </td>
-          <td style="color: #557082; font-size: 12.5px;">${cand.appliedAt}</td>
+          <td style="color: #557082; font-size: 12.5px;">${esc(cand.appliedAt)}</td>
           <td>
-            <select class="status-select" onchange="updateApplicantStatus(${cand.id}, this.value)">
+            <select class="status-select" onchange="updateApplicantStatus(${Number(cand.id)}, this.value)">
               <option value="Review CV" ${cand.status === 'Review CV' ? 'selected' : ''}>Review CV</option>
               <option value="Undang Interview" ${cand.status === 'Undang Interview' ? 'selected' : ''}>Undang Interview</option>
               <option value="Diterima / Offering" ${cand.status === 'Diterima / Offering' ? 'selected' : ''}>Diterima / Offering</option>
@@ -677,7 +680,7 @@
             </select>
           </td>
           <td>
-            <button type="button" class="btn-detail-cv" onclick="openCandidateModal(${cand.id})">
+            <button type="button" class="btn-detail-cv" onclick="openCandidateModal(${Number(cand.id)})">
               <i class="fa-solid fa-eye"></i> Detail CV
             </button>
           </td>
@@ -705,7 +708,7 @@
       document.getElementById('modalCandSummary').textContent = cand.summary;
 
       const skillsBox = document.getElementById('modalCandSkills');
-      skillsBox.innerHTML = cand.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+      skillsBox.innerHTML = cand.skills.map(skill => `<span class="skill-tag">${esc(skill)}</span>`).join('');
 
       document.getElementById('candidateModal').style.display = 'flex';
     };
