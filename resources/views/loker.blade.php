@@ -515,6 +515,13 @@
         <span style="font-size: 13px; color: #546d7a;">Menampilkan <strong>{{ $jobs->count() }}</strong> posisi</span>
       </div>
 
+      @unless (auth()->user()->isMember())
+        <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: #ffffff; border: 1px solid #0DB8D3; color: #193546; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <span>Sisa kuota hari ini: <strong>{{ $quotaRemaining }} perusahaan</strong></span>
+          <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a>
+        </div>
+      @endunless
+
       @if (session('apply_success'))
         <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <span><i class="fa-solid fa-circle-check"></i> {{ session('apply_success') }}</span>
@@ -659,7 +666,7 @@
               <input type="radio" name="cv_source" value="ats" @checked($selectedCvSource === 'ats') style="margin-top: 3px; accent-color: #065B98;">
               <span style="font-size: 12.5px; color: #193546; line-height: 1.45;">
                 <strong>Gunakan CV ATS Tersimpan</strong> ({{ $cvProfile->data['name'] ?? auth()->user()->name }})
-                <span style="display: block; font-size: 11.5px; color: #546d7a; margin-top: 2px;">PDF ATS dibuat otomatis saat lamaran dikirim. <a href="{{ route('employee.cv.builder') }}" style="color: #065B98; font-weight: 600;">Edit CV ATS &rarr;</a></span>
+                <span style="display: block; font-size: 11.5px; color: #546d7a; margin-top: 2px;">PDF ATS dibuat otomatis saat lamaran dikirim. @if (auth()->user()->isMember())<a href="{{ route('employee.cv.builder') }}" style="color: #065B98; font-weight: 600;">Edit CV ATS &rarr;</a>@endif</span>
               </span>
             </label>
             <label style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #d9e7ef; background: #ffffff; cursor: pointer;">
@@ -675,9 +682,15 @@
             <input type="hidden" name="cv_source" value="upload">
             <label style="font-size: 12px; font-weight: 600; color: #193546; display: block; margin-bottom: 6px;">Upload CV / Portofolio (PDF, maks. 5 MB)</label>
             <input type="file" id="applicantCv" name="cv" required accept=".pdf" style="width: 100%; padding: 10px; border: 1.5px dashed #0DB8D3; border-radius: 10px; font-size: 12px; background: #F6FAFC; box-sizing: border-box;">
-            <a href="{{ route('employee.cv.builder') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Buat CV ATS otomatis &rarr;
-            </a>
+            @if (auth()->user()->isMember())
+              <a href="{{ route('employee.cv.builder') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Buat CV ATS otomatis &rarr;
+              </a>
+            @else
+              <a href="{{ route('member.index') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Jadi member untuk membuat CV ATS &rarr;
+              </a>
+            @endif
           </div>
         @endif
         <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: #193546; line-height: 1.5; cursor: pointer;">

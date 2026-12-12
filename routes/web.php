@@ -6,6 +6,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HrJobController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactorController;
@@ -91,10 +92,18 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/loker/peta-data', [JobController::class, 'mapData'])->name('loker.map');
     Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->name('loker.apply');
 
-    // Pembuat CV ATS otomatis
-    Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
-    Route::post('/employee/cv-builder', [CvBuilderController::class, 'save'])->name('employee.cv.save');
-    Route::post('/employee/cv-builder/pdf', [CvBuilderController::class, 'pdf'])->name('employee.cv.pdf');
+    // Member: sekali bayar (pembayaran masih simulasi)
+    Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
+    Route::post('/member/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:10,1')->name('member.checkout');
+    Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->name('member.payment');
+    Route::post('/member/bayar/{payment}', [MembershipController::class, 'pay'])->middleware('throttle:10,1')->name('member.pay');
+
+    // Pembuat CV ATS otomatis (khusus member)
+    Route::middleware('member')->group(function () {
+        Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
+        Route::post('/employee/cv-builder', [CvBuilderController::class, 'save'])->name('employee.cv.save');
+        Route::post('/employee/cv-builder/pdf', [CvBuilderController::class, 'pdf'])->name('employee.cv.pdf');
+    });
 });
 
 // Pintu masuk portal HR (tombol "Pasang Loker (HR)"):

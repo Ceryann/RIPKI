@@ -469,9 +469,15 @@
         </div>
       </div>
       <div class="hero-cta-group">
-        <a href="{{ route('employee.cv.builder') }}" class="hero-cta secondary">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> {{ ! empty($hasSavedCv) ? 'Kelola CV ATS' : 'Buat CV ATS' }}
-        </a>
+        @if ($user->isMember())
+          <a href="{{ route('employee.cv.builder') }}" class="hero-cta secondary">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ ! empty($hasSavedCv) ? 'Kelola CV ATS' : 'Buat CV ATS' }}
+          </a>
+        @else
+          <a href="{{ route('member.index') }}" class="hero-cta secondary">
+            <i class="fa-solid fa-crown"></i> Jadi Member
+          </a>
+        @endif
         <a href="{{ route('loker') }}" class="hero-cta">
           <i class="fa-solid fa-magnifying-glass"></i> Cari &amp; Lamar Lowongan
         </a>

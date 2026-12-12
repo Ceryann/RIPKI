@@ -34,6 +34,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Pencari kerja yang sudah menjadi member.
+     */
+    public function member(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'member_since' => now(),
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

@@ -29,7 +29,7 @@ class CvBuilderTest extends TestCase
 
     public function test_seeker_can_view_and_save_cv_profile_with_empty_rows_filtered(): void
     {
-        $seeker = User::factory()->create([
+        $seeker = User::factory()->member()->create([
             'name' => 'Rina Kartika',
             'email' => 'rina@example.com',
             'role' => 'seeker',
@@ -104,7 +104,7 @@ class CvBuilderTest extends TestCase
 
     public function test_cv_builder_validates_required_fields_and_language(): void
     {
-        $seeker = User::factory()->create(['role' => 'seeker']);
+        $seeker = User::factory()->member()->create(['role' => 'seeker']);
 
         $this->actingAs($seeker)
             ->post(route('employee.cv.save'), [
@@ -122,7 +122,7 @@ class CvBuilderTest extends TestCase
 
     public function test_seeker_can_stream_and_download_ats_pdf_and_auto_save_profile(): void
     {
-        $seeker = User::factory()->create(['role' => 'employee']);
+        $seeker = User::factory()->member()->create(['role' => 'employee']);
 
         $payload = [
             'lang' => 'en',
@@ -176,7 +176,7 @@ class CvBuilderTest extends TestCase
         Storage::fake('local');
 
         $employer = User::factory()->create(['role' => 'employer']);
-        $seeker = User::factory()->create(['role' => 'seeker']);
+        $seeker = User::factory()->member()->create(['role' => 'seeker']);
 
         $jobPost = JobPost::create([
             'user_id' => $employer->id,

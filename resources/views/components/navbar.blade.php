@@ -21,7 +21,7 @@
     } elseif ($user) {
         $navLinks = [
             ['route' => 'employee.dashboard', 'label' => 'Dashboard', 'icon' => 'fa-regular fa-id-badge'],
-            ['route' => 'employee.cv.builder', 'label' => 'Buat CV ATS', 'icon' => 'fa-regular fa-file-lines'],
+            ['route' => 'employee.cv.builder', 'label' => 'Buat CV ATS', 'icon' => $user->isMember() ? 'fa-regular fa-file-lines' : 'fa-lock'],
             ['route' => 'loker', 'label' => 'Bursa Lowongan', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => null, 'text' => '45K+']],
         ];
     } else {
@@ -102,6 +102,15 @@
             @endif
             <div class="profile-menu-divider"></div>
           </div>
+
+          @unless ($isEmployer)
+            <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
+              <i class="fa-solid fa-crown"></i> Member
+              @if ($user->isMember())
+                <span class="p2-pill-badge">Aktif</span>
+              @endif
+            </a>
+          @endunless
 
           <a href="{{ route('two-factor.show') }}"
              class="profile-menu-item {{ request()->routeIs('two-factor.show') ? 'active-item' : '' }}"

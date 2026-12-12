@@ -534,6 +534,10 @@
   <div class="detail-wrap">
 
     <main>
+      @unless (auth()->user()->isMember())
+        <p class="body-text" style="margin-bottom: 14px;">Sisa kuota hari ini: <strong>{{ $quotaRemaining }} perusahaan</strong>. <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a></p>
+      @endunless
+
       @if (session('apply_error'))
         <div class="flash error"><i class="fa-solid fa-circle-exclamation"></i> {{ session('apply_error') }}</div>
       @endif
@@ -686,7 +690,7 @@
               <input type="radio" name="cv_source" value="ats" @checked($selectedCvSource === 'ats') style="margin-top: 3px; accent-color: #065B98;">
               <span style="font-size: 12.5px; color: #193546; line-height: 1.45; font-weight: 400;">
                 <strong>Gunakan CV ATS Tersimpan</strong> ({{ $cvProfile->data['name'] ?? auth()->user()->name }})
-                <span style="display: block; font-size: 11.5px; color: #546d7a; margin-top: 2px;">PDF ATS dibuat otomatis saat lamaran dikirim. <a href="{{ route('employee.cv.builder') }}" style="color: #065B98; font-weight: 600;">Edit CV ATS &rarr;</a></span>
+                <span style="display: block; font-size: 11.5px; color: #546d7a; margin-top: 2px;">PDF ATS dibuat otomatis saat lamaran dikirim. @if (auth()->user()->isMember())<a href="{{ route('employee.cv.builder') }}" style="color: #065B98; font-weight: 600;">Edit CV ATS &rarr;</a>@endif</span>
               </span>
             </label>
             <label style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #d9e7ef; background: #ffffff; cursor: pointer; margin-bottom: 0;">
@@ -702,9 +706,15 @@
             <input type="hidden" name="cv_source" value="upload">
             <label for="applicantCv">Upload CV / Portofolio (PDF, maks. 5 MB)</label>
             <input type="file" id="applicantCv" name="cv" required accept=".pdf">
-            <a href="{{ route('employee.cv.builder') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Buat CV ATS otomatis &rarr;
-            </a>
+            @if (auth()->user()->isMember())
+              <a href="{{ route('employee.cv.builder') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Buat CV ATS otomatis &rarr;
+              </a>
+            @else
+              <a href="{{ route('member.index') }}" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: #065B98; text-decoration: none;">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #0DB8D3;"></i> Belum punya CV? Jadi member untuk membuat CV ATS &rarr;
+              </a>
+            @endif
           </div>
         @endif
         <button type="submit" class="btn-main" style="margin-top: 6px;">Kirim Lamaran Sekarang &rarr;</button>

@@ -6,6 +6,8 @@ use App\Mail\PasswordOtpMail;
 use App\Models\Application;
 use App\Models\JobPost;
 use App\Models\PasswordOtp;
+use App\Models\User;
+use App\Services\ApplicationQuota;
 use App\Services\PasswordOtpService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -248,7 +250,7 @@ class EmployeeController extends Controller
     /**
      * Simpan lamaran kerja dari halaman bursa lowongan ke tabel applications.
      */
-    public function apply(Request $request, JobPost $jobPost): RedirectResponse
+    public function apply(Request $request, JobPost $jobPost, ApplicationQuota $quota): RedirectResponse
     {
         $user = $request->user();
 
@@ -259,6 +261,12 @@ class EmployeeController extends Controller
 
         if ($alreadyApplied) {
             return back()->with('apply_error', 'Anda sudah mengajukan lamaran untuk lowongan ini.');
+        }
+
+        $quotaMessage = 'Kuota harian habis: non-member hanya bisa melamar ke '.$quota->limit().' perusahaan per hari. Jadi member untuk melamar tanpa batas, atau coba lagi besok.';
+
+        if (! $quota->allows($user, $jobPost->company)) {
+            return back()->with('apply_error', $quotaMessage);
         }
 
         $cvSource = $request->input('cv_source', 'upload');
@@ -307,21 +315,38 @@ class EmployeeController extends Controller
         }
 
         try {
-            Application::create([
-                'job_post_id' => $jobPost->id,
-                'user_id' => $user->id,
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-                'cv_path' => $cvPath,
-                'status' => 'baru',
-                'consented_at' => now(),
-            ]);
+            $created = DB::transaction(function () use ($user, $jobPost, $quota, $validated, $cvPath) {
+                // Kunci baris user supaya request bersamaan tidak bisa melewati kuota.
+                User::query()->lockForUpdate()->findOrFail($user->id);
+
+                if (! $quota->allows($user, $jobPost->company)) {
+                    return false;
+                }
+
+                Application::create([
+                    'job_post_id' => $jobPost->id,
+                    'user_id' => $user->id,
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'phone' => $validated['phone'],
+                    'cv_path' => $cvPath,
+                    'status' => 'baru',
+                    'consented_at' => now(),
+                ]);
+
+                return true;
+            });
         } catch (UniqueConstraintViolationException) {
             // Dua request bersamaan lolos cek di atas; constraint unik di database yang menentukan.
             Storage::disk(self::CV_DISK)->delete($cvPath);
 
             return back()->with('apply_error', 'Anda sudah mengajukan lamaran untuk lowongan ini.');
+        }
+
+        if (! $created) {
+            Storage::disk(self::CV_DISK)->delete($cvPath);
+
+            return back()->with('apply_error', $quotaMessage);
         }
 
         return redirect()

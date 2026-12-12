@@ -33,7 +33,16 @@ class User extends Authenticatable
             'two_factor_recovery_codes' => 'array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_used_step' => 'integer',
+            'member_since' => 'datetime',
         ];
+    }
+
+    /**
+     * Member membayar sekali dan berlaku selamanya.
+     */
+    public function isMember(): bool
+    {
+        return $this->member_since !== null;
     }
 
     /**

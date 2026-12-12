@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\JobPost;
+use App\Services\ApplicationQuota;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,7 @@ class JobController extends Controller
             'jobs' => $jobs,
             'appliedJobIds' => $appliedJobIds,
             'cvProfile' => $cvProfile,
+            'quotaRemaining' => app(ApplicationQuota::class)->remaining($request->user()),
             'cat' => $cat,
             'q' => $q,
             'industry' => $industry,
@@ -126,6 +128,7 @@ class JobController extends Controller
             'job' => $jobPost,
             'alreadyApplied' => $alreadyApplied,
             'related' => $related,
+            'quotaRemaining' => app(ApplicationQuota::class)->remaining($request->user()),
             'cvProfile' => $request->user()?->cvProfile()->first(),
         ]);
     }

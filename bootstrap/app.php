@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureMember;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'member' => EnsureMember::class,
         ]);
 
         // Header keamanan (nosniff, X-Frame-Options, Referrer-Policy, HSTS di HTTPS) untuk semua halaman web
