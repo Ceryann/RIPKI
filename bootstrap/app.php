@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
+
+        // Header keamanan (nosniff, X-Frame-Options, Referrer-Policy, HSTS di HTTPS) untuk semua halaman web
+        $middleware->appendToGroup('web', SecurityHeaders::class);
 
         // User yang sudah login dan membuka halaman khusus tamu (mis. lupa sandi) diarahkan sesuai peran
         $middleware->redirectUsersTo(fn (Request $request) => route(

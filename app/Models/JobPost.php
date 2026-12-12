@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'user_id',
@@ -37,11 +38,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class JobPost extends Model
 {
     /**
-     * Lowongan yang dibuat lewat seeder/tinker/admin cukup mengisi `location`;
-     * wilayah peta diturunkan otomatis. Data yang sudah diisi HR tidak ditimpa.
+     * Daftarkan hook model untuk resolusi wilayah otomatis dan pembersihan CV saat lowongan dihapus.
      */
     protected static function booted(): void
     {
+        // Lowongan yang dibuat lewat seeder/tinker/admin cukup mengisi `location`;
+        // wilayah peta diturunkan otomatis. Data yang sudah diisi HR tidak ditimpa.
         static::saving(function (JobPost $job): void {
             if (filled($job->island) && filled($job->province) && filled($job->city)) {
                 return;
@@ -52,6 +54,14 @@ class JobPost extends Model
             if ($region !== null) {
                 $job->fill($region);
             }
+        });
+
+        // Baris lamaran dihapus oleh cascade database (tanpa event model), jadi file CV-nya
+        // dibersihkan di sini sebelum lowongan dihapus.
+        static::deleting(function (JobPost $jobPost): void {
+            $jobPost->applications()->pluck('cv_path')->each(
+                fn (?string $path) => $path ? Storage::disk(Application::CV_DISK)->delete($path) : null
+            );
         });
     }
 
