@@ -1,6 +1,7 @@
 {{--
   Navbar seragam RIPKI.
   Pemakaian: <x-navbar />
+  Bar atas = halaman kerja utama; dropdown profil = urusan akun saja.
   Halaman yang sedang dibuka ditandai otomatis lewat request()->routeIs().
   Gaya ada di public/css/navbar.css
 --}}
@@ -8,26 +9,28 @@
     $user = auth()->user();
     $isEmployer = $user?->role === 'employer';
 
-    // 'label'      = teks di bar navigasi
-    // 'menu_label' = teks di dropdown profil (opsional, default = label)
-    // 'nav_badge'  = lencana kecil di bar navigasi (opsional)
-    // 'menu_badge' = lencana di dropdown; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
+    // Menu utama (bar atas): hanya halaman kerja inti, maksimal 3 item.
+    // 'label'     = teks menu
+    // 'nav_badge' = lencana kecil; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
     if ($isEmployer) {
         $navLinks = [
             ['route' => 'hr.dashboard', 'label' => 'Dashboard HR', 'icon' => 'fa-gauge-high'],
-            ['route' => 'hr.lowongan', 'label' => 'Lowongan Aktif', 'icon' => 'fa-briefcase', 'menu_badge' => ['id' => 'navJobBadge', 'text' => '3']],
-            ['route' => 'hr.pelamar', 'label' => 'Total Pelamar', 'icon' => 'fa-users', 'menu_badge' => ['id' => null, 'text' => '148']],
-            ['route' => 'hr.pasang', 'label' => 'Pasang Lowongan', 'menu_label' => 'Pasang Lowongan Baru', 'icon' => 'fa-circle-plus'],
+            ['route' => 'hr.lowongan', 'label' => 'Lowongan Aktif', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => 'navJobBadge', 'text' => '3']],
+            ['route' => 'hr.pelamar', 'label' => 'Pelamar', 'icon' => 'fa-users'],
+        ];
+    } elseif ($user) {
+        $navLinks = [
+            ['route' => 'employee.dashboard', 'label' => 'Dashboard', 'icon' => 'fa-regular fa-id-badge'],
+            ['route' => 'employee.cv.builder', 'label' => 'Buat CV ATS', 'icon' => 'fa-regular fa-file-lines'],
+            ['route' => 'loker', 'label' => 'Bursa Lowongan', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => null, 'text' => '45K+']],
         ];
     } else {
-        $navLinks = [];
-        if ($user) {
-            $navLinks[] = ['route' => 'employee.dashboard', 'label' => 'Dashboard Pelamar', 'icon' => 'fa-regular fa-id-badge'];
-            $navLinks[] = ['route' => 'employee.cv.builder', 'label' => 'Buat CV ATS', 'icon' => 'fa-regular fa-file-lines'];
-        }
-        $navLinks[] = ['route' => 'loker', 'label' => 'Bursa Lowongan', 'icon' => 'fa-briefcase', 'nav_badge' => '45K+'];
+        // Tamu: belum ada dashboard, jadi "Tentang RIPKI" ikut tampil di bar.
+        $navLinks = [
+            ['route' => 'loker', 'label' => 'Bursa Lowongan', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => null, 'text' => '45K+']],
+            ['route' => 'about', 'label' => 'Tentang RIPKI', 'icon' => 'fa-circle-info'],
+        ];
     }
-    $navLinks[] = ['route' => 'about', 'label' => 'Tentang RIPKI', 'icon' => 'fa-circle-info'];
 
     $iconClass = fn (string $icon) => str_contains($icon, ' ') ? $icon : 'fa-solid '.$icon;
 @endphp
@@ -55,7 +58,7 @@
            @if ($on) aria-current="page" @endif>
           {{ $link['label'] }}
           @isset($link['nav_badge'])
-            <span class="p2-pill-badge">{{ $link['nav_badge'] }}</span>
+            <span class="p2-pill-badge" @if (! empty($link['nav_badge']['id'])) id="{{ $link['nav_badge']['id'] }}" @endif>{{ $link['nav_badge']['text'] }}</span>
           @endisset
         </a>
       @endforeach
@@ -64,11 +67,11 @@
     {{-- Kanan: aksi + profil --}}
     <div class="p2-nav-actions">
       @auth
-        @unless ($isEmployer)
-          <a href="{{ route('loker') }}#portal" class="nav-circle-btn" title="Cari Lowongan">
-            <i class="fa-solid fa-magnifying-glass"></i>
+        @if ($isEmployer)
+          <a href="{{ route('hr.pasang') }}" class="nav-cta-btn">
+            <i class="fa-solid fa-circle-plus"></i> <span>Pasang Lowongan</span>
           </a>
-        @endunless
+        @endif
 
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false" aria-haspopup="true">
           <div class="profile-avatar" id="avatarInitials">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</div>
@@ -82,21 +85,23 @@
             <span id="dropdownCompanyEmail">{{ $user->email }}</span>
           </div>
 
-          @foreach ($navLinks as $link)
-            @php $on = request()->routeIs($link['route']); @endphp
-            <a href="{{ route($link['route']) }}"
-               class="profile-menu-item {{ $on ? 'active-item' : '' }}"
-               @if ($on) aria-current="page" @endif>
-              <i class="{{ $iconClass($link['icon']) }}"></i> {{ $link['menu_label'] ?? $link['label'] }}
-              @isset($link['menu_badge'])
-                <span class="p2-pill-badge" @if (! empty($link['menu_badge']['id'])) id="{{ $link['menu_badge']['id'] }}" @endif>{{ $link['menu_badge']['text'] }}</span>
-              @endisset
-            </a>
-          @endforeach
-
-          <a href="{{ route('home') }}" class="profile-menu-item {{ request()->routeIs('home') ? 'active-item' : '' }}">
-            <i class="fa-solid fa-house"></i> Halaman Beranda
-          </a>
+          {{-- Hanya tampil di layar kecil, saat menu tengah disembunyikan --}}
+          <div class="menu-mobile-only">
+            @foreach ($navLinks as $link)
+              @php $on = request()->routeIs($link['route']); @endphp
+              <a href="{{ route($link['route']) }}"
+                 class="profile-menu-item {{ $on ? 'active-item' : '' }}"
+                 @if ($on) aria-current="page" @endif>
+                <i class="{{ $iconClass($link['icon']) }}"></i> {{ $link['label'] }}
+              </a>
+            @endforeach
+            @if ($isEmployer)
+              <a href="{{ route('hr.pasang') }}" class="profile-menu-item {{ request()->routeIs('hr.pasang') ? 'active-item' : '' }}">
+                <i class="fa-solid fa-circle-plus"></i> Pasang Lowongan
+              </a>
+            @endif
+            <div class="profile-menu-divider"></div>
+          </div>
 
           <a href="{{ route('two-factor.show') }}"
              class="profile-menu-item {{ request()->routeIs('two-factor.show') ? 'active-item' : '' }}"
@@ -105,6 +110,12 @@
             @if ($user->hasTwoFactorEnabled())
               <span class="p2-pill-badge">Aktif</span>
             @endif
+          </a>
+
+          <a href="{{ route('about') }}"
+             class="profile-menu-item {{ request()->routeIs('about') ? 'active-item' : '' }}"
+             @if (request()->routeIs('about')) aria-current="page" @endif>
+            <i class="fa-solid fa-circle-info"></i> Tentang RIPKI
           </a>
 
           <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
