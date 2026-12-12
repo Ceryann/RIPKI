@@ -18,6 +18,10 @@ use Illuminate\Database\Seeder;
  * sumbernya memuatnya. Kolom yang kosong tidak ditampilkan di halaman
  * detail, jadi tidak ada informasi yang dikarang.
  *
+ * Kolom `apply_url` berisi tautan ke situs karier / rekrutmen resmi
+ * perusahaan supaya pencari kerja bisa melamar langsung di sana. Lowongan
+ * tanpa `apply_url` hanya menampilkan catatan di `apply_note`.
+ *
  * Konvensi kolom `category` (dipakai filter di JobController):
  *   - tab        : freshgrad | bumn | profesional | remote
  *   - industri   : tech | bumn | fmcg | logistik
@@ -25,18 +29,49 @@ use Illuminate\Database\Seeder;
  *
  * Kolom `location` harus memuat nama kota (Jakarta, Bandung, Surabaya,
  * Medan) supaya filter lokasi di /loker bekerja; JobRegionResolver juga
- * menurunkan pulau/provinsi/kota untuk peta otomatis saat model disimpan.
+ * menurunkan pulau/provinsi/kota untuk peta otomatis saat model disimpan
+ * (hanya bila nama kotanya ada di config/regions.php).
  *
  * Jalankan:  php artisan db:seed --class=JobPostSeeder
  * Aman dijalankan berulang kali (updateOrCreate berdasarkan title + company).
  */
 class JobPostSeeder extends Seeder
 {
+    private const BANK_MANDIRI_URL = 'https://www.bankmandiri.co.id/karir';
+
+    private const BANK_MANDIRI_TASPEN_URL = 'https://www.bankmandiritaspen.co.id';
+
+    private const BRI_URL = 'https://e-recruitment.bri.co.id/jobs';
+
     private const BCA_URL = 'https://karir.bca.co.id';
 
     private const KAI_URL = 'https://karier.kai.id';
 
+    private const INDOFOOD_URL = 'https://career.indofood.com';
+
+    private const GARUDAFOOD_URL = 'https://career.garudafood.co.id';
+
+    private const LIPPO_URL = 'https://lippokarawaci.co.id/Careers/';
+
     private const JAPFA_URL = 'https://www.japfacomfeed.co.id/karir';
+
+    private const SEVIMA_URL = 'https://sevima.com';
+
+    private const TRANSJAKARTA_URL = 'https://transjakarta.co.id';
+
+    private const DEXA_URL = 'https://dexa-group.com';
+
+    private const LAWENCON_URL = 'https://lawencon.com';
+
+    private const PARKEE_URL = 'https://parkee.app';
+
+    private const GUDANGADA_URL = 'https://gudangada.com';
+
+    private const PORTCAST_URL = 'https://portcast.io';
+
+    private const FREEPORT_URL = 'https://ptfi.co.id/en/career';
+
+    private const AMMAN_URL = 'https://www.amman.co.id';
 
     public function run(): void
     {
@@ -76,6 +111,7 @@ class JobPostSeeder extends Seeder
                 'perk' => 'Rekrutmen digital nasional',
                 'image_url' => null,
                 'description' => 'Program akselerasi karier perbankan untuk lulusan baru yang disiapkan menjadi calon pemimpin cabang dan fungsi bisnis Bank Mandiri. Proses seleksi dilakukan secara digital dari awal sampai akhir.',
+                'apply_url' => self::BANK_MANDIRI_URL,
                 'apply_note' => 'Syarat, jadwal, dan batas pendaftaran mengikuti pengumuman resmi Bank Mandiri. Cek situs karier resmi Bank Mandiri.',
             ],
             [
@@ -95,6 +131,7 @@ class JobPostSeeder extends Seeder
                     'Aktif berorganisasi atau memiliki pengalaman kepemimpinan.',
                     'Bersedia mengikuti program akselerasi selama 4 bulan.',
                 ],
+                'apply_url' => self::BANK_MANDIRI_TASPEN_URL,
                 'apply_note' => 'Cek batch dan jadwal terbaru di kanal karier resmi Bank Mandiri Taspen.',
             ],
             [
@@ -112,6 +149,7 @@ class JobPostSeeder extends Seeder
                     'Mengikuti seleksi BBAP 2026 untuk posisi Mantri Muda atau RM Funding.',
                     'Bersedia ditempatkan di Region Semarang, Jawa Tengah.',
                 ],
+                'apply_url' => self::BRI_URL,
                 'apply_note' => 'Pendaftaran ditutup 31 Desember 2026. Daftar hanya melalui kanal resmi BRI.',
             ],
             [
@@ -221,6 +259,7 @@ class JobPostSeeder extends Seeder
                     'Bersedia ditempatkan di seluruh Indonesia.',
                     'Bidang yang dibuka: HR, Sales, Warehouse, dan Quality Control.',
                 ],
+                'apply_url' => self::INDOFOOD_URL,
                 'apply_note' => 'Cek jadwal dan batas pendaftaran terbaru di situs karier resmi Indofood.',
             ],
             [
@@ -235,6 +274,7 @@ class JobPostSeeder extends Seeder
                 'image_url' => null,
                 'description' => 'Program Management Trainee Garudafood yang dirancang untuk mengembangkan lulusan terbaik lewat sistem belajar cepat (fast-track). Cocok bagi fresh graduate yang ingin masuk industri FMCG dengan jalur karier terstruktur.',
                 'experience' => 'Fresh graduate',
+                'apply_url' => self::GARUDAFOOD_URL,
                 'apply_note' => 'Syarat dan jadwal mengikuti pengumuman resmi Garudafood.',
             ],
             [
@@ -249,6 +289,7 @@ class JobPostSeeder extends Seeder
                 'image_url' => null,
                 'description' => 'Program pengembangan talenta muda berpotensi tinggi dengan paparan ke berbagai lini bisnis dalam ekosistem Lippo. Peserta belajar langsung dinamika bisnis nyata untuk memperluas wawasan dan kemampuan kepemimpinan.',
                 'experience' => 'Fresh graduate',
+                'apply_url' => self::LIPPO_URL,
                 'apply_note' => 'Syarat dan jadwal mengikuti pengumuman resmi Lippo Indonesia.',
             ],
 
@@ -332,6 +373,7 @@ class JobPostSeeder extends Seeder
                     'Pengalaman kerja minimal 4 tahun.',
                     'Bersedia bekerja on-site di Surabaya dengan status kontrak.',
                 ],
+                'apply_url' => self::SEVIMA_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi SEVIMA atau portal lowongan tempat iklan ini tayang.',
             ],
             [
@@ -437,6 +479,7 @@ class JobPostSeeder extends Seeder
                 'perk' => 'Transportasi publik',
                 'image_url' => null,
                 'description' => 'Posisi teknologi di Transjakarta pada periode rekrutmen 2026, bersama formasi Business Analyst IT dan jabatan manajerial.',
+                'apply_url' => self::TRANSJAKARTA_URL,
                 'apply_note' => 'Cek status dan kualifikasi terbaru di kanal karier resmi Transjakarta.',
             ],
             [
@@ -455,6 +498,7 @@ class JobPostSeeder extends Seeder
                     'Pengalaman minimal 1 tahun di bidang QA atau pengujian software.',
                     'Bersedia bekerja on-site di Tangerang Selatan.',
                 ],
+                'apply_url' => self::DEXA_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi Dexa Group atau portal lowongan tempat iklan ini tayang.',
             ],
             [
@@ -473,6 +517,7 @@ class JobPostSeeder extends Seeder
                     'Pengalaman minimal 4 tahun sebagai software engineer.',
                     'Bersedia bekerja on-site di Jakarta Selatan.',
                 ],
+                'apply_url' => self::LAWENCON_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi Lawencon atau portal lowongan tempat iklan ini tayang.',
             ],
             [
@@ -491,6 +536,7 @@ class JobPostSeeder extends Seeder
                     'Pengalaman minimal 1 tahun.',
                     'Bersedia bekerja on-site di Jakarta Pusat dengan status kontrak.',
                 ],
+                'apply_url' => self::PARKEE_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi Parkee atau portal lowongan tempat iklan ini tayang.',
             ],
 
@@ -506,6 +552,7 @@ class JobPostSeeder extends Seeder
                 'perk' => 'Ekosistem FMCG & ritel',
                 'image_url' => null,
                 'description' => 'Magang software engineering di platform yang menghubungkan pelaku rantai pasok FMCG dengan pengecer tradisional di Indonesia. Dikerjakan jarak jauh bersama tim produk dan engineering.',
+                'apply_url' => self::GUDANGADA_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi GudangAda atau portal lowongan tempat iklan ini tayang.',
             ],
             [
@@ -519,7 +566,98 @@ class JobPostSeeder extends Seeder
                 'perk' => 'Teknologi supply chain visibility',
                 'image_url' => null,
                 'description' => 'Mengelola banyak sumber data dan membangun pipeline untuk platform visibilitas rantai pasok Portcast. Dibutuhkan ketelitian tinggi dan kenyamanan bekerja dengan data dari banyak sistem.',
+                'apply_url' => self::PORTCAST_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi Portcast atau portal lowongan tempat iklan ini tayang.',
+            ],
+
+            // ================= PAPUA =================
+            [
+                'title' => 'Fresh Graduate Program (FGP) 2026',
+                'company' => 'PT Freeport Indonesia',
+                'category' => 'freshgrad',
+                'location' => 'Timika, Papua Tengah',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Fresh Graduate Program',
+                'perk' => 'Prioritas putra-putri asli Papua',
+                'image_url' => null,
+                'description' => 'Program untuk lulusan baru yang ingin memulai karier di industri pertambangan tembaga dan emas. Batch 2026 membuka 41 posisi untuk 21 jurusan, terbanyak Teknik Mesin (14 posisi), Teknik Elektro (5), dan Teknik Pertambangan (3). Penempatan di wilayah Papua.',
+                'education' => 'D4, S1, atau S2 dengan IPK min. 2,80 (skala 4,00)',
+                'experience' => 'Fresh graduate (lulus maks. 2 tahun terakhir)',
+                'requirements' => [
+                    'Warga Negara Indonesia, dengan prioritas putra dan putri asli Papua.',
+                    'Lulusan D4, S1, atau S2 dengan IPK minimal 2,80 dari skala 4,00.',
+                    'Menyelesaikan pendidikan paling lama dua tahun terakhir.',
+                    'Pengalaman kerja maksimal dua tahun.',
+                    'Bersedia ditempatkan di wilayah Papua.',
+                ],
+                'apply_url' => self::FREEPORT_URL,
+                'apply_note' => 'Pendaftaran dibuka sampai 16 Desember 2026 melalui situs karier resmi PT Freeport Indonesia. Seluruh proses seleksi gratis; waspadai penipuan yang mengatasnamakan Freeport.',
+            ],
+
+            // ================= SULAWESI =================
+            [
+                'title' => 'Entrance Control Worker Feed',
+                'company' => 'PT Japfa Comfeed Indonesia Tbk',
+                'category' => 'profesional fmcg',
+                'location' => 'Makassar',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Agri-food & pakan ternak',
+                'image_url' => null,
+                'description' => 'Mengendalikan penerimaan bahan baku pakan: mendokumentasikan barang masuk, memeriksa kualitas awal, dan melaporkan ketidaksesuaian sesuai SOP pada pabrik pakan Japfa.',
+                'education' => 'S1 Peternakan / Pertanian / Kimia',
+                'experience' => 'Pengalaman di posisi entrance control lebih disukai',
+                'responsibilities' => [
+                    'Mendokumentasikan seluruh bahan baku pakan yang masuk, termasuk jumlah, pemasok, dan detail pengiriman.',
+                    'Menjalankan prosedur kontrol penerimaan sesuai SOP.',
+                    'Memeriksa kualitas awal bahan baku untuk menemukan ketidaksesuaian atau penyimpangan.',
+                    'Ikut dalam pengendalian kualitas proses selama penerimaan bahan baku.',
+                    'Mencatat dan melaporkan masalah kualitas, serta berkoordinasi dengan departemen terkait.',
+                    'Menjaga kebersihan dan kerapian area penerimaan bahan baku.',
+                ],
+                'requirements' => [
+                    'Minimal S1 Peternakan, Pertanian, atau Kimia.',
+                    'Pengalaman di posisi entrance control lebih disukai.',
+                    'Kompetensi di bidang Quality Control.',
+                    'Kemampuan analitis dan presentasi.',
+                    'Memahami dan mampu menerapkan SOP.',
+                    'Teliti dan akurat, serta mahir Microsoft Excel.',
+                    'Komunikasi dan kerja sama tim yang baik, serta mampu berbahasa Inggris.',
+                ],
+                'apply_url' => self::JAPFA_URL,
+                'apply_note' => 'Daftar melalui situs karier resmi Japfa. Proses rekrutmen Japfa tidak dipungut biaya apa pun; waspadai pihak yang mengatasnamakan Japfa.',
+            ],
+
+            // ================= NUSA TENGGARA (SUMBAWA) =================
+            [
+                'title' => 'Admin & Document Control',
+                'company' => 'PT Amman Mineral Nusa Tenggara',
+                'category' => 'profesional',
+                'location' => 'Sumbawa Barat, Nusa Tenggara Barat',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Tambang tembaga & emas',
+                'image_url' => null,
+                'description' => 'Posisi administrasi dan pengendalian dokumen di PT Amman Mineral Nusa Tenggara, perusahaan tambang tembaga dan emas di Pulau Sumbawa.',
+                'apply_url' => self::AMMAN_URL,
+                'apply_note' => 'Kualifikasi lengkap dan status lowongan tersedia di situs resmi Amman Mineral. Waspadai penipuan yang mengatasnamakan rekrutmen Amman.',
+            ],
+            [
+                'title' => 'Welder - Process Fix Plant',
+                'company' => 'PT Amman Mineral Nusa Tenggara',
+                'category' => 'profesional',
+                'location' => 'Sumbawa Barat, Nusa Tenggara Barat',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Tambang tembaga & emas',
+                'image_url' => null,
+                'description' => 'Posisi welder untuk area Process Fix Plant di PT Amman Mineral Nusa Tenggara, perusahaan tambang tembaga dan emas di Pulau Sumbawa.',
+                'apply_url' => self::AMMAN_URL,
+                'apply_note' => 'Kualifikasi lengkap dan status lowongan tersedia di situs resmi Amman Mineral. Waspadai penipuan yang mengatasnamakan rekrutmen Amman.',
             ],
         ];
     }
