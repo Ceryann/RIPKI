@@ -8,8 +8,10 @@ use App\Models\JobPost;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -93,90 +95,147 @@ class MembershipTest extends TestCase
         ])->assertSessionHas('apply_success');
     }
 
-    public function test_simulated_payment_activates_membership_once(): void
+    public function test_checkout_sends_user_to_midtrans_without_granting_membership(): void
     {
+        $this->fakeMidtrans();
         $seeker = User::factory()->create(['role' => 'seeker']);
 
-        $this->actingAs($seeker)->get(route('member.index'))->assertOk()->assertSee('Rp 5.000');
-        $this->actingAs($seeker)->post(route('member.checkout'));
-        $this->actingAs($seeker)->post(route('member.checkout'));
+        $this->actingAs($seeker)->post(route('member.checkout'))
+            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v2/vtweb/token');
 
         $this->assertSame(1, Payment::count());
-        $payment = Payment::firstOrFail();
         $this->assertFalse($seeker->fresh()->isMember());
+        Http::assertSent(fn (Request $request) => $request['transaction_details']['gross_amount'] === 5000);
+    }
 
-        // Tanpa metode pembayaran, tagihan tidak bisa dilunasi.
-        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.payment', $payment));
-        $this->assertFalse($seeker->fresh()->isMember());
+    public function test_valid_notification_activates_membership_once(): void
+    {
+        [$seeker, $payment] = $this->pendingPayment();
+        $this->fakeMidtrans($this->status($payment, 'settlement'));
 
-        $this->actingAs($seeker)->get(route('member.payment', $payment))->assertOk()->assertSee('Pilih Metode Pembayaran');
-        $this->actingAs($seeker)->post(route('member.method', $payment), ['method' => 'qris']);
-        $this->actingAs($seeker)->get(route('member.payment', $payment))->assertOk()->assertSee('Bayar dengan QRIS');
-
-        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.receipt', $payment));
+        $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
         $paidAt = $payment->fresh()->paid_at;
 
         $this->travel(1)->hours();
-        $this->actingAs($seeker)->post(route('member.pay', $payment));
+        $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
 
         $this->assertTrue($seeker->fresh()->isMember());
         $this->assertSame(Payment::PAID, $payment->fresh()->status);
         $this->assertTrue($paidAt->equalTo($payment->fresh()->paid_at));
-        $this->actingAs($seeker)->get(route('member.receipt', $payment))->assertOk()->assertSee('Pembayaran Berhasil');
+        $this->actingAs($seeker)->get(route('member.receipt', $payment))->assertOk()->assertSee('LUNAS');
     }
 
-    public function test_unknown_payment_method_is_rejected(): void
+    public function test_forged_notification_is_rejected(): void
     {
-        $seeker = User::factory()->create(['role' => 'seeker']);
-        $this->actingAs($seeker)->post(route('member.checkout'));
-        $payment = Payment::firstOrFail();
+        [$seeker, $payment] = $this->pendingPayment();
+        $this->fakeMidtrans($this->status($payment, 'settlement'));
 
-        $this->actingAs($seeker)
-            ->post(route('member.method', $payment), ['method' => 'pulsa'])
-            ->assertSessionHasErrors('method');
+        $this->post(route('midtrans.notification'), ['signature_key' => 'palsu'] + $this->notificationFor($payment))
+            ->assertForbidden();
 
-        $this->assertNull($payment->fresh()->method);
-    }
-
-    public function test_expired_payment_cannot_be_paid_and_checkout_makes_a_new_one(): void
-    {
-        $seeker = User::factory()->create(['role' => 'seeker']);
-        $this->actingAs($seeker)->post(route('member.checkout'));
-        $payment = Payment::firstOrFail();
-        $this->actingAs($seeker)->post(route('member.method', $payment), ['method' => 'bca']);
-
-        $this->travel(16)->minutes();
-
-        $this->actingAs($seeker)->post(route('member.pay', $payment))->assertRedirect(route('member.index'));
         $this->assertFalse($seeker->fresh()->isMember());
-        $this->assertSame(Payment::EXPIRED, $payment->fresh()->status);
-
-        $this->actingAs($seeker)->post(route('member.checkout'));
-        $this->assertSame(2, Payment::count());
     }
 
-    public function test_user_cannot_pay_another_users_payment(): void
+    public function test_unpaid_status_or_wrong_amount_does_not_activate(): void
     {
-        $owner = User::factory()->create(['role' => 'seeker']);
+        [$seeker, $payment] = $this->pendingPayment();
+
+        Http::fake(['api.sandbox.midtrans.com/*' => Http::sequence()
+            ->push($this->status($payment, 'pending'))
+            ->push(['gross_amount' => '1.00'] + $this->status($payment, 'settlement'))]);
+        config(['services.midtrans.server_key' => 'kunci-tes']);
+
+        $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
+        $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
+
+        $this->assertFalse($seeker->fresh()->isMember());
+        $this->assertSame(Payment::PENDING, $payment->fresh()->status);
+    }
+
+    public function test_returning_from_midtrans_checks_status(): void
+    {
+        [$seeker, $payment] = $this->pendingPayment();
+        $this->fakeMidtrans($this->status($payment, 'settlement'));
+
+        $this->actingAs($seeker)->get(route('member.finish', ['order_id' => $payment->order_id]))
+            ->assertRedirect(route('member.payment', $payment));
+        $this->actingAs($seeker)->get(route('member.payment', $payment))
+            ->assertRedirect(route('member.receipt', $payment));
+
+        $this->assertTrue($seeker->fresh()->isMember());
+    }
+
+    public function test_user_cannot_see_another_users_payment(): void
+    {
+        [, $payment] = $this->pendingPayment();
         $other = User::factory()->create(['role' => 'seeker']);
 
-        $this->actingAs($owner)->post(route('member.checkout'));
-        $payment = Payment::firstOrFail();
-
         $this->actingAs($other)->get(route('member.payment', $payment))->assertForbidden();
-        $this->actingAs($other)->post(route('member.method', $payment), ['method' => 'qris'])->assertForbidden();
-        $this->actingAs($other)->post(route('member.pay', $payment))->assertForbidden();
         $this->actingAs($other)->get(route('member.receipt', $payment))->assertForbidden();
-        $this->assertFalse($owner->fresh()->isMember());
     }
 
-    public function test_payment_is_unavailable_when_simulation_is_disabled(): void
+    public function test_payment_is_unavailable_without_server_key(): void
     {
-        config(['membership.simulation' => false]);
+        config(['services.midtrans.server_key' => null]);
         $seeker = User::factory()->create(['role' => 'seeker']);
 
         $this->actingAs($seeker)->post(route('member.checkout'))->assertNotFound();
         $this->assertDatabaseCount('payments', 0);
+    }
+
+    /**
+     * @param  array<string, string>|null  $status
+     */
+    private function fakeMidtrans(?array $status = null): void
+    {
+        config(['services.midtrans.server_key' => 'kunci-tes', 'services.midtrans.is_production' => false]);
+
+        Http::fake([
+            'app.sandbox.midtrans.com/*' => Http::response(['redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/token'], 201),
+            'api.sandbox.midtrans.com/*' => Http::response($status ?? ['status_code' => '404']),
+        ]);
+    }
+
+    /**
+     * @return array{User, Payment}
+     */
+    private function pendingPayment(): array
+    {
+        $seeker = User::factory()->create(['role' => 'seeker']);
+        $payment = Payment::create([
+            'user_id' => $seeker->id,
+            'order_id' => 'MBR-TES',
+            'amount' => 5000,
+            'status' => Payment::PENDING,
+            'expires_at' => now()->addHour(),
+            'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v2/vtweb/token',
+        ]);
+
+        return [$seeker, $payment];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function status(Payment $payment, string $state): array
+    {
+        return [
+            'order_id' => $payment->order_id,
+            'status_code' => '200',
+            'gross_amount' => '5000.00',
+            'transaction_status' => $state,
+            'payment_type' => 'qris',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function notificationFor(Payment $payment): array
+    {
+        $body = $this->status($payment, 'settlement');
+
+        return $body + ['signature_key' => hash('sha512', $body['order_id'].$body['status_code'].$body['gross_amount'].'kunci-tes')];
     }
 
     private function job(string $company): JobPost

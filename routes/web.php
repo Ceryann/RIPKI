@@ -92,12 +92,11 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/loker/peta-data', [JobController::class, 'mapData'])->name('loker.map');
     Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->name('loker.apply');
 
-    // Member: sekali bayar (pembayaran masih simulasi)
+    // Member: sekali bayar lewat Midtrans
     Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
     Route::post('/member/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:10,1')->name('member.checkout');
-    Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->name('member.payment');
-    Route::post('/member/bayar/{payment}/metode', [MembershipController::class, 'chooseMethod'])->middleware('throttle:20,1')->name('member.method');
-    Route::post('/member/bayar/{payment}', [MembershipController::class, 'pay'])->middleware('throttle:10,1')->name('member.pay');
+    Route::get('/member/selesai', [MembershipController::class, 'finish'])->name('member.finish');
+    Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->middleware('throttle:30,1')->name('member.payment');
     Route::get('/member/struk/{payment}', [MembershipController::class, 'receipt'])->name('member.receipt');
 
     // Pembuat CV ATS otomatis (khusus member)
@@ -126,6 +125,9 @@ Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(f
     Route::get('/pasang-lowongan', [HrJobController::class, 'create'])->name('pasang');
     Route::post('/pasang-lowongan', [HrJobController::class, 'store'])->name('pasang.store');
 });
+
+// Notifikasi pembayaran dari server Midtrans: tanpa login, diverifikasi lewat tanda tangan.
+Route::post('/midtrans/notification', [MembershipController::class, 'notification'])->name('midtrans.notification');
 
 Route::get('/about', function () {
     return view('about');

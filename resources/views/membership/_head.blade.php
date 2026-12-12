@@ -18,16 +18,7 @@
   .m-btn { display: block; width: 100%; margin-top: 16px; padding: 14px; border: none; border-radius: 999px; background: linear-gradient(135deg, #065B98, #1B7FDC 55%, #0DB8D3); color: #fff; font: 700 14px 'Poppins', sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
   .m-link { display: block; margin-top: 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: #065B98; }
   .m-flash { margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #e3f6fa; border: 1px solid #0DB8D3; }
-  .m-group { margin: 18px 0 8px; font-size: 12px; font-weight: 700; color: #557082; text-transform: uppercase; letter-spacing: .06em; }
-  .m-option { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 13px 14px; border: 1.5px solid #d9e7ef; border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
-  .m-option:has(input:checked) { border-color: #0DB8D3; background: #F2F9FC; }
-  .m-option input { accent-color: #065B98; }
-  .m-sim { margin-bottom: 16px; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #fff7e0; border: 1px solid #f0c24b; color: #7a5600; }
-  .m-qr { display: flex; justify-content: center; margin: 18px 0; }
-  .m-code { margin: 14px 0; padding: 14px; border-radius: 12px; background: #F2F9FC; border: 1.5px dashed #0DB8D3; text-align: center; font: 800 20px 'Lato', monospace; letter-spacing: .08em; overflow-wrap: anywhere; }
-  .m-steps { margin: 14px 0 4px 18px; font-size: 13px; line-height: 1.9; }
   .m-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #eef5f9; font-size: 13px; }
   .m-row strong { text-align: right; overflow-wrap: anywhere; }
-  .m-btn:disabled { opacity: .65; cursor: wait; }
   @media print { .p2-header, .m-btn, .m-link { display: none !important; } .m-wrap { padding-top: 16px; } }
 </style>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'order_id', 'amount', 'method', 'status', 'expires_at', 'paid_at'])]
+#[Fillable(['user_id', 'order_id', 'amount', 'method', 'status', 'expires_at', 'paid_at', 'redirect_url'])]
 class Payment extends Model
 {
     public const PENDING = 'pending';
@@ -37,15 +37,16 @@ class Payment extends Model
 
     public function methodLabel(): string
     {
-        return config("membership.methods.{$this->method}.label", '-');
-    }
-
-    /**
-     * Kode bayar karangan. Sengaja diawali "SIM" supaya tidak bisa ditransfer sungguhan.
-     */
-    public function paymentCode(): string
-    {
-        return 'SIM-'.strtoupper((string) $this->method).'-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
+        return match ($this->method) {
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'dana' => 'DANA',
+            'ovo' => 'OVO',
+            'bank_transfer' => 'Virtual Account',
+            'echannel' => 'Mandiri Bill',
+            default => $this->method ?? '-',
+        };
     }
 
     public function user(): BelongsTo
