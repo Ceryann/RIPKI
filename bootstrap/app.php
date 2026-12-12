@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'member' => EnsureMember::class,
         ]);
 
+        // Midtrans tidak punya token CSRF; keasliannya dicek lewat tanda tangan
+        $middleware->preventRequestForgery(except: ['midtrans/notification']);
+
         // Header keamanan (nosniff, X-Frame-Options, Referrer-Policy, HSTS di HTTPS) untuk semua halaman web
         $middleware->appendToGroup('web', SecurityHeaders::class);
 

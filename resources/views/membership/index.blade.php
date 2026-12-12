@@ -37,7 +37,7 @@
           <li><i class="fa-solid fa-check"></i>Lamaran tanpa batas harian</li>
           <li><i class="fa-solid fa-check"></i>Buat dan edit CV ATS</li>
         </ul>
-        @if ($simulation)
+        @if ($ready)
           <form method="POST" action="{{ route('member.checkout') }}">
             @csrf
             <button type="submit" class="m-btn">Bayar Sekarang</button>

@@ -3,18 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Payment;
-use App\Models\User;
 use App\Services\ApplicationQuota;
+use App\Services\MembershipPayments;
+use App\Services\Midtrans;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MembershipController extends Controller
 {
-    public function index(Request $request, ApplicationQuota $quota): View
+    public function index(Request $request, ApplicationQuota $quota, Midtrans $midtrans): View
     {
         $user = $request->user();
 
@@ -23,7 +22,7 @@ class MembershipController extends Controller
             'price' => config('membership.price'),
             'limit' => $quota->limit(),
             'remaining' => $quota->remaining($user),
-            'simulation' => (bool) config('membership.simulation'),
+            'ready' => $midtrans->isConfigured(),
             'receipt' => Payment::query()
                 ->where('user_id', $user->id)
                 ->where('status', Payment::PAID)
@@ -33,11 +32,11 @@ class MembershipController extends Controller
     }
 
     /**
-     * Buat tagihan. Tagihan yang belum dibayar dipakai ulang supaya tidak menumpuk.
+     * Arahkan ke halaman pembayaran Midtrans.
      */
-    public function checkout(Request $request): RedirectResponse
+    public function checkout(Request $request, MembershipPayments $payments, Midtrans $midtrans): RedirectResponse
     {
-        abort_unless(config('membership.simulation'), 404);
+        abort_unless($midtrans->isConfigured(), 404);
 
         $user = $request->user();
 
@@ -45,110 +44,54 @@ class MembershipController extends Controller
             return redirect()->route('member.index');
         }
 
-        $payment = Payment::query()
-            ->where('user_id', $user->id)
-            ->where('status', Payment::PENDING)
-            ->where('amount', config('membership.price'))
-            ->latest('id')
-            ->first();
+        $payment = $payments->open($user);
 
-        if ($payment?->isOverdue()) {
-            $payment->update(['status' => Payment::EXPIRED]);
-            $payment = null;
+        if ($payment === null) {
+            return redirect()
+                ->route('member.index')
+                ->with('member_notice', 'Pembayaran sedang tidak bisa diproses. Coba beberapa saat lagi.');
         }
 
-        $payment ??= Payment::create([
-            'user_id' => $user->id,
-            'order_id' => 'MBR-'.Str::ulid(),
-            'amount' => config('membership.price'),
-            'status' => Payment::PENDING,
-        ]);
-
-        return redirect()->route('member.payment', $payment);
+        return $payment->status === Payment::PAID
+            ? redirect()->route('member.receipt', $payment)
+            : redirect()->away($payment->redirect_url);
     }
 
     /**
-     * Pilih metode (belum ada metode, atau ?ganti=1), selain itu tampilkan instruksi bayar.
+     * Tujuan setelah user kembali dari Midtrans. Parameter di URL tidak dipercaya:
+     * statusnya selalu ditanyakan ulang ke Midtrans.
      */
-    public function payment(Request $request, Payment $payment): View|RedirectResponse
+    public function finish(Request $request): RedirectResponse
     {
-        abort_unless(config('membership.simulation'), 404);
+        $payment = Payment::query()
+            ->where('user_id', $request->user()->id)
+            ->where('order_id', (string) $request->query('order_id'))
+            ->first();
+
+        return $payment
+            ? redirect()->route('member.payment', $payment)
+            : redirect()->route('member.index');
+    }
+
+    /**
+     * Status satu tagihan.
+     */
+    public function payment(Request $request, Payment $payment, MembershipPayments $payments): View|RedirectResponse
+    {
         abort_unless($payment->user_id === $request->user()->id, 403);
 
-        if ($closed = $this->redirectIfClosed($payment)) {
-            return $closed;
+        if ($payment->status !== Payment::PAID) {
+            $payment = $payments->sync($payment);
         }
 
-        if ($payment->method === null || $request->boolean('ganti')) {
-            return view('membership.method', [
-                'payment' => $payment,
-                'methods' => config('membership.methods'),
-            ]);
+        if ($payment->status === Payment::PAID) {
+            return redirect()->route('member.receipt', $payment);
         }
 
         return view('membership.payment', [
             'payment' => $payment,
-            'type' => config("membership.methods.{$payment->method}.type"),
+            'open' => $payment->status === Payment::PENDING && ! $payment->isOverdue(),
         ]);
-    }
-
-    public function chooseMethod(Request $request, Payment $payment): RedirectResponse
-    {
-        abort_unless(config('membership.simulation'), 404);
-        abort_unless($payment->user_id === $request->user()->id, 403);
-
-        if ($closed = $this->redirectIfClosed($payment)) {
-            return $closed;
-        }
-
-        $data = $request->validate([
-            'method' => ['required', Rule::in(array_keys(config('membership.methods')))],
-        ], [
-            'method.required' => 'Pilih metode pembayaran dulu.',
-            'method.in' => 'Metode pembayaran tidak tersedia.',
-        ]);
-
-        // Ganti metode tidak memperpanjang batas waktu yang sudah berjalan.
-        $payment->update([
-            'method' => $data['method'],
-            'expires_at' => $payment->expires_at ?? now()->addMinutes(config('membership.expiry_minutes')),
-        ]);
-
-        return redirect()->route('member.payment', $payment);
-    }
-
-    /**
-     * Simulasi "bayar berhasil". Aman diulang: tagihan lunas tidak diproses dua kali.
-     */
-    public function pay(Request $request, Payment $payment): RedirectResponse
-    {
-        abort_unless(config('membership.simulation'), 404);
-        abort_unless($payment->user_id === $request->user()->id, 403);
-
-        if ($closed = $this->redirectIfClosed($payment)) {
-            return $closed;
-        }
-
-        if ($payment->method === null) {
-            return redirect()->route('member.payment', $payment);
-        }
-
-        DB::transaction(function () use ($payment) {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-
-            if ($locked->status !== Payment::PENDING) {
-                return;
-            }
-
-            $locked->update(['status' => Payment::PAID, 'paid_at' => now()]);
-
-            // forceFill: member_since sengaja tidak fillable agar tidak bisa diisi lewat form.
-            User::query()->findOrFail($locked->user_id)
-                ->forceFill(['member_since' => now()])
-                ->save();
-        });
-
-        return redirect()->route('member.receipt', $payment);
     }
 
     public function receipt(Request $request, Payment $payment): View
@@ -160,24 +103,28 @@ class MembershipController extends Controller
     }
 
     /**
-     * Tagihan yang sudah lunas atau kedaluwarsa tidak bisa diproses lagi.
+     * Notifikasi server-ke-server dari Midtrans.
      */
-    private function redirectIfClosed(Payment $payment): ?RedirectResponse
+    public function notification(Request $request, Midtrans $midtrans, MembershipPayments $payments): JsonResponse
     {
-        if ($payment->status === Payment::PAID) {
-            return redirect()->route('member.receipt', $payment);
+        $payload = $request->all();
+
+        abort_unless($midtrans->hasValidSignature($payload), 403);
+
+        $payment = Payment::query()->where('order_id', $payload['order_id'])->first();
+
+        if ($payment === null) {
+            return response()->json(['message' => 'diabaikan']);
         }
 
-        if ($payment->isOverdue()) {
-            $payment->update(['status' => Payment::EXPIRED]);
-        }
+        $transactionId = is_string($payload['transaction_id'] ?? null) ? $payload['transaction_id'] : null;
+        $status = $midtrans->status($transactionId ?: $payment->order_id);
 
-        if ($payment->status === Payment::EXPIRED) {
-            return redirect()
-                ->route('member.index')
-                ->with('member_notice', 'Waktu pembayaran habis. Silakan buat pembayaran baru.');
-        }
+        // Jawab gagal supaya Midtrans mengirim ulang nanti.
+        abort_if($status === null, 503);
 
-        return null;
+        $payments->apply($payment, $status);
+
+        return response()->json(['message' => 'diterima']);
     }
 }

@@ -64,7 +64,7 @@
     <a href="{{ route('home') }}" class="back">&larr; Kembali ke Beranda</a>
 
     <h1>Kebijakan Privasi</h1>
-    <p class="updated">Terakhir diperbarui: 12 Desember 2026</p>
+    <p class="updated">Terakhir diperbarui: 13 Desember 2026</p>
 
     <section class="card">
       <h2>1. Data yang kami kumpulkan</h2>
@@ -75,6 +75,7 @@
         <li><strong>Lamaran:</strong> nama, email, nomor WhatsApp, dan file CV (PDF yang Anda unggah, atau CV ATS yang dibuat dari data profil Anda).</li>
         <li><strong>CV ATS tersimpan:</strong> isi CV yang Anda ketik di fitur Pembuat CV (pengalaman, pendidikan, keahlian, dan sejenisnya).</li>
         <li><strong>Keamanan akun:</strong> kode OTP sementara untuk ubah/reset kata sandi, serta kunci autentikasi dua langkah (disimpan terenkripsi) bila Anda mengaktifkannya.</li>
+        <li><strong>Pembayaran member:</strong> nomor pesanan, nominal, metode, status, dan waktu pembayaran. Data rekening, kartu, atau e-wallet Anda tidak disimpan oleh RIPKI.</li>
         <li><strong>Data teknis:</strong> cookie sesi agar Anda tetap masuk, dan catatan teknis server untuk keamanan dan perbaikan masalah.</li>
       </ul>
     </section>
@@ -100,6 +101,7 @@
       <ul>
         <li><strong>Perusahaan pemilik lowongan</strong> yang Anda lamar akan menerima nama, email, nomor WhatsApp, dan CV pada lamaran tersebut. Itu inti dari layanan melamar. Perusahaan menggunakan data itu untuk proses rekrutmen mereka sendiri.</li>
         <li><strong>Penyedia infrastruktur</strong> yang membantu kami menjalankan layanan: hosting server, pengiriman email, dan Google (hanya bila Anda memilih masuk dengan Google).</li>
+        <li><strong>Midtrans</strong> (penyedia pembayaran), bila Anda membeli member: nama, email, dan rincian tagihan.</li>
         <li>Pihak berwenang, bila diwajibkan oleh hukum yang berlaku.</li>
       </ul>
     </section>

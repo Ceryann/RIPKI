@@ -11,24 +11,14 @@ return [
     // Zona waktu penentu pergantian hari kuota (aplikasi menyimpan waktu dalam UTC).
     'timezone' => 'Asia/Jakarta',
 
-    // Batas waktu membayar setelah metode pembayaran dipilih.
-    'expiry_minutes' => 15,
+    // Batas waktu membayar satu tagihan.
+    'expiry_minutes' => 60,
 
-    // Pilihan metode pembayaran. 'type' menentukan instruksi yang ditampilkan.
-    'methods' => [
-        'qris' => ['type' => 'qris', 'label' => 'QRIS'],
-        'gopay' => ['type' => 'ewallet', 'label' => 'GoPay'],
-        'dana' => ['type' => 'ewallet', 'label' => 'DANA'],
-        'ovo' => ['type' => 'ewallet', 'label' => 'OVO'],
-        'shopeepay' => ['type' => 'ewallet', 'label' => 'ShopeePay'],
-        'bca' => ['type' => 'bank', 'label' => 'BCA Virtual Account'],
-        'bni' => ['type' => 'bank', 'label' => 'BNI Virtual Account'],
-        'bri' => ['type' => 'bank', 'label' => 'BRI Virtual Account'],
-        'mandiri' => ['type' => 'bank', 'label' => 'Mandiri Virtual Account'],
-    ],
-
-    // Pembayaran simulasi: tidak ada uang sungguhan. Default mati di production,
-    // karena siapa pun bisa menjadi member tanpa membayar.
-    'simulation' => env('MEMBERSHIP_SIMULATION', env('APP_ENV') !== 'production'),
+    // Metode yang ditawarkan di halaman bayar Midtrans (hanya yang sudah aktif di akun yang muncul).
+    // Biaya virtual account bersifat tetap per transaksi, jadi mahal untuk nominal kecil.
+    'enabled_payments' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+        'MIDTRANS_PAYMENTS',
+        'other_qris,gopay,shopeepay,dana,ovo,bca_va,bni_va,bri_va,echannel',
+    ))))),
 
 ];
