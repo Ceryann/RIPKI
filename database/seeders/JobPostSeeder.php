@@ -5,169 +5,522 @@ namespace Database\Seeders;
 use App\Models\JobPost;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
+/**
+ * Seeder lowongan kerja RIPKI.
+ *
+ * Data dirangkum dari informasi publik (situs karier resmi, media, dan
+ * portal lowongan) per Desember 2026. Teks ditulis ulang singkat, bukan
+ * salinan iklan asli. Tanggal penutupan tiap program berbeda, jadi selalu
+ * cek situs resmi perusahaan sebelum melamar sungguhan.
+ *
+ * Detail lengkap (tanggung jawab dan kualifikasi) hanya diisi bila
+ * sumbernya memuatnya. Kolom yang kosong tidak ditampilkan di halaman
+ * detail, jadi tidak ada informasi yang dikarang.
+ *
+ * Konvensi kolom `category` (dipakai filter di JobController):
+ *   - tab        : freshgrad | bumn | profesional | remote
+ *   - industri   : tech | bumn | fmcg | logistik
+ * Beberapa kata boleh digabung dengan spasi, contoh: "freshgrad bumn".
+ *
+ * Kolom `location` harus memuat nama kota (Jakarta, Bandung, Surabaya,
+ * Medan) supaya filter lokasi di /loker bekerja; JobRegionResolver juga
+ * menurunkan pulau/provinsi/kota untuk peta otomatis saat model disimpan.
+ *
+ * Jalankan:  php artisan db:seed --class=JobPostSeeder
+ * Aman dijalankan berulang kali (updateOrCreate berdasarkan title + company).
+ */
 class JobPostSeeder extends Seeder
 {
-    /**
-     * Isi lowongan contoh (lengkap dengan pulau, provinsi, kota, alamat, dan titik
-     * koordinat agar langsung tampil di peta 3D). Aman dijalankan berulang kali.
-     * Semua alamat dan titik koordinat di bawah hanyalah data contoh.
-     */
+    private const BCA_URL = 'https://karir.bca.co.id';
+
+    private const KAI_URL = 'https://karier.kai.id';
+
+    private const JAPFA_URL = 'https://www.japfacomfeed.co.id/karir';
+
     public function run(): void
     {
-        // Akun pemilik lowongan contoh. Sandi acak, jadi tidak bisa dipakai login.
+        // Akun HR penampung semua lowongan seed (ganti/hapus kalau tidak perlu).
         $employer = User::firstOrCreate(
-            ['email' => 'demo@ripki.test'],
-            ['name' => 'RIPKI Demo', 'password' => Str::random(40), 'role' => 'employer'],
+            ['email' => 'seed-hr@ripki.test'],
+            [
+                'name' => 'RIPKI Data Seeder',
+                'password' => 'RipkiSeed2026!',
+                'role' => 'employer',
+            ],
         );
 
-        $jobs = [
-            [
-                'title' => 'Cloud Infrastructure & DevOps Engineer',
-                'company' => 'PT Telkom Indonesia (Persero) Tbk',
-                'category' => 'bumn tech',
-                'location' => 'Jakarta Selatan',
-                'island' => 'jawa',
-                'province' => 'DKI Jakarta',
-                'city' => 'Jakarta Selatan',
-                'address' => 'Kantor Pusat, Jl. Jenderal Gatot Subroto, Jakarta Selatan',
-                'latitude' => -6.229,
-                'longitude' => 106.818,
-                'salary' => 'Rp 15.000.000 - 22.000.000',
-                'badge' => 'BUMN Unggulan',
-                'job_type' => 'Full-Time',
-                'perk' => 'Asuransi BUMN',
-                'image_url' => 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=600&auto=format&fit=crop',
-            ],
-            [
-                'title' => 'Officer Development Program (ODP) Risk & Finance',
-                'company' => 'Bank Mandiri (Persero) Tbk',
-                'category' => 'freshgrad bumn',
-                'location' => 'Nasional',
-                'island' => 'jawa',
-                'province' => 'DKI Jakarta',
-                'city' => 'Jakarta Selatan',
-                'address' => 'Kantor Pusat, Jl. Jenderal Gatot Subroto, Jakarta Selatan',
-                'latitude' => -6.2323,
-                'longitude' => 106.8186,
-                'salary' => 'Rp 10.000.000 - 14.500.000',
-                'badge' => 'Fresh Graduate ODP',
-                'job_type' => 'Full-Time',
-                'perk' => 'Terbuka S1 Semua Jurusan',
-                'image_url' => 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=600&auto=format&fit=crop',
-            ],
-            [
-                'title' => 'Senior Data Analytics Lead (E-Commerce)',
-                'company' => 'Shopee International Hub',
-                'category' => 'profesional remote tech',
-                'location' => 'Bandung / WFH',
-                'island' => 'jawa',
-                'province' => 'Jawa Barat',
-                'city' => 'Bandung',
-                'address' => 'Kantor perwakilan, Jl. Asia Afrika, Bandung',
-                'latitude' => -6.9218,
-                'longitude' => 107.6071,
-                'salary' => 'Rp 24.000.000 - 35.000.000',
-                'badge' => 'Senior Professional',
-                'job_type' => 'Remote OK',
-                'perk' => 'Min. 4 Thn Pengalaman',
-                'image_url' => 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=600&auto=format&fit=crop',
-            ],
-            [
-                'title' => 'Operations Superintendent & Port Logistics Lead',
-                'company' => 'PT Pelindo Multi Terminal',
-                'category' => 'profesional logistik',
-                'location' => 'Surabaya',
-                'island' => 'jawa',
-                'province' => 'Jawa Timur',
-                'city' => 'Surabaya',
-                'address' => 'Area Pelabuhan Tanjung Perak, Surabaya',
-                'latitude' => -7.2,
-                'longitude' => 112.733,
-                'salary' => 'Rp 18.000.000 - 26.000.000',
-                'badge' => 'Logistik & Maritim',
-                'job_type' => 'Full-Time',
-                'perk' => 'Supply Chain Management',
-                'image_url' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=600&auto=format&fit=crop',
-            ],
-
-            // Lowongan contoh di luar Jawa supaya peta pulau terlihat hidup.
-            [
-                'title' => 'Plantation Management Trainee',
-                'company' => 'PT Perkebunan Nusantara (Persero)',
-                'category' => 'freshgrad bumn fmcg',
-                'location' => 'Medan, Sumatera Utara',
-                'island' => 'sumatera',
-                'province' => 'Sumatera Utara',
-                'city' => 'Medan',
-                'address' => 'Kantor Regional, Jl. Letjen Suprapto, Medan',
-                'latitude' => 3.585,
-                'longitude' => 98.68,
-                'salary' => 'Rp 8.500.000 - 11.000.000',
-                'badge' => 'Fresh Graduate',
-                'job_type' => 'Full-Time',
-                'perk' => 'Mess dan Tunjangan Lapangan',
-                'image_url' => null,
-            ],
-            [
-                'title' => 'Refinery Process Engineer',
-                'company' => 'PT Pertamina (Persero)',
-                'category' => 'bumn profesional',
-                'location' => 'Balikpapan, Kalimantan Timur',
-                'island' => 'kalimantan',
-                'province' => 'Kalimantan Timur',
-                'city' => 'Balikpapan',
-                'address' => 'Kompleks Kilang Balikpapan, Jl. Yos Sudarso, Balikpapan',
-                'latitude' => -1.2744,
-                'longitude' => 116.819,
-                'salary' => 'Rp 16.000.000 - 24.000.000',
-                'badge' => 'BUMN Unggulan',
-                'job_type' => 'Full-Time',
-                'perk' => 'Asuransi dan Tunjangan Wilayah',
-                'image_url' => null,
-            ],
-            [
-                'title' => 'Port Operations Supervisor',
-                'company' => 'PT Pelabuhan Indonesia Timur',
-                'category' => 'profesional logistik',
-                'location' => 'Makassar, Sulawesi Selatan',
-                'island' => 'sulawesi',
-                'province' => 'Sulawesi Selatan',
-                'city' => 'Makassar',
-                'address' => 'Terminal Peti Kemas, Jl. Soekarno, Makassar',
-                'latitude' => -5.1167,
-                'longitude' => 119.406,
-                'salary' => 'Rp 12.000.000 - 17.000.000',
-                'badge' => 'Logistik & Maritim',
-                'job_type' => 'Full-Time',
-                'perk' => 'Shift dan Tunjangan Kinerja',
-                'image_url' => null,
-            ],
-            [
-                'title' => 'Digital Marketing Specialist (Hospitality)',
-                'company' => 'Nusa Dua Resort Collection',
-                'category' => 'profesional tech',
-                'location' => 'Badung, Bali',
-                'island' => 'balinusa',
-                'province' => 'Bali',
-                'city' => 'Badung',
-                'address' => 'Kawasan Nusa Dua, Badung',
-                'latitude' => -8.8008,
-                'longitude' => 115.2305,
-                'salary' => 'Rp 9.000.000 - 13.000.000',
-                'badge' => 'Profesional',
-                'job_type' => 'Full-Time · Hybrid',
-                'perk' => 'Makan dan Akomodasi',
-                'image_url' => null,
-            ],
-        ];
-
-        foreach ($jobs as $job) {
+        foreach ($this->jobs() as $job) {
             JobPost::updateOrCreate(
                 ['title' => $job['title'], 'company' => $job['company']],
                 $job + ['user_id' => $employer->id],
             );
         }
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function jobs(): array
+    {
+        return [
+            // ================= FRESH GRADUATE - BUMN & PERBANKAN =================
+            [
+                'title' => 'Officer Development Program (ODP) 2026',
+                'company' => 'Bank Mandiri',
+                'category' => 'freshgrad bumn',
+                'location' => 'Jakarta (Penempatan Seluruh Indonesia)',
+                'salary' => 'Sesuai skala perusahaan',
+                'badge' => 'BUMN',
+                'job_type' => 'Officer Development Program',
+                'perk' => 'Rekrutmen digital nasional',
+                'image_url' => null,
+                'description' => 'Program akselerasi karier perbankan untuk lulusan baru yang disiapkan menjadi calon pemimpin cabang dan fungsi bisnis Bank Mandiri. Proses seleksi dilakukan secara digital dari awal sampai akhir.',
+                'apply_note' => 'Syarat, jadwal, dan batas pendaftaran mengikuti pengumuman resmi Bank Mandiri. Cek situs karier resmi Bank Mandiri.',
+            ],
+            [
+                'title' => 'Officer Development Program (ODP)',
+                'company' => 'Bank Mandiri Taspen',
+                'category' => 'freshgrad bumn',
+                'location' => 'Jakarta Pusat',
+                'salary' => 'Sesuai skala perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Officer Development Program',
+                'perk' => 'Pelatihan 4 bulan',
+                'image_url' => null,
+                'description' => 'Program akselerasi selama 4 bulan untuk membentuk banker profesional sekaligus calon pemimpin Bank Mandiri Taspen.',
+                'experience' => 'Fresh graduate atau maks. 2 tahun',
+                'requirements' => [
+                    'Fresh graduate atau memiliki pengalaman kerja maksimal 2 tahun.',
+                    'Aktif berorganisasi atau memiliki pengalaman kepemimpinan.',
+                    'Bersedia mengikuti program akselerasi selama 4 bulan.',
+                ],
+                'apply_note' => 'Cek batch dan jadwal terbaru di kanal karier resmi Bank Mandiri Taspen.',
+            ],
+            [
+                'title' => 'BRI Banking Associate Program (BBAP) 2026 - Mantri Muda & RM Funding',
+                'company' => 'Bank Rakyat Indonesia (BRI)',
+                'category' => 'freshgrad bumn',
+                'location' => 'Semarang (Region Jawa Tengah)',
+                'salary' => 'Sesuai skala perusahaan',
+                'badge' => 'BUMN',
+                'job_type' => 'Banking Associate Program',
+                'perk' => 'Pendaftaran s.d. 31 Des 2026',
+                'image_url' => null,
+                'description' => 'Rekrutmen talenta perbankan BRI melalui BBAP 2026 untuk posisi Mantri Muda dan RM Funding dengan penempatan Region Semarang, Jawa Tengah.',
+                'requirements' => [
+                    'Mengikuti seleksi BBAP 2026 untuk posisi Mantri Muda atau RM Funding.',
+                    'Bersedia ditempatkan di Region Semarang, Jawa Tengah.',
+                ],
+                'apply_note' => 'Pendaftaran ditutup 31 Desember 2026. Daftar hanya melalui kanal resmi BRI.',
+            ],
+            [
+                'title' => 'Management Development Program (MDP)',
+                'company' => 'Bank Central Asia (BCA)',
+                'category' => 'freshgrad bumn',
+                'location' => 'Jakarta (Penempatan Seluruh Indonesia)',
+                'salary' => 'Sesuai skala perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Management Development Program',
+                'perk' => 'Karyawan tetap',
+                'image_url' => null,
+                'description' => 'Program karier untuk menyiapkan calon pemimpin masa depan di industri perbankan.',
+                'education' => 'S1 semua jurusan (IPK min. 3,00) atau S2',
+                'experience' => 'Fresh graduate',
+                'requirements' => [
+                    'Warga Negara Indonesia.',
+                    'Lulusan S1 semua jurusan dengan IPK minimal 3,00.',
+                    'Usia maksimal 24 tahun (S1) atau 26 tahun (S2).',
+                    'Bersedia ditempatkan di seluruh Indonesia.',
+                ],
+                'apply_url' => self::BCA_URL,
+                'apply_note' => 'Pendaftaran dibuka sampai 31 Desember 2026 melalui situs karier resmi BCA.',
+            ],
+            [
+                'title' => 'Wealth Management Program (WMP)',
+                'company' => 'Bank Central Asia (BCA)',
+                'category' => 'freshgrad bumn',
+                'location' => 'Jakarta (Penempatan Seluruh Indonesia)',
+                'salary' => 'Sesuai skala perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Wealth Management Program',
+                'perk' => 'Karyawan tetap',
+                'image_url' => null,
+                'description' => 'Program pengembangan kemampuan di bidang investasi, perencanaan keuangan, dan pemasaran produk wealth management untuk nasabah.',
+                'experience' => 'Fresh graduate / first jobber',
+                'requirements' => [
+                    'Terbuka bagi mahasiswa tingkat akhir, fresh graduate, dan first jobber.',
+                ],
+                'apply_url' => self::BCA_URL,
+                'apply_note' => 'Detail dan jadwal pendaftaran tersedia di situs karier resmi BCA.',
+            ],
+            [
+                'title' => 'Software Engineer (IT Engineer)',
+                'company' => 'Bank Central Asia (BCA)',
+                'category' => 'profesional tech',
+                'location' => 'Jakarta',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time',
+                'perk' => 'Perbankan digital',
+                'image_url' => null,
+                'description' => 'Posisi IT Engineer yang termasuk dalam daftar lowongan BCA per akhir 2026. Lingkup pekerjaan mengikuti kebutuhan unit teknologi bank.',
+                'apply_url' => self::BCA_URL,
+                'apply_note' => 'Kualifikasi lengkap dan status pendaftaran tersedia di situs karier resmi BCA.',
+            ],
+
+            // ================= BUMN - TRANSPORTASI & LOGISTIK =================
+            [
+                'title' => 'Masinis (Formasi Operasional Perkeretaapian)',
+                'company' => 'PT Kereta Api Indonesia (Persero)',
+                'category' => 'bumn logistik',
+                'location' => 'Bandung (Penempatan Sesuai Formasi)',
+                'salary' => 'Sesuai ketentuan KAI',
+                'badge' => 'BUMN',
+                'job_type' => 'Full-Time',
+                'perk' => 'Pegawai BUMN',
+                'image_url' => null,
+                'description' => 'Rekrutmen KAI 2026 membuka formasi operasional perkeretaapian, termasuk masinis, sesuai kebutuhan perusahaan.',
+                'education' => 'SLTA, D3, atau D4/S1 sesuai formasi',
+                'apply_url' => self::KAI_URL,
+                'apply_note' => 'Daftar hanya melalui situs karier resmi KAI. Waspadai penipuan yang mengatasnamakan rekrutmen KAI.',
+            ],
+            [
+                'title' => 'Legal Officer',
+                'company' => 'PT Kereta Api Indonesia (Persero)',
+                'category' => 'bumn logistik',
+                'location' => 'Bandung',
+                'salary' => 'Sesuai ketentuan KAI',
+                'badge' => 'BUMN',
+                'job_type' => 'Full-Time',
+                'perk' => 'Pegawai BUMN',
+                'image_url' => null,
+                'description' => 'Formasi bidang hukum dalam rekrutmen KAI 2026. Mendukung aspek legal operasional dan korporasi perusahaan perkeretaapian nasional.',
+                'education' => 'D4/S1 sesuai formasi',
+                'apply_url' => self::KAI_URL,
+                'apply_note' => 'Daftar hanya melalui situs karier resmi KAI. Waspadai penipuan yang mengatasnamakan rekrutmen KAI.',
+            ],
+
+            // ================= FRESH GRADUATE - FMCG & MULTI-INDUSTRI =================
+            [
+                'title' => 'I-FUEL 2026 Fresh Graduate Program',
+                'company' => 'PT Indofood CBP Sukses Makmur Tbk',
+                'category' => 'freshgrad fmcg',
+                'location' => 'Jakarta (Penempatan Seluruh Indonesia)',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Management Trainee',
+                'perk' => 'Pilihan bidang HR, Sales, Warehouse, QC',
+                'image_url' => null,
+                'description' => 'Program pengembangan terstruktur untuk lulusan baru di industri makanan dan minuman.',
+                'education' => 'S1, IPK min. 3,00',
+                'experience' => 'Fresh graduate',
+                'requirements' => [
+                    'Lulusan S1 dengan IPK minimal 3,00.',
+                    'Aktif berorganisasi.',
+                    'Bersedia ditempatkan di seluruh Indonesia.',
+                    'Bidang yang dibuka: HR, Sales, Warehouse, dan Quality Control.',
+                ],
+                'apply_note' => 'Cek jadwal dan batas pendaftaran terbaru di situs karier resmi Indofood.',
+            ],
+            [
+                'title' => 'Champion Trainee',
+                'company' => 'Garudafood',
+                'category' => 'freshgrad fmcg',
+                'location' => 'Indonesia (Sesuai Penempatan)',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Management Trainee',
+                'perk' => 'Fast-track learning',
+                'image_url' => null,
+                'description' => 'Program Management Trainee Garudafood yang dirancang untuk mengembangkan lulusan terbaik lewat sistem belajar cepat (fast-track). Cocok bagi fresh graduate yang ingin masuk industri FMCG dengan jalur karier terstruktur.',
+                'experience' => 'Fresh graduate',
+                'apply_note' => 'Syarat dan jadwal mengikuti pengumuman resmi Garudafood.',
+            ],
+            [
+                'title' => 'Management Development Program 2026',
+                'company' => 'Lippo Indonesia',
+                'category' => 'freshgrad',
+                'location' => 'Indonesia (Sesuai Penempatan)',
+                'salary' => 'Sesuai kebijakan perusahaan',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Management Development Program',
+                'perk' => 'Eksposur multi-industri',
+                'image_url' => null,
+                'description' => 'Program pengembangan talenta muda berpotensi tinggi dengan paparan ke berbagai lini bisnis dalam ekosistem Lippo. Peserta belajar langsung dinamika bisnis nyata untuk memperluas wawasan dan kemampuan kepemimpinan.',
+                'experience' => 'Fresh graduate',
+                'apply_note' => 'Syarat dan jadwal mengikuti pengumuman resmi Lippo Indonesia.',
+            ],
+
+            // ================= MEDAN =================
+            [
+                'title' => 'Plant Manager AF',
+                'company' => 'PT Japfa Comfeed Indonesia Tbk',
+                'category' => 'profesional fmcg',
+                'location' => 'Medan',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Agri-food & pakan ternak',
+                'image_url' => null,
+                'description' => 'Memimpin operasional pabrik pada perusahaan agri-food terkemuka di Indonesia, dari perencanaan produksi sampai pengembangan tim dan penjagaan standar keselamatan kerja.',
+                'education' => 'S1 Teknik Mesin / Elektro / Mekatronika / Industri',
+                'experience' => 'Min. 3 tahun sebagai Plant Manager (industri sama), 5 tahun (industri berbeda), atau 6 tahun sebagai Supervisor Produksi/ME',
+                'responsibilities' => [
+                    'Merencanakan dan mencapai target produksi dengan menjaga kualitas dan kuantitas produk.',
+                    'Memimpin, memantau, dan mengevaluasi kinerja tim plant serta mengembangkan SDM.',
+                    'Mengelola biaya, investasi, dan pengembangan operasional plant.',
+                    'Menganalisis masalah operasional dan mengembangkan strategi serta inovasi berkelanjutan.',
+                    'Memastikan lingkungan kerja aman, sehat, dan sesuai standar K3 dan 5S.',
+                ],
+                'requirements' => [
+                    'Minimal S1 Teknik Mesin, Elektro, Mekatronika, atau Industri.',
+                    'Pengalaman minimal 3 tahun sebagai Plant Manager di industri yang sama atau 5 tahun di industri berbeda; atau minimal 6 tahun sebagai Supervisor Produksi/ME.',
+                    'Kemampuan leadership, analitis, dan problem solving yang baik.',
+                    'Bahasa Inggris lisan dan tulisan (wajib); Bahasa Mandarin menjadi nilai tambah.',
+                    'Bersedia ditempatkan di Medan.',
+                ],
+                'apply_url' => self::JAPFA_URL,
+                'apply_note' => 'Daftar melalui situs karier resmi Japfa. Proses rekrutmen Japfa tidak dipungut biaya apa pun; waspadai pihak yang mengatasnamakan Japfa.',
+            ],
+            [
+                'title' => 'P & GA Assistant Manager AF',
+                'company' => 'PT Japfa Comfeed Indonesia Tbk',
+                'category' => 'profesional fmcg',
+                'location' => 'Medan',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 5 tahun',
+                'image_url' => null,
+                'description' => 'Mengawasi operasional General Affairs di seluruh unit kerja dan berkoordinasi dengan tim HR, SHE, IT, dan Operasional untuk menjaga layanan pendukung berjalan baik.',
+                'education' => 'S1 Psikologi, Ilmu Hukum, Manajemen SDM, atau terkait',
+                'experience' => 'Min. 5 tahun di General Affairs, facility management, atau operasional pendukung',
+                'responsibilities' => [
+                    'Mengawasi operasional General Affairs secara menyeluruh di seluruh lokasi atau unit kerja.',
+                    'Memantau KPI layanan, biaya operasional, dan kepatuhan vendor terhadap standar serta perjanjian.',
+                    'Mendukung tata kelola perusahaan, audit, dan manajemen risiko.',
+                    'Berkoordinasi dengan tim HR, SHE (Safety, Health & Environment), IT, dan Operasional.',
+                    'Memimpin penyelesaian masalah dan inisiatif perbaikan berkelanjutan.',
+                ],
+                'requirements' => [
+                    'Minimal S1 Psikologi, Ilmu Hukum, Manajemen SDM, atau jurusan terkait.',
+                    'Pengalaman minimal 5 tahun di General Affairs, facility management, atau operasional pendukung perusahaan.',
+                    'Memahami pengelolaan vendor, kontrol biaya, KPI layanan, serta administrasi dan fasilitas perusahaan.',
+                    'Kemampuan leadership, problem solving, dan koordinasi lintas fungsi yang baik.',
+                    'Mahir Microsoft Office, serta komunikasi dan analisis yang kuat.',
+                    'Bersedia ditempatkan di Medan.',
+                ],
+                'apply_url' => self::JAPFA_URL,
+                'apply_note' => 'Daftar melalui situs karier resmi Japfa. Proses rekrutmen Japfa tidak dipungut biaya apa pun; waspadai pihak yang mengatasnamakan Japfa.',
+            ],
+
+            // ================= SURABAYA =================
+            [
+                'title' => 'Cloud Security Engineer',
+                'company' => 'PT Sentra Vidya Utama (SEVIMA)',
+                'category' => 'profesional tech',
+                'location' => 'Surabaya',
+                'salary' => 'Rp 8.000.000 - 12.000.000',
+                'badge' => 'Profesional',
+                'job_type' => 'Kontrak (On-site)',
+                'perk' => 'Min. pengalaman 4 tahun',
+                'image_url' => null,
+                'description' => 'Menjaga keamanan infrastruktur cloud dan layanan teknologi pendidikan SEVIMA.',
+                'experience' => 'Min. 4 tahun',
+                'requirements' => [
+                    'Pengalaman kerja minimal 4 tahun.',
+                    'Bersedia bekerja on-site di Surabaya dengan status kontrak.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi SEVIMA atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Manual Quality Assurance',
+                'company' => 'ORDO Apps',
+                'category' => 'freshgrad tech',
+                'location' => 'Surabaya',
+                'salary' => 'Rp 3.000.000',
+                'badge' => 'Fresh Graduate',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Fresh graduate diterima',
+                'image_url' => null,
+                'description' => 'Menguji aplikasi secara manual, mencatat temuan bug, dan memastikan fitur berjalan sesuai kebutuhan sebelum rilis.',
+                'experience' => 'Fresh graduate',
+                'requirements' => [
+                    'Fresh graduate dapat melamar.',
+                    'Bersedia bekerja on-site di Surabaya.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi ORDO Apps atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Accounting',
+                'company' => 'Vectorlabs Indonesia',
+                'category' => 'profesional fmcg',
+                'location' => 'Surabaya',
+                'salary' => 'Rp 5.500.000 - 6.500.000',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Mengelola pencatatan keuangan dan pelaporan akuntansi harian untuk operasional perusahaan suplemen dan produk kesehatan.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman kerja minimal 1 tahun.',
+                    'Bersedia bekerja on-site di Surabaya.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Vectorlabs Indonesia atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Regulatory Staff - BPOM & Food Compliance',
+                'company' => 'Vectorlabs Indonesia',
+                'category' => 'profesional fmcg',
+                'location' => 'Surabaya',
+                'salary' => 'Negosiasi',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Mengurus perizinan dan kepatuhan produk pangan serta suplemen, termasuk dokumen registrasi BPOM.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman kerja minimal 1 tahun.',
+                    'Bersedia bekerja on-site di Surabaya.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Vectorlabs Indonesia atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Gym Area Supervisor (Surabaya)',
+                'company' => 'Vectorlabs Indonesia',
+                'category' => 'profesional fmcg',
+                'location' => 'Surabaya',
+                'salary' => 'Rp 5.000.000 - 5.500.000',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Mengawasi wilayah kerja pemasaran dan penjualan produk di area gym dan pusat kebugaran di Surabaya.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman kerja minimal 1 tahun.',
+                    'Bersedia bekerja on-site di Surabaya.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Vectorlabs Indonesia atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Teknisi Panel Surya',
+                'company' => 'Arysun Energy Group',
+                'category' => 'profesional',
+                'location' => 'Surabaya',
+                'salary' => 'Rp 5.700.000 - 6.500.000',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Memasang dan merawat sistem panel surya untuk pelanggan rumah dan usaha di wilayah Surabaya.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman teknis minimal 1 tahun.',
+                    'Siap bekerja di lapangan wilayah Surabaya.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Arysun Energy Group atau portal lowongan tempat iklan ini tayang.',
+            ],
+
+            // ================= PROFESIONAL - TEKNOLOGI (JAKARTA & SEKITARNYA) =================
+            [
+                'title' => 'Backend Engineer',
+                'company' => 'Transjakarta',
+                'category' => 'profesional tech',
+                'location' => 'Jakarta',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time',
+                'perk' => 'Transportasi publik',
+                'image_url' => null,
+                'description' => 'Posisi teknologi di Transjakarta pada periode rekrutmen 2026, bersama formasi Business Analyst IT dan jabatan manajerial.',
+                'apply_note' => 'Cek status dan kualifikasi terbaru di kanal karier resmi Transjakarta.',
+            ],
+            [
+                'title' => 'Software Quality Assurance Engineer',
+                'company' => 'Dexa Group',
+                'category' => 'profesional tech',
+                'location' => 'Tangerang Selatan',
+                'salary' => 'Negosiasi',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Memastikan kualitas perangkat lunak melalui perencanaan dan eksekusi pengujian di lingkungan perusahaan farmasi dan kesehatan.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman minimal 1 tahun di bidang QA atau pengujian software.',
+                    'Bersedia bekerja on-site di Tangerang Selatan.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Dexa Group atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Software Engineer (Java)',
+                'company' => 'PT Lawencon Internasional',
+                'category' => 'profesional tech',
+                'location' => 'Jakarta Selatan',
+                'salary' => 'Negosiasi',
+                'badge' => 'Profesional',
+                'job_type' => 'Full-Time (On-site)',
+                'perk' => 'Min. pengalaman 4 tahun',
+                'image_url' => null,
+                'description' => 'Mengembangkan dan memelihara aplikasi enterprise berbasis Java untuk klien perusahaan.',
+                'experience' => 'Min. 4 tahun',
+                'requirements' => [
+                    'Pengalaman minimal 4 tahun sebagai software engineer.',
+                    'Bersedia bekerja on-site di Jakarta Selatan.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Lawencon atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Software Development Engineer in Test (SDET)',
+                'company' => 'PT Inovasi Anak Indonesia (Parkee)',
+                'category' => 'profesional tech',
+                'location' => 'Jakarta Pusat',
+                'salary' => 'Negosiasi',
+                'badge' => 'Profesional',
+                'job_type' => 'Kontrak (On-site)',
+                'perk' => 'Min. pengalaman 1 tahun',
+                'image_url' => null,
+                'description' => 'Membangun otomatisasi pengujian dan menjaga kualitas produk digital sistem parkir Parkee.',
+                'experience' => 'Min. 1 tahun',
+                'requirements' => [
+                    'Pengalaman minimal 1 tahun.',
+                    'Bersedia bekerja on-site di Jakarta Pusat dengan status kontrak.',
+                ],
+                'apply_note' => 'Lamar melalui kanal karier resmi Parkee atau portal lowongan tempat iklan ini tayang.',
+            ],
+
+            // ================= REMOTE / WFH =================
+            [
+                'title' => 'Software Engineer Intern (Remote)',
+                'company' => 'GudangAda',
+                'category' => 'remote tech',
+                'location' => 'Remote (Seluruh Indonesia)',
+                'salary' => 'Uang saku sesuai kebijakan perusahaan',
+                'badge' => 'Remote',
+                'job_type' => 'Magang (Remote)',
+                'perk' => 'Ekosistem FMCG & ritel',
+                'image_url' => null,
+                'description' => 'Magang software engineering di platform yang menghubungkan pelaku rantai pasok FMCG dengan pengecer tradisional di Indonesia. Dikerjakan jarak jauh bersama tim produk dan engineering.',
+                'apply_note' => 'Lamar melalui kanal karier resmi GudangAda atau portal lowongan tempat iklan ini tayang.',
+            ],
+            [
+                'title' => 'Data Engineer (Remote)',
+                'company' => 'Portcast',
+                'category' => 'remote tech logistik profesional',
+                'location' => 'Remote (Seluruh Indonesia)',
+                'salary' => 'Sesuai kesepakatan',
+                'badge' => 'Remote',
+                'job_type' => 'Full-Time (Remote)',
+                'perk' => 'Teknologi supply chain visibility',
+                'image_url' => null,
+                'description' => 'Mengelola banyak sumber data dan membangun pipeline untuk platform visibilitas rantai pasok Portcast. Dibutuhkan ketelitian tinggi dan kenyamanan bekerja dengan data dari banyak sistem.',
+                'apply_note' => 'Lamar melalui kanal karier resmi Portcast atau portal lowongan tempat iklan ini tayang.',
+            ],
+        ];
     }
 }

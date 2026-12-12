@@ -312,7 +312,7 @@ class IslandMapAndHrJobTest extends TestCase
         $this->seed(JobPostSeeder::class);
         $this->seed(JobPostSeeder::class);
 
-        $this->assertDatabaseCount('job_posts', 8);
+        $this->assertDatabaseCount('job_posts', 25);
 
         $islands = JobPost::query()
             ->whereNotNull('island')
@@ -322,7 +322,8 @@ class IslandMapAndHrJobTest extends TestCase
             ->values()
             ->all();
 
-        $this->assertSame(['balinusa', 'jawa', 'kalimantan', 'sulawesi', 'sumatera'], $islands);
-        $this->assertSame(0, JobPost::query()->whereNull('latitude')->orWhereNull('longitude')->count());
+        $this->assertSame(['jawa', 'sumatera'], $islands);
+        $this->assertSame(21, JobPost::query()->whereNotNull('island')->whereNotNull('province')->whereNotNull('city')->count());
+        $this->assertSame(4, JobPost::query()->whereNull('island')->count());
     }
 }

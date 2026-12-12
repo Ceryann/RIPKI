@@ -31,6 +31,12 @@ Route::get('/loker', [JobController::class, 'index'])
     ->middleware('auth')
     ->name('loker');
 
+// Halaman detail satu lowongan (dibuka dari kartu di bursa lowongan atau peta)
+Route::get('/loker/{jobPost}', [JobController::class, 'show'])
+    ->whereNumber('jobPost')
+    ->middleware('auth')
+    ->name('loker.show');
+
 // Reset kata sandi dengan kode OTP (email -> OTP -> sandi baru).
 // Satu controller, dua portal: default rute `portal` menentukan HR atau pencari kerja.
 $passwordResetRoutes = function (string $portal) {

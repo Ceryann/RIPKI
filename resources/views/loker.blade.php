@@ -234,6 +234,7 @@
     }
 
     .j-card {
+      position: relative;
       background: #ffffff;
       border-radius: 20px;
       overflow: hidden;
@@ -248,6 +249,27 @@
     .j-card:hover {
       box-shadow: 0 18px 35px -8px rgba(6, 91, 152, 0.16);
       border-color: #9ed9ea;
+    }
+
+    .j-card:focus-within {
+      border-color: #0DB8D3;
+    }
+
+    /* Seluruh kartu bisa diklik lewat tautan judul (stretched link) */
+    .j-card .card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .j-card .card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .j-card .card-link:focus-visible {
+      outline: none;
     }
 
     .j-card-img {
@@ -308,6 +330,17 @@
       line-height: 1.3;
     }
 
+    .j-excerpt {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #546d7a;
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
     .j-meta {
       display: flex;
       flex-wrap: wrap;
@@ -341,7 +374,10 @@
       font-weight: 700;
     }
 
-    .j-apply-btn {
+    .j-detail-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 8px 16px;
       border-radius: 10px;
       font-family: 'Lato', sans-serif;
@@ -350,13 +386,27 @@
       border: 1.5px solid var(--arctic-royal);
       background: transparent;
       color: var(--arctic-royal);
-      cursor: pointer;
       transition: background .2s, color .2s;
+      white-space: nowrap;
     }
 
-    .j-apply-btn:hover {
+    .j-card:hover .j-detail-cta {
       background: var(--arctic-royal);
       color: #ffffff;
+    }
+
+    .j-applied-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'Lato', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eaf4f8;
+      color: #546d7a;
+      white-space: nowrap;
     }
 
     .employer-banner {
@@ -499,7 +549,8 @@
             <div class="j-card-body">
               <div>
                 <div class="j-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
-                <h4 class="j-title">{{ $job->title }}</h4>
+                <h4 class="j-title"><a href="{{ route('loker.show', $job) }}" class="card-link">{{ $job->title }}</a></h4>
+                <p class="j-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 110) }}</p>
                 <div class="j-meta">
                   <span><i class="fa-solid fa-location-dot"></i> {{ $job->location }}</span>
                   <span><i class="fa-solid fa-briefcase"></i> {{ $job->job_type }}</span>
@@ -514,9 +565,9 @@
                   <strong>{{ $job->salary }}</strong>
                 </div>
                 @if (in_array($job->id, $appliedJobIds ?? [], true))
-                  <button type="button" class="j-apply-btn" disabled style="opacity: 0.65; cursor: not-allowed; background: #eaf4f8; color: #546d7a;">Sudah Dilamar</button>
+                  <span class="j-applied-tag"><i class="fa-solid fa-check"></i> Sudah Dilamar</span>
                 @else
-                  <button type="button" class="j-apply-btn" onclick="openApplyModal({{ $job->id }}, @js($job->title), @js($job->company))">Lamar Loker</button>
+                  <span class="j-detail-cta">Lihat Detail <i class="fa-solid fa-arrow-right" style="font-size: 10px;"></i></span>
                 @endif
               </div>
             </div>

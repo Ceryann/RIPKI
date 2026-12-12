@@ -5,6 +5,8 @@
   Pustaka: MapLibre GL JS. Basemap: OpenFreeMap (OpenStreetMap).
   Batas provinsi: public/geo/indonesia-provinsi.json
 --}}
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 
 <style>
@@ -78,23 +80,22 @@
   }
 
   /* Latar kanvas dibiarkan transparan; cahaya lembut di belakang pulau dan tepi
-     kanvas yang memudar membuat peta menyatu dengan halaman (tanpa kotak).
-     Mask hanya di kanvas, jadi tombol zoom dan label tetap tajam. */
+     kanvas yang memudar membuat peta menyatu dengan halaman (tanpa kotak). */
   #m3dMap {
     width: 100%;
     height: 720px;
     background: radial-gradient(ellipse 60% 55% at 42% 52%, rgba(13, 184, 211, .14) 0%, rgba(13, 184, 211, 0) 72%);
   }
 
-  #m3dMap canvas.maplibregl-canvas {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%);
-    mask-composite: intersect;
+  /* Tepi pudar: lapisan gradasi warna latar halaman di atas kanvas, di bawah label
+     dan tombol. Lebih ringan bagi GPU daripada mask-image pada kanvas WebGL. */
+  .m3d-fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, var(--m3d-bg, #F6FAFC) 0, rgba(246, 250, 252, 0) 7%, rgba(246, 250, 252, 0) 93%, var(--m3d-bg, #F6FAFC) 100%),
+      linear-gradient(to bottom, var(--m3d-bg, #F6FAFC) 0, rgba(246, 250, 252, 0) 9%, rgba(246, 250, 252, 0) 91%, var(--m3d-bg, #F6FAFC) 100%);
   }
 
   .m3d-top {
@@ -301,6 +302,16 @@
     line-height: 1.3;
   }
 
+  .m3d-job-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .m3d-job-link:hover {
+    color: #065B98;
+    text-decoration: underline;
+  }
+
   .m3d-job-badge {
     flex-shrink: 0;
     background: #065B98;
@@ -489,7 +500,6 @@
   </p>
 </section>
 
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
   (function () {
     // ------------------------------------------------------------------ data
@@ -499,6 +509,7 @@
     var DATA_URL = @js(route('loker.map'));
     var GEO_URL = @js(asset('geo/indonesia-provinsi.json'));
     var STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+    var LIB_URL = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
     var POLL_MS = 20000;
 
     // Bingkai kamera tiap pulau [barat, selatan, timur, utara]
@@ -715,8 +726,50 @@
       return { top: 70, bottom: 50, left: 50, right: wide ? 390 : 50 };
     }
 
+    // Pusat kamera tingkat saat ini + jarak geser yang diizinkan (derajat).
+    // Dihitung dari bingkai tingkatnya, jadi pengguna tidak bisa menggeser terlalu jauh.
+    var home = null;
+
+    function computeHome() {
+      var bb = state.level === 0 ? INDONESIA_BOUNDS
+        : state.level === 1 ? ISLAND_BOUNDS[state.island]
+        : state.level === 2 ? provBounds[state.province] : null;
+
+      if (!bb) {
+        var c3 = REGIONS[state.island].provinces[state.province][state.city];
+        // Pin boleh sampai 120 km dari pusat kota, jadi izinkan sekitar 1,3 derajat.
+        return { lng: c3[1], lat: c3[0], rx: 1.3, ry: 1.3 };
+      }
+
+      var cam = map.cameraForBounds(toBounds(bb), { padding: padding() });
+      var c = maplibregl.LngLat.convert(cam && cam.center ? cam.center : [(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2]);
+      return {
+        lng: c.lng, lat: c.lat,
+        rx: Math.max(0.6, (bb[2] - bb[0]) * 0.35),
+        ry: Math.max(0.6, (bb[3] - bb[1]) * 0.35)
+      };
+    }
+
+    // Lepas geser di luar batas: peta kembali pelan-pelan ke dalam (efek karet).
+    function clampToHome() {
+      if (!mapReady || !home) return;
+      var c = map.getCenter();
+      var lng = Math.min(Math.max(c.lng, home.lng - home.rx), home.lng + home.rx);
+      var lat = Math.min(Math.max(c.lat, home.lat - home.ry), home.lat + home.ry);
+      if (Math.abs(lng - c.lng) > 1e-6 || Math.abs(lat - c.lat) > 1e-6) {
+        map.easeTo({ center: [lng, lat], duration: 450 });
+      }
+    }
+
+    // Zoom keluar tidak boleh melewati bingkai seluruh Indonesia (sedikit longgar).
+    function updateMinZoom() {
+      var cam = map.cameraForBounds(toBounds(INDONESIA_BOUNDS), { padding: padding() });
+      if (cam && cam.zoom) map.setMinZoom(Math.max(2.5, cam.zoom - 0.35));
+    }
+
     function flyToLevel(instant) {
       if (!mapReady) return;
+      home = computeHome();
       var cam0 = CAM[state.level];
       var opts = { padding: padding(), duration: instant ? 0 : 1700, essential: true, pitch: cam0.pitch, bearing: cam0.bearing };
 
@@ -843,7 +896,15 @@
 
     function popupRow(job) {
       var row = el('div', 'row');
-      row.appendChild(el('h4', null, job.title));
+      var heading = el('h4');
+      if (job.url) {
+        var link = el('a', 'm3d-job-link', job.title);
+        link.href = job.url;
+        heading.appendChild(link);
+      } else {
+        heading.textContent = job.title;
+      }
+      row.appendChild(heading);
       row.appendChild(el('p', null, job.company + ' • ' + job.salary));
       if (job.address) row.appendChild(el('p', null, job.address));
       if (job.approx) row.appendChild(el('p', 'm3d-approx', 'Lokasi perkiraan di sekitar pusat kota'));
@@ -912,7 +973,15 @@
       card.setAttribute('data-id', String(job.id));
 
       var top = el('div', 'm3d-job-top');
-      top.appendChild(el('h4', 'm3d-job-title', job.title));
+      var title = el('h4', 'm3d-job-title');
+      if (job.url) {
+        var link = el('a', 'm3d-job-link', job.title);
+        link.href = job.url;
+        title.appendChild(link);
+      } else {
+        title.textContent = job.title;
+      }
+      top.appendChild(title);
       if (job.badge) top.appendChild(el('span', 'm3d-job-badge', job.badge));
       card.appendChild(top);
       card.appendChild(el('div', 'm3d-job-company', job.company));
@@ -1107,16 +1176,138 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
 
     // ------------------------------------------------------------ peta
+    // Pustaka, batas provinsi, dan gaya peta dasar diunduh bersamaan (dan lebih awal,
+    // saat browser menganggur), lalu peta dibuat sekali jadi.
+    var libPromise = null, geoPromise = null, stylePromise = null;
+
+    function warmUp() {
+      if (!libPromise) {
+        libPromise = window.maplibregl ? Promise.resolve() : new Promise(function (resolve, reject) {
+          var sc = document.createElement('script');
+          sc.src = LIB_URL;
+          sc.async = true;
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+        libPromise.catch(function () {});
+      }
+      if (!geoPromise) {
+        geoPromise = fetch(GEO_URL).then(function (r) {
+          if (!r.ok) throw new Error('geo');
+          return r.json();
+        });
+        geoPromise.catch(function () {});
+      }
+      if (!stylePromise) {
+        stylePromise = fetch(STYLE_URL).then(function (r) { return r.json(); }).catch(function () { return null; });
+      }
+    }
+
+    // Gaya peta dasar dimodifikasi SEBELUM peta dibuat: semua layernya baru tampil mulai
+    // BASE_MINZOOM, jadi negara tetangga tidak pernah sempat tergambar. Layer 3D kita
+    // ikut ditaruh di gaya yang sama, tanpa menunggu 'load' lalu mengunduh data lagi.
+    function buildStyle(base, fc) {
+      var style = base && base.layers ? base : { version: 8, sources: {}, layers: [] };
+      baseSymbolLayers = [];
+
+      style.layers.forEach(function (l) {
+        if (l.maxzoom && l.maxzoom <= BASE_MINZOOM) {
+          l.layout = Object.assign({}, l.layout, { visibility: 'none' }); // layer khusus zoom jauh
+          return;
+        }
+        l.minzoom = Math.max(l.minzoom || 0, BASE_MINZOOM);
+        if (l.type === 'symbol') {
+          baseSymbolLayers.push(l.id);
+          l.layout = Object.assign({}, l.layout, { visibility: 'none' });
+        }
+      });
+
+      style.sources = style.sources || {};
+      style.sources.prov = { type: 'geojson', data: fc, maxzoom: 10, tolerance: 0.6 };
+      style.sources.city3d = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+
+      // Cahaya dari kiri-atas: sisi pulau lebih gelap dari puncaknya, 3D lebih terasa.
+      style.light = { anchor: 'viewport', color: '#ffffff', intensity: 0.5, position: [1.5, 215, 52] };
+
+      var fade = ['interpolate', ['linear'], ['zoom'], 3, 0.98, 9.8, 0.98, 11.2, 0];
+
+      style.layers.push(
+        // Bayangan lembut di bawah pulau (bidang gelap tipis yang digeser).
+        {
+          id: 'prov-shadow', type: 'fill', source: 'prov',
+          paint: {
+            'fill-color': '#193546',
+            'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.16, 9.8, 0.16, 11.2, 0],
+            'fill-translate': [-10, 16],
+            'fill-translate-anchor': 'viewport'
+          }
+        },
+        {
+          id: 'prov-3d', type: 'fill-extrusion', source: 'prov',
+          paint: {
+            'fill-extrusion-height': heightExpr(state),
+            'fill-extrusion-color': colorExpr(state),
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': fade,
+            'fill-extrusion-vertical-gradient': true
+          }
+        },
+        {
+          id: 'prov-hover', type: 'fill-extrusion', source: 'prov',
+          filter: ['==', ['get', 'name'], '__none__'],
+          paint: {
+            'fill-extrusion-height': hoverHeightExpr(state),
+            'fill-extrusion-color': '#0b6fa8',
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': fade
+          }
+        },
+        {
+          id: 'prov-line', type: 'line', source: 'prov',
+          paint: {
+            'line-color': '#ffffff',
+            'line-width': 0.8,
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 9.8, 0.7, 11.2, 0]
+          }
+        },
+        {
+          id: 'city-3d', type: 'fill-extrusion', source: 'city3d',
+          paint: {
+            'fill-extrusion-height': ['+', H.col.base, ['*', H.col.per, ['min', ['get', 'n'], H.col.cap]]],
+            'fill-extrusion-color': '#065B98',
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.96, 9.8, 0.96, 11.2, 0]
+          }
+        }
+      );
+
+      return style;
+    }
+
     function initMap() {
+      warmUp();
+      Promise.all([libPromise, geoPromise, stylePromise])
+        .then(function (r) { startMap(r[1], r[2]); })
+        .catch(function () {
+          setLive(false, 'Peta 3D gagal dimuat. Periksa koneksi internet. Daftar lowongan tetap berfungsi.');
+        });
+    }
+
+    function startMap(fc, baseStyle) {
+      geo = fc;
+      indexGeo(geo);
+      applyCountsToGeo();
+
       try {
         map = new maplibregl.Map({
           container: 'm3dMap',
-          style: STYLE_URL,
+          style: buildStyle(baseStyle, geo),
           center: [118, -2.5],
           zoom: 3.6,
           pitch: CAM[0].pitch,
           bearing: CAM[0].bearing,
-          minZoom: 3,
+          minZoom: 2.5,
           maxZoom: 18.5,
           maxPitch: 75,
           attributionControl: { compact: true },
@@ -1134,6 +1325,11 @@
 
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 
+      // Tepi pudar: ditaruh tepat setelah kanvas, jadi di bawah label dan tombol.
+      var fadeEl = document.createElement('div');
+      fadeEl.className = 'm3d-fade';
+      map.getCanvasContainer().insertBefore(fadeEl, map.getCanvas().nextSibling);
+
       map.on('error', function (e) {
         if (e && e.error && /Failed to fetch|NetworkError/i.test(String(e.error.message))) {
           setLive(false, 'Peta dasar gagal dimuat. Periksa koneksi internet.');
@@ -1141,98 +1337,18 @@
       });
 
       map.on('load', function () {
-        baseSymbolLayers = map.getStyle().layers
-          .filter(function (l) { return l.type === 'symbol' && !(l.maxzoom && l.maxzoom <= BASE_MINZOOM); })
-          .map(function (l) { return l.id; });
-
-        // Hanya Indonesia: sembunyikan basemap (negara tetangga, laut, jalan) di bawah
-        // zoom BASE_MINZOOM. Kanvas jadi transparan, hanya pulau Indonesia yang terlihat.
-        map.getStyle().layers.forEach(function (l) {
-          if (l.maxzoom && l.maxzoom <= BASE_MINZOOM) {
-            map.setLayoutProperty(l.id, 'visibility', 'none'); // layer khusus zoom jauh (batas negara, dll.)
-          } else {
-            map.setLayerZoomRange(l.id, Math.max(l.minzoom || 0, BASE_MINZOOM), l.maxzoom || 24);
-          }
-        });
-
-        // Cahaya dari kiri-atas: sisi pulau lebih gelap dari puncaknya, 3D lebih terasa.
-        map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: 0.5, position: [1.5, 215, 52] });
-
-        fetch(GEO_URL)
-          .then(function (r) { return r.json(); })
-          .then(function (fc) {
-            geo = fc;
-            indexGeo(geo);
-            applyCountsToGeo();
-
-            map.addSource('prov', { type: 'geojson', data: geo });
-            map.addSource('city3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-
-            var fade = ['interpolate', ['linear'], ['zoom'], 3, 0.98, 9.8, 0.98, 11.2, 0];
-
-            // Bayangan lembut di bawah pulau (bidang gelap tipis yang digeser).
-            map.addLayer({
-              id: 'prov-shadow', type: 'fill', source: 'prov',
-              paint: {
-                'fill-color': '#193546',
-                'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.16, 9.8, 0.16, 11.2, 0],
-                'fill-translate': [-10, 16],
-                'fill-translate-anchor': 'viewport'
-              }
-            });
-
-            map.addLayer({
-              id: 'prov-3d', type: 'fill-extrusion', source: 'prov',
-              paint: {
-                'fill-extrusion-height': heightExpr(state),
-                'fill-extrusion-color': colorExpr(state),
-                'fill-extrusion-base': 0,
-                'fill-extrusion-opacity': fade,
-                'fill-extrusion-vertical-gradient': true
-              }
-            });
-
-            map.addLayer({
-              id: 'prov-hover', type: 'fill-extrusion', source: 'prov',
-              filter: ['==', ['get', 'name'], '__none__'],
-              paint: {
-                'fill-extrusion-height': hoverHeightExpr(state),
-                'fill-extrusion-color': '#0b6fa8',
-                'fill-extrusion-base': 0,
-                'fill-extrusion-opacity': fade
-              }
-            });
-
-            map.addLayer({
-              id: 'prov-line', type: 'line', source: 'prov',
-              paint: {
-                'line-color': '#ffffff',
-                'line-width': 0.8,
-                'line-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.7, 9.8, 0.7, 11.2, 0]
-              }
-            });
-
-            map.addLayer({
-              id: 'city-3d', type: 'fill-extrusion', source: 'city3d',
-              paint: {
-                'fill-extrusion-height': ['+', H.col.base, ['*', H.col.per, ['min', ['get', 'n'], H.col.cap]]],
-                'fill-extrusion-color': '#065B98',
-                'fill-extrusion-base': 0,
-                'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 3, 0.96, 9.8, 0.96, 11.2, 0]
-              }
-            });
-
-            mapReady = true;
-            bindInteractions();
-            render(false);
-            flyToLevel(true); // bingkai awal: seluruh Indonesia, kamera miring
-          })
-          .catch(function () { setLive(false, 'Data batas provinsi gagal dimuat.'); });
+        mapReady = true;
+        bindInteractions();
+        updateMinZoom();
+        render(false);
+        flyToLevel(true); // bingkai awal: seluruh Indonesia, kamera miring
       });
     }
 
     function bindInteractions() {
       map.on('move', relift);
+      map.on('moveend', clampToHome);
+      map.on('resize', function () { if (!mapReady) return; updateMinZoom(); home = computeHome(); });
 
       map.on('mousemove', function (e) {
         if (state.level === 3) return;
@@ -1278,10 +1394,14 @@
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) { io.disconnect(); initMap(); }
-      }, { rootMargin: '500px 0px' });
+      }, { rootMargin: '1500px 0px' });
       io.observe(section);
     } else {
       initMap();
     }
+
+    // Saat browser menganggur, unduh pustaka dan data lebih dulu supaya peta langsung jadi
+    // begitu bagian ini didekati.
+    (window.requestIdleCallback || function (fn) { setTimeout(fn, 1500); })(warmUp);
   })();
 </script>

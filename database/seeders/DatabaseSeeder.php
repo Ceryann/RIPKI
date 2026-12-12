@@ -17,9 +17,20 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // Akun pencari kerja untuk uji coba. firstOrCreate supaya
+        // `php artisan db:seed` bisa dijalankan berulang tanpa error email ganda.
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            [
+                'name' => 'Test User',
+                'password' => 'password',
+                'role' => 'seeker',
+            ],
+        );
+
+        // Data lowongan kerja Indonesia (beserta akun HR penampungnya).
+        $this->call([
+            JobPostSeeder::class,
         ]);
     }
 }

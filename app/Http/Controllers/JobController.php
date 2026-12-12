@@ -50,20 +50,17 @@ class JobController extends Controller
         $loc = $request->query('loc');
         $loc = is_string($loc) && isset(self::LOCATIONS[$loc]) ? $loc : '';
 
-        // Escape karakter khusus LIKE (% dan _) dari input pengguna
-        $like = fn (string $value) => '%'.addcslashes($value, '%_\\').'%';
-
         $jobs = JobPost::query()
-            ->when($cat !== 'all', fn ($query) => $query->where('category', 'like', $like($cat)))
-            ->when($industry !== '', fn ($query) => $query->where('category', 'like', $like($industry)))
-            ->when($loc === 'remote', fn ($query) => $query->where('category', 'like', $like('remote')))
-            ->when($loc !== '' && $loc !== 'remote', fn ($query) => $query->where('location', 'like', $like($loc)))
-            ->when($q !== '', function ($query) use ($q, $like) {
-                $query->where(function ($w) use ($q, $like) {
-                    $w->where('title', 'like', $like($q))
-                        ->orWhere('company', 'like', $like($q))
-                        ->orWhere('location', 'like', $like($q))
-                        ->orWhere('perk', 'like', $like($q));
+            ->when($cat !== 'all', fn ($query) => $query->where('category', 'like', $this->like($cat)))
+            ->when($industry !== '', fn ($query) => $query->where('category', 'like', $this->like($industry)))
+            ->when($loc === 'remote', fn ($query) => $query->where('category', 'like', $this->like('remote')))
+            ->when($loc !== '' && $loc !== 'remote', fn ($query) => $query->where('location', 'like', $this->like($loc)))
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('title', 'like', $this->like($q))
+                        ->orWhere('company', 'like', $this->like($q))
+                        ->orWhere('location', 'like', $this->like($q))
+                        ->orWhere('perk', 'like', $this->like($q));
                 });
             })
             ->orderByDesc('id')
@@ -92,6 +89,53 @@ class JobController extends Controller
             'mapJobs' => $mapJobs,
             'mapVersion' => $this->mapVersion(),
         ]);
+    }
+
+    /**
+     * Halaman detail satu lowongan.
+     */
+    public function show(Request $request, JobPost $jobPost): View|RedirectResponse
+    {
+        // HR (employer) tidak memakai bursa pencari kerja, arahkan ke dashboard HR
+        if ($request->user()?->role === 'employer') {
+            return redirect()->route('hr.dashboard');
+        }
+
+        $alreadyApplied = Application::query()
+            ->where('job_post_id', $jobPost->id)
+            ->where('user_id', $request->user()->id)
+            ->exists();
+
+        // Lowongan serupa: yang kategorinya punya kata kunci sama
+        $tokens = array_values(array_filter(explode(' ', (string) $jobPost->category)));
+
+        $related = JobPost::query()
+            ->where('id', '!=', $jobPost->id)
+            ->when($tokens !== [], function ($query) use ($tokens) {
+                $query->where(function ($w) use ($tokens) {
+                    foreach ($tokens as $token) {
+                        $w->orWhere('category', 'like', $this->like($token));
+                    }
+                });
+            })
+            ->orderByDesc('id')
+            ->limit(3)
+            ->get();
+
+        return view('loker-detail', [
+            'job' => $jobPost,
+            'alreadyApplied' => $alreadyApplied,
+            'related' => $related,
+            'cvProfile' => $request->user()?->cvProfile()->first(),
+        ]);
+    }
+
+    /**
+     * Escape karakter khusus LIKE (% dan _) dari input pengguna.
+     */
+    private function like(string $value): string
+    {
+        return '%'.addcslashes($value, '%_\\').'%';
     }
 
     /**
@@ -179,6 +223,7 @@ class JobController extends Controller
                     'approx' => ! $hasPoint,
                     'posted' => $job->created_at?->diffForHumans(),
                     'applied' => in_array($job->id, $appliedJobIds, true),
+                    'url' => route('loker.show', $job),
                 ];
             })
             ->values()
