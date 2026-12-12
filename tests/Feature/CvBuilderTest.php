@@ -173,7 +173,7 @@ class CvBuilderTest extends TestCase
 
     public function test_seeker_can_apply_to_job_directly_using_saved_ats_cv(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $employer = User::factory()->create(['role' => 'employer']);
         $seeker = User::factory()->create(['role' => 'seeker']);
@@ -232,8 +232,8 @@ class CvBuilderTest extends TestCase
 
         $application = Application::first();
         $this->assertNotNull($application);
-        Storage::disk('public')->assertExists($application->cv_path);
-        $this->assertStringStartsWith('%PDF-', (string) Storage::disk('public')->get($application->cv_path));
+        Storage::disk('local')->assertExists($application->cv_path);
+        $this->assertStringStartsWith('%PDF-', (string) Storage::disk('local')->get($application->cv_path));
 
         $this->actingAs($seeker)
             ->get(route('employee.applications.cv', $application))

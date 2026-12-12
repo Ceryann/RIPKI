@@ -17,8 +17,8 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
-Route::post('/register', [AuthController::class, 'register'])->name('register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Login / daftar dengan akun Google (OAuth)
