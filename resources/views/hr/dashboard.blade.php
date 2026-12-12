@@ -521,6 +521,9 @@
 
     let hrJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null') || defaultHrJobs;
 
+    // Escape semua teks sebelum dimasukkan ke innerHTML supaya tidak bisa menyisipkan HTML/script.
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     function renderHrJobs() {
       const grid = document.getElementById('hrJobsGrid');
       grid.innerHTML = '';
@@ -532,19 +535,19 @@
         card.innerHTML = `
           <div>
             <div class="hr-job-top">
-              <span class="status-pill ${badgeClass}">${job.badge}</span>
-              <span style="font-size: 11px; color: #557082;">ID #${job.id}</span>
+              <span class="status-pill ${badgeClass}">${esc(job.badge)}</span>
+              <span style="font-size: 11px; color: #557082;">ID #${esc(job.id)}</span>
             </div>
-            <h3>${job.title}</h3>
+            <h3>${esc(job.title)}</h3>
             <div class="hr-job-meta">
-              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> ${job.location}</span>
-              <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> ${job.category}</span>
-              <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> ${job.salary}</span>
+              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> ${esc(job.location)}</span>
+              <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> ${esc(job.category)}</span>
+              <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> ${esc(job.salary)}</span>
             </div>
           </div>
           <div class="hr-job-footer">
-            <span class="applicants-count"><i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> ${job.applicants} Pelamar</span>
-            <button type="button" class="btn-delete-job" onclick="deleteHrJob(${job.id})">Tutup Loker</button>
+            <span class="applicants-count"><i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> ${esc(job.applicants)} Pelamar</span>
+            <button type="button" class="btn-delete-job" onclick="deleteHrJob(${Number(job.id)})">Tutup Loker</button>
           </div>
         `;
         grid.appendChild(card);

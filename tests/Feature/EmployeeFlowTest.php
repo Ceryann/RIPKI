@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\JobPost;
 use App\Models\PasswordOtp;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Mail\MailManager;
@@ -425,7 +426,7 @@ class EmployeeFlowTest extends TestCase
 
     public function test_employee_can_apply_to_job_from_loker_and_prevents_duplicates(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $employer = User::factory()->create(['role' => 'employer']);
         $employee = User::factory()->create(['role' => 'seeker']);
@@ -457,7 +458,7 @@ class EmployeeFlowTest extends TestCase
         $this->assertSame($employee->id, $application->user_id);
         $this->assertSame('081298765432', $application->phone);
         $this->assertSame('baru', $application->status);
-        Storage::disk('public')->assertExists($application->cv_path);
+        Storage::disk('local')->assertExists($application->cv_path);
 
         // Duplicate application check
         $this->actingAs($employee)
@@ -480,5 +481,94 @@ class EmployeeFlowTest extends TestCase
         $this->actingAs($otherEmployee)
             ->get(route('employee.applications.cv', $application))
             ->assertForbidden();
+    }
+
+    public function test_uploaded_cv_is_stored_on_private_disk_and_served_with_safe_headers(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $employer = User::factory()->create(['role' => 'employer']);
+        $employee = User::factory()->create(['role' => 'seeker']);
+
+        $jobPost = JobPost::create([
+            'user_id' => $employer->id,
+            'title' => 'Data Analyst',
+            'company' => 'PT Data Nusantara',
+            'category' => 'tech',
+            'location' => 'Surabaya',
+            'salary' => 'Rp 8.000.000',
+        ]);
+
+        $this->actingAs($employee)
+            ->post(route('loker.apply', $jobPost), [
+                'name' => $employee->name,
+                'email' => $employee->email,
+                'phone' => '081200000000',
+                'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHas('apply_success');
+
+        $application = Application::firstOrFail();
+
+        // CV tidak boleh ada di disk publik (yang bisa dibuka lewat /storage/...).
+        Storage::disk('local')->assertExists($application->cv_path);
+        Storage::disk('public')->assertMissing($application->cv_path);
+
+        $response = $this->actingAs($employee)
+            ->get(route('employee.applications.cv', $application))
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->assertStringContainsString('application/pdf', (string) $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_database_rejects_duplicate_application_for_same_job_and_user(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer']);
+        $employee = User::factory()->create(['role' => 'seeker']);
+
+        $jobPost = JobPost::create([
+            'user_id' => $employer->id,
+            'title' => 'QA Engineer',
+            'company' => 'PT Mutu Digital',
+            'category' => 'tech',
+            'location' => 'Medan',
+            'salary' => 'Rp 7.000.000',
+        ]);
+
+        $attributes = [
+            'job_post_id' => $jobPost->id,
+            'user_id' => $employee->id,
+            'name' => $employee->name,
+            'email' => $employee->email,
+            'phone' => '081211111111',
+            'cv_path' => 'cvs/a.pdf',
+            'status' => 'baru',
+        ];
+
+        Application::create($attributes);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        Application::create($attributes);
+    }
+
+    public function test_login_is_rate_limited_after_five_attempts(): void
+    {
+        $user = User::factory()->create(['role' => 'seeker']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('login.attempt'), [
+                'email' => $user->email,
+                'password' => 'salah-terus',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('login.attempt'), [
+            'email' => $user->email,
+            'password' => 'salah-terus',
+        ])->assertStatus(429);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\JobPost;
 use App\Models\PasswordOtp;
 use App\Services\PasswordOtpService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -19,6 +20,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmployeeController extends Controller
 {
+    /**
+     * Disk privat untuk CV: tidak punya URL publik, hanya bisa dibuka lewat controller.
+     */
+    public const CV_DISK = 'local';
+
     /**
      * Tampilkan dashboard profil dan riwayat lamaran pelamar.
      */
@@ -286,23 +292,30 @@ class EmployeeController extends Controller
             }
 
             $cvPath = 'cvs/ats-'.$user->id.'-'.Str::uuid().'.pdf';
-            Storage::disk('public')->put(
+            Storage::disk(self::CV_DISK)->put(
                 $cvPath,
                 CvBuilderController::renderPdf($cvProfile->data)->output(),
             );
         } else {
-            $cvPath = $request->file('cv')->store('cvs', 'public');
+            $cvPath = $request->file('cv')->store('cvs', self::CV_DISK);
         }
 
-        Application::create([
-            'job_post_id' => $jobPost->id,
-            'user_id' => $user->id,
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'],
-            'cv_path' => $cvPath,
-            'status' => 'baru',
-        ]);
+        try {
+            Application::create([
+                'job_post_id' => $jobPost->id,
+                'user_id' => $user->id,
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'cv_path' => $cvPath,
+                'status' => 'baru',
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Dua request bersamaan lolos cek di atas; constraint unik di database yang menentukan.
+            Storage::disk(self::CV_DISK)->delete($cvPath);
+
+            return back()->with('apply_error', 'Anda sudah mengajukan lamaran untuk lowongan ini.');
+        }
 
         return redirect()
             ->route('loker')
@@ -315,8 +328,13 @@ class EmployeeController extends Controller
     public function downloadCv(Request $request, Application $application): StreamedResponse
     {
         abort_unless($application->user_id === $request->user()->id, 403);
-        abort_unless(Storage::disk('public')->exists($application->cv_path), 404);
+        abort_unless(Storage::disk(self::CV_DISK)->exists($application->cv_path), 404);
 
-        return Storage::disk('public')->response($application->cv_path);
+        return Storage::disk(self::CV_DISK)->response($application->cv_path, null, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="cv-'.$application->id.'.pdf"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

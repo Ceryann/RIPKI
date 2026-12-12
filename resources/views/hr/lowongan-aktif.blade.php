@@ -554,6 +554,9 @@
       document.getElementById('chipPriorityCount').textContent = hrJobs.filter(j => j.badge === 'Prioritas').length;
     }
 
+    // Escape semua teks sebelum dimasukkan ke innerHTML supaya tidak bisa menyisipkan HTML/script.
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     function renderHrJobs() {
       const grid = document.getElementById('hrJobsGrid');
       const keyword = document.getElementById('searchJobInput').value.toLowerCase().trim();
@@ -588,23 +591,23 @@
         card.innerHTML = `
           <div>
             <div class="hr-job-top">
-              <button type="button" class="status-pill ${badgeClass}" title="Klik untuk ganti status" onclick="toggleJobBadge(${job.id})">${job.badge}</button>
-              <span style="font-size: 11px; color: #557082;">ID #${job.id}</span>
+              <button type="button" class="status-pill ${badgeClass}" title="Klik untuk ganti status" onclick="toggleJobBadge(${Number(job.id)})">${esc(job.badge)}</button>
+              <span style="font-size: 11px; color: #557082;">ID #${esc(job.id)}</span>
             </div>
-            <h3>${job.title}</h3>
+            <h3>${esc(job.title)}</h3>
             <div class="hr-job-meta">
-              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> ${job.location}</span>
-              <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> ${job.category}</span>
-              <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> ${job.salary}</span>
+              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> ${esc(job.location)}</span>
+              <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> ${esc(job.category)}</span>
+              <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> ${esc(job.salary)}</span>
             </div>
           </div>
           <div class="hr-job-footer">
             <a href="{{ route('hr.pelamar') }}" class="applicants-link">
-              <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> ${job.applicants} Pelamar
+              <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> ${esc(job.applicants)} Pelamar
             </a>
             <div class="card-action-group">
-              <button type="button" class="btn-card-action" onclick="openEditModal(${job.id})">Edit</button>
-              <button type="button" class="btn-card-action danger" onclick="deleteHrJob(${job.id})">Tutup</button>
+              <button type="button" class="btn-card-action" onclick="openEditModal(${Number(job.id)})">Edit</button>
+              <button type="button" class="btn-card-action danger" onclick="deleteHrJob(${Number(job.id)})">Tutup</button>
             </div>
           </div>
         `;
