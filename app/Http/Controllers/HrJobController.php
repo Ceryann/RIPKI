@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\JobPost;
+use App\Services\EmployerResponsiveness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,11 +24,87 @@ class HrJobController extends Controller
     public const WORK_MODES = ['Onsite', 'Hybrid', 'Remote'];
 
     /**
+     * Dashboard utama HR: ringkasan lowongan dan total pelamar dari database.
+     */
+    public function dashboard(Request $request): View
+    {
+        $jobs = $request->user()
+            ->jobPosts()
+            ->withCount('applications')
+            ->latest()
+            ->get();
+
+        return view('hr.dashboard', [
+            'jobs' => $jobs,
+            'totalApplicants' => (int) $jobs->sum('applications_count'),
+        ]);
+    }
+
+    /**
+     * Daftar lowongan aktif milik HR yang sedang login.
+     */
+    public function index(Request $request): View
+    {
+        $jobs = $request->user()
+            ->jobPosts()
+            ->withCount('applications')
+            ->latest()
+            ->get();
+
+        return view('hr.lowongan-aktif', [
+            'jobs' => $jobs,
+            'badges' => $jobs->pluck('badge')->filter()->unique()->values(),
+        ]);
+    }
+
+    /**
+     * Perbarui detail ringkas lowongan milik HR.
+     */
+    public function update(Request $request, JobPost $jobPost): RedirectResponse
+    {
+        abort_unless($jobPost->user_id === $request->user()->id, 403);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'location' => ['required', 'string', 'max:255'],
+            'salary' => ['required', 'string', 'max:255'],
+            'badge' => ['nullable', 'string', 'max:100'],
+        ], [
+            'title.required' => 'Nama posisi wajib diisi.',
+            'location.required' => 'Lokasi penempatan wajib diisi.',
+            'salary.required' => 'Estimasi rentang gaji wajib diisi.',
+        ]);
+
+        $jobPost->update([
+            'title' => trim($data['title']),
+            'location' => trim($data['location']),
+            'salary' => trim($data['salary']),
+            'badge' => filled($data['badge'] ?? null) ? trim($data['badge']) : $jobPost->badge,
+        ]);
+
+        return back()->with('status', 'Lowongan '.$jobPost->title.' berhasil diperbarui.');
+    }
+
+    /**
+     * Tutup dan hapus lowongan milik HR beserta file CV pelamarnya.
+     */
+    public function destroy(Request $request, JobPost $jobPost): RedirectResponse
+    {
+        abort_unless($jobPost->user_id === $request->user()->id, 403);
+
+        $title = $jobPost->title;
+        $jobPost->delete();
+
+        return back()->with('status', 'Lowongan '.$title.' telah ditutup dan dihapus.');
+    }
+
+    /**
      * Form pasang lowongan.
      */
-    public function create(): View
+    public function create(Request $request, EmployerResponsiveness $responsiveness): View
     {
         return view('hr.pasang-lowongan', [
+            'report' => $responsiveness->for($request->user()->id),
             'regions' => config('regions'),
             'careerLevels' => self::CAREER_LEVELS,
             'industries' => JobController::INDUSTRIES,
@@ -40,8 +117,13 @@ class HrJobController extends Controller
      * Simpan lowongan baru ke tabel job_posts. Alamat wajib diisi,
      * lalu lowongan otomatis muncul di peta pulau pada halaman /loker.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, EmployerResponsiveness $responsiveness): RedirectResponse
     {
+        // HR yang menelantarkan banyak lamaran harus membukanya dulu sebelum memasang lowongan baru
+        if ($responsiveness->for($request->user()->id)['blocked']) {
+            return redirect()->route('hr.pasang')->withInput();
+        }
+
         $regions = config('regions');
 
         $data = $request->validate([

@@ -34,7 +34,42 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_used_step' => 'integer',
             'member_since' => 'datetime',
+            'disabled_at' => 'datetime',
+            'company_verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Nama rute halaman utama sesuai peran akun.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this->role) {
+            'employer' => 'hr.dashboard',
+            'admin' => 'admin.dashboard',
+            default => 'employee.dashboard',
+        };
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Akun dinonaktifkan oleh admin: tidak bisa login dan sesinya dicabut.
+     */
+    public function isDisabled(): bool
+    {
+        return $this->disabled_at !== null;
+    }
+
+    /**
+     * Perusahaan (akun employer) yang sudah dicek admin: tampil lencana "Terverifikasi".
+     */
+    public function hasVerifiedCompany(): bool
+    {
+        return $this->company_verified_at !== null;
     }
 
     /**
@@ -75,6 +110,14 @@ class User extends Authenticatable
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
+    }
+
+    /**
+     * Riwayat login berhasil akun ini.
+     */
+    public function loginActivities(): HasMany
+    {
+        return $this->hasMany(LoginActivity::class);
     }
 
     /**

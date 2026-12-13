@@ -73,6 +73,8 @@
         <li><strong>Akun:</strong> nama, alamat email, kata sandi (disimpan dalam bentuk hash, bukan teks asli), dan peran akun (pencari kerja atau HR).</li>
         <li><strong>Masuk dengan Google:</strong> nama, email, dan ID akun Google Anda. Kami tidak menerima kata sandi Google Anda.</li>
         <li><strong>Lamaran:</strong> nama, email, nomor WhatsApp, dan file CV (PDF yang Anda unggah, atau CV ATS yang dibuat dari data profil Anda).</li>
+        <li><strong>Riwayat pembacaan:</strong> waktu perusahaan pertama kali membuka CV Anda.</li>
+        <li><strong>Laporan lowongan:</strong> alasan dan keterangan yang Anda kirim saat melaporkan sebuah lowongan. Identitas pelapor tidak ditampilkan kepada perusahaan.</li>
         <li><strong>CV ATS tersimpan:</strong> isi CV yang Anda ketik di fitur Pembuat CV (pengalaman, pendidikan, keahlian, dan sejenisnya).</li>
         <li><strong>Keamanan akun:</strong> kode OTP sementara untuk ubah/reset kata sandi, serta kunci autentikasi dua langkah (disimpan terenkripsi) bila Anda mengaktifkannya.</li>
         <li><strong>Pembayaran member:</strong> nomor pesanan, nominal, metode, status, dan waktu pembayaran. Data rekening, kartu, atau e-wallet Anda tidak disimpan oleh RIPKI.</li>

@@ -59,6 +59,10 @@ class GoogleAuthController extends Controller
             ?? User::where('email', $googleUser->getEmail())->first();
 
         if ($user) {
+            if ($user->isDisabled()) {
+                return $fail('Akun ini dinonaktifkan oleh admin RIPKI. Hubungi admin bila ini keliru.');
+            }
+
             // Peran akun harus sesuai tab yang dipilih (sama seperti login biasa)
             if (($role === 'employer') !== ($user->role === 'employer')) {
                 return $fail($user->role === 'employer'
@@ -88,6 +92,6 @@ class GoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
-        return redirect()->route($user->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard');
+        return redirect()->route($user->homeRoute());
     }
 }

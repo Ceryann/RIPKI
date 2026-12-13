@@ -45,6 +45,15 @@ class AuthController extends Controller
 
         /** @var User $user */
         $user = Auth::getLastAttempted();
+
+        // Akun yang dinonaktifkan admin tidak boleh masuk (dicek setelah sandi benar
+        // supaya status akun tidak bisa ditebak tanpa sandi).
+        if ($user->isDisabled()) {
+            return back()
+                ->withErrors(['email' => 'Akun ini dinonaktifkan oleh admin RIPKI. Hubungi admin bila ini keliru.'])
+                ->onlyInput('email', 'role', 'mode');
+        }
+
         $selectedRole = $request->input('role');
 
         if (is_string($selectedRole) && $selectedRole !== '') {
@@ -116,10 +125,10 @@ class AuthController extends Controller
     }
 
     /**
-     * Arahkan user sesuai perannya.
+     * Arahkan user sesuai perannya (pencari kerja, HR, atau admin).
      */
     private function redirectByRole(User $user): RedirectResponse
     {
-        return redirect()->route($user->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard');
+        return redirect()->route($user->homeRoute());
     }
 }

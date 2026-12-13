@@ -411,34 +411,33 @@
           <i class="fa-solid fa-users"></i> DATABASE & SELEKSI KANDIDAT
         </div>
         <h1>Total Pelamar Masuk</h1>
-        <p>Tinjau profil pelamar, saring kandidat terbaik berdasarkan posisi yang dilamar, serta kelola tahapan seleksi dan undangan interview secara terpusat.</p>
+        <p>Buka CV pelamar, lalu perbarui tahap seleksinya. Pelamar bisa melihat apakah CV-nya sudah dibuka.</p>
       </div>
     </div>
   </section>
 
   <main class="hr-container">
 
-    <div class="filter-panel">
+    <form class="filter-panel" method="GET" action="{{ route('hr.pelamar') }}">
       <div class="search-input-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchCandInput" class="filter-input" placeholder="Cari nama kandidat, email, pendidikan, atau keahlian...">
+        <input type="text" name="q" value="{{ $q }}" class="filter-input" placeholder="Cari nama atau email, lalu tekan Enter" aria-label="Cari pelamar">
       </div>
 
-      <select id="filterPosition" class="filter-select">
-        <option value="all">Semua Posisi Dilamar</option>
-        <option value="Fullstack Web Developer">Fullstack Web Developer</option>
-        <option value="Management Trainee (MT) Business">Management Trainee (MT) Business</option>
-        <option value="UI/UX Product Designer">UI/UX Product Designer</option>
+      <select name="job" class="filter-select" aria-label="Posisi" onchange="this.form.submit()">
+        <option value="">Semua Posisi Dilamar</option>
+        @foreach ($jobs as $job)
+          <option value="{{ $job->id }}" @selected($jobId === $job->id)>{{ $job->title }}</option>
+        @endforeach
       </select>
 
-      <select id="filterStage" class="filter-select">
-        <option value="all">Semua Tahap Seleksi</option>
-        <option value="Review CV">Review CV</option>
-        <option value="Undang Interview">Undang Interview</option>
-        <option value="Diterima / Offering">Diterima / Offering</option>
-        <option value="Tidak Lolos">Tidak Lolos</option>
+      <select name="stage" class="filter-select" aria-label="Tahap seleksi" onchange="this.form.submit()">
+        <option value="">Semua Tahap Seleksi</option>
+        @foreach (\App\Models\Application::STATUSES as $value => $label)
+          <option value="{{ $value }}" @selected($stage === $value)>{{ $label }}</option>
+        @endforeach
       </select>
-    </div>
+    </form>
 
     <section class="section-block">
       <div class="block-header">
@@ -447,73 +446,94 @@
           <h2>Daftar Kandidat Pelamar</h2>
         </div>
         <div class="summary-chips">
-          <span class="summary-chip"><i class="fa-solid fa-file-lines" style="color: #065B98;"></i> Review CV: <strong id="chipReviewCount">0</strong></span>
-          <span class="summary-chip"><i class="fa-solid fa-award" style="color: #0DB8D3;"></i> Offering: <strong id="chipOfferingCount">0</strong></span>
+          @if ($report['rated'])
+            <span class="summary-chip">Rapor Anda: membuka <strong>{{ $report['open_rate'] }}%</strong> lamaran</span>
+          @endif
+          <span class="summary-chip">Terbengkalai: <strong>{{ $report['overdue'] }}</strong></span>
         </div>
       </div>
+
+      @if (session('status'))
+        <p role="status" style="color: #0e724d; font-weight: 600; margin-bottom: 12px;">{{ session('status') }}</p>
+      @endif
+      @if ($errors->any())
+        <p role="alert" style="color: #b91c1c; font-weight: 600; margin-bottom: 12px;">{{ $errors->first() }}</p>
+      @endif
+      @if ($report['blocked'])
+        <p role="alert" style="color: #b91c1c; margin-bottom: 12px;">Anda tidak bisa memasang lowongan baru sampai lamaran terbengkalai kurang dari {{ config('hiring.block_posting_overdue') }}. Buka CV yang ditandai merah.</p>
+      @endif
+      @foreach ($jobs as $job)
+        @if ($job->open_reports_count >= config('hiring.report_hide_threshold'))
+          <p role="alert" style="color: #b91c1c; margin-bottom: 12px;">Lowongan "{{ $job->title }}" disembunyikan sementara karena dilaporkan dan sedang ditinjau.</p>
+        @endif
+      @endforeach
 
       <div class="table-card" id="applicantsTableCard">
         <table>
           <thead>
             <tr>
-              <th>Nama & Latar Belakang</th>
+              <th>Nama & Kontak</th>
               <th>Posisi Dilamar</th>
-              <th>Domisili & Pengalaman</th>
               <th>Tanggal Melamar</th>
+              <th>CV</th>
               <th>Tahap Seleksi</th>
-              <th>Profil</th>
             </tr>
           </thead>
-          <tbody id="applicantsTableBody">
+          <tbody>
+            @forelse ($applications as $application)
+              <tr>
+                <td>
+                  <div class="cand-name">
+                    <strong>{{ $application->name }}</strong>
+                    <span>{{ $application->email }} &bull; {{ $application->phone }}</span>
+                  </div>
+                </td>
+                <td><span class="pos-badge">{{ $application->jobPost->title }}</span></td>
+                <td style="color: #557082; font-size: 12.5px;">
+                  {{ $application->created_at?->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
+                  @if ($application->isOverdue())
+                    <div style="color: #b91c1c; font-weight: 600;">Terbengkalai</div>
+                  @endif
+                </td>
+                <td>
+                  <a href="{{ route('hr.pelamar.cv', $application) }}" target="_blank" rel="noopener" class="btn-detail-cv js-open-cv" style="text-decoration: none;">
+                    <i class="fa-solid fa-eye"></i> Buka CV
+                  </a>
+                </td>
+                <td>
+                  <form method="POST" action="{{ route('hr.pelamar.status', $application) }}">
+                    @csrf
+                    @method('PATCH')
+                    <select name="status" class="status-select" aria-label="Tahap seleksi {{ $application->name }}" onchange="this.form.submit()" @disabled($application->viewed_at === null)>
+                      @unless (array_key_exists($application->status, \App\Models\Application::STATUSES))
+                        <option value="" selected disabled>{{ $application->statusLabel() }}</option>
+                      @endunless
+                      @foreach (\App\Models\Application::STATUSES as $value => $label)
+                        <option value="{{ $value }}" @selected($application->status === $value)>{{ $label }}</option>
+                      @endforeach
+                    </select>
+                  </form>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 40px 20px; color: #557082;">Belum ada pelamar yang sesuai.</td>
+              </tr>
+            @endforelse
           </tbody>
         </table>
       </div>
+
+      @if ($applications->hasPages())
+        <nav style="display: flex; justify-content: space-between; margin-top: 16px;" aria-label="Halaman">
+          <span>@if ($applications->previousPageUrl())<a href="{{ $applications->previousPageUrl() }}">&larr; Sebelumnya</a>@endif</span>
+          <span>Halaman {{ $applications->currentPage() }} dari {{ $applications->lastPage() }}</span>
+          <span>@if ($applications->nextPageUrl())<a href="{{ $applications->nextPageUrl() }}">Berikutnya &rarr;</a>@endif</span>
+        </nav>
+      @endif
     </section>
 
   </main>
-
-  <div class="modal-overlay" id="candidateModal">
-    <div class="modal-box">
-      <button type="button" class="modal-close" onclick="closeCandidateModal()"><i class="fa-solid fa-xmark"></i></button>
-      <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(13, 184, 211, 0.14); color: #065B98; font-size: 11px; font-weight: 700; margin-bottom: 10px;">
-        <i class="fa-solid fa-id-card" style="color: #0DB8D3;"></i> RINGKASAN PROFIL KANDIDAT
-      </span>
-      <h3 id="modalCandName" style="font-family: 'Lato', sans-serif; font-size: 22px; font-weight: 900; color: #193546;">Nama Kandidat</h3>
-      <p id="modalCandSubtitle" style="font-size: 13px; color: #557082; margin-top: 3px;">Email • Pendidikan</p>
-
-      <div class="cv-info-grid">
-        <div class="cv-info-item">
-          <span>Posisi Dilamar</span>
-          <strong id="modalCandPosition">-</strong>
-        </div>
-        <div class="cv-info-item">
-          <span>Pengalaman Kerja</span>
-          <strong id="modalCandExp">-</strong>
-        </div>
-        <div class="cv-info-item">
-          <span>Domisili Saat Ini</span>
-          <strong id="modalCandCity">-</strong>
-        </div>
-        <div class="cv-info-item">
-          <span>Status Seleksi</span>
-          <strong id="modalCandStatus" style="color: #065B98;">-</strong>
-        </div>
-      </div>
-
-      <div>
-        <span style="font-size: 12px; font-weight: 700; color: #065B98;">Keahlian Utama:</span>
-        <div class="skill-tags" id="modalCandSkills"></div>
-      </div>
-
-      <p id="modalCandSummary" style="font-size: 12.5px; line-height: 1.65; color: #557082; margin-top: 14px; background: #F4F9FC; padding: 12px 14px; border-radius: 12px;"></p>
-
-      <div class="modal-footer-actions">
-        <a href="#" class="btn-primary-action" title="Segera hadir">
-          <i class="fa-solid fa-calendar-plus"></i> Atur Jadwal Interview
-        </a>
-      </div>
-    </div>
-  </div>
 
   <script type="module">
     import { animate, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
@@ -536,193 +556,11 @@
     gsap.from(".filter-panel", { y: 24, opacity: 0, duration: 0.75, delay: 0.25, ease: "power3.out" });
     gsap.from("#applicantsTableCard", { y: 28, opacity: 0, duration: 0.8, delay: 0.35, ease: "power3.out" });
   </script>
-
   <script>
-    const savedJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null');
-    if (savedJobs) {
-      document.getElementById('navJobBadge').textContent = savedJobs.length;
-    }
-
-    const defaultApplicants = [
-      {
-        id: 101,
-        name: 'Raka Pratama Wijaya',
-        email: 'raka.wijaya@email.com',
-        education: 'S1 Teknik Informatika',
-        position: 'Fullstack Web Developer',
-        city: 'Jakarta Selatan',
-        experience: '3 Tahun Pengalaman',
-        appliedAt: 'Hari ini, 14:20',
-        status: 'Undang Interview',
-        skills: ['Laravel', 'Vue.js', 'PostgreSQL', 'REST API'],
-        summary: 'Berpengalaman membangun sistem informasi berskala enterprise dengan arsitektur Laravel dan optimasi kueri basis data relasional.'
-      },
-      {
-        id: 102,
-        name: 'Nadia Putri Maharani',
-        email: 'nadia.maharani@email.com',
-        education: 'S1 Manajemen Keuangan',
-        position: 'Management Trainee (MT) Business',
-        city: 'Surabaya',
-        experience: 'Fresh Graduate (IPK 3.84)',
-        appliedAt: 'Kemarin, 16:45',
-        status: 'Review CV',
-        skills: ['Business Analysis', 'Financial Modeling', 'Project Management', 'Public Speaking'],
-        summary: 'Lulusan cumlaude dengan pengalaman memimpin proyek inkubasi bisnis kampus dan magang analisis operasional.'
-      },
-      {
-        id: 103,
-        name: 'Dimas Arya Nugroho',
-        email: 'dimas.arya@email.com',
-        education: 'S1 Desain Komunikasi Visual',
-        position: 'UI/UX Product Designer',
-        city: 'Bandung (Remote)',
-        experience: '3 Tahun Pengalaman',
-        appliedAt: '23 Nov 2026',
-        status: 'Diterima / Offering',
-        skills: ['Figma', 'Design System', 'User Research', 'Prototyping'],
-        summary: 'Spesialis perancangan antarmuka web dan aplikasi mobile yang berfokus pada kemudahan akses serta konsistensi komponen.'
-      },
-      {
-        id: 104,
-        name: 'Salsabila Khairunnisa',
-        email: 'salsa.khairunnisa@email.com',
-        education: 'S1 Sistem Informasi',
-        position: 'Fullstack Web Developer',
-        city: 'Yogyakarta',
-        experience: '2 Tahun Pengalaman',
-        appliedAt: '22 Nov 2026',
-        status: 'Review CV',
-        skills: ['PHP', 'MySQL', 'JavaScript', 'Tailwind CSS'],
-        summary: 'Terbiasa mengembangkan portal layanan publik responsif dan integrasi pembayaran digital.'
-      },
-      {
-        id: 105,
-        name: 'Fajar Ramadhan Putra',
-        email: 'fajar.ramadhan@email.com',
-        education: 'S1 Teknik Industri',
-        position: 'Management Trainee (MT) Business',
-        city: 'Malang',
-        experience: '1 Tahun Pengalaman',
-        appliedAt: '21 Nov 2026',
-        status: 'Undang Interview',
-        skills: ['Supply Chain', 'Data Analytics', 'Lean Operations', 'Excel'],
-        summary: 'Memiliki rekam jejak efisiensi rantai pasok dan pemetaan KPI operasional di perusahaan manufaktur.'
-      }
-    ];
-
-    let applicants = JSON.parse(localStorage.getItem('ripki_hr_applicants') || 'null') || defaultApplicants;
-
-    function updateStageCounts() {
-      document.getElementById('chipReviewCount').textContent = applicants.filter(a => a.status === 'Review CV').length;
-      document.getElementById('chipOfferingCount').textContent = applicants.filter(a => a.status === 'Diterima / Offering').length;
-    }
-
-    // Escape semua teks sebelum dimasukkan ke innerHTML supaya tidak bisa menyisipkan HTML/script.
-    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function renderApplicants() {
-      const tbody = document.getElementById('applicantsTableBody');
-      const keyword = document.getElementById('searchCandInput').value.toLowerCase().trim();
-      const posFilter = document.getElementById('filterPosition').value;
-      const stageFilter = document.getElementById('filterStage').value;
-
-      const filtered = applicants.filter(cand => {
-        const matchText =
-          cand.name.toLowerCase().includes(keyword) ||
-          cand.email.toLowerCase().includes(keyword) ||
-          cand.education.toLowerCase().includes(keyword) ||
-          cand.skills.some(s => s.toLowerCase().includes(keyword));
-        const matchPos = posFilter === 'all' || cand.position === posFilter;
-        const matchStage = stageFilter === 'all' || cand.status === stageFilter;
-        return matchText && matchPos && matchStage;
-      });
-
-      tbody.innerHTML = '';
-      updateStageCounts();
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 40px 20px; color: #557082;">
-              <i class="fa-solid fa-user-slash" style="font-size: 26px; color: #0DB8D3; display: block; margin-bottom: 8px;"></i>
-              Tidak ditemukan kandidat pelamar yang sesuai dengan filter saat ini.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      filtered.forEach(cand => {
-        const initials = cand.name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>
-            <div class="cand-profile-cell">
-              <div class="cand-avatar">${esc(initials)}</div>
-              <div class="cand-name">
-                <strong>${esc(cand.name)}</strong>
-                <span>${esc(cand.email)} &bull; ${esc(cand.education)}</span>
-              </div>
-            </div>
-          </td>
-          <td><span class="pos-badge">${esc(cand.position)}</span></td>
-          <td>
-            <div style="font-weight: 600; color: #193546;">${esc(cand.city)}</div>
-            <div style="font-size: 11.5px; color: #557082;">${esc(cand.experience)}</div>
-          </td>
-          <td style="color: #557082; font-size: 12.5px;">${esc(cand.appliedAt)}</td>
-          <td>
-            <select class="status-select" onchange="updateApplicantStatus(${Number(cand.id)}, this.value)">
-              <option value="Review CV" ${cand.status === 'Review CV' ? 'selected' : ''}>Review CV</option>
-              <option value="Undang Interview" ${cand.status === 'Undang Interview' ? 'selected' : ''}>Undang Interview</option>
-              <option value="Diterima / Offering" ${cand.status === 'Diterima / Offering' ? 'selected' : ''}>Diterima / Offering</option>
-              <option value="Tidak Lolos" ${cand.status === 'Tidak Lolos' ? 'selected' : ''}>Tidak Lolos</option>
-            </select>
-          </td>
-          <td>
-            <button type="button" class="btn-detail-cv" onclick="openCandidateModal(${Number(cand.id)})">
-              <i class="fa-solid fa-eye"></i> Detail CV
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    window.updateApplicantStatus = function(id, newStatus) {
-      applicants = applicants.map(a => a.id === id ? { ...a, status: newStatus } : a);
-      localStorage.setItem('ripki_hr_applicants', JSON.stringify(applicants));
-      updateStageCounts();
-    };
-
-    window.openCandidateModal = function(id) {
-      const cand = applicants.find(a => a.id === id);
-      if (!cand) return;
-
-      document.getElementById('modalCandName').textContent = cand.name;
-      document.getElementById('modalCandSubtitle').textContent = `${cand.email} • ${cand.education}`;
-      document.getElementById('modalCandPosition').textContent = cand.position;
-      document.getElementById('modalCandExp').textContent = cand.experience;
-      document.getElementById('modalCandCity').textContent = cand.city;
-      document.getElementById('modalCandStatus').textContent = cand.status;
-      document.getElementById('modalCandSummary').textContent = cand.summary;
-
-      const skillsBox = document.getElementById('modalCandSkills');
-      skillsBox.innerHTML = cand.skills.map(skill => `<span class="skill-tag">${esc(skill)}</span>`).join('');
-
-      document.getElementById('candidateModal').style.display = 'flex';
-    };
-
-    window.closeCandidateModal = function() {
-      document.getElementById('candidateModal').style.display = 'none';
-    };
-
-    document.getElementById('searchCandInput').addEventListener('input', renderApplicants);
-    document.getElementById('filterPosition').addEventListener('change', renderApplicants);
-    document.getElementById('filterStage').addEventListener('change', renderApplicants);
-
-    renderApplicants();
+    // Setelah HR kembali dari tab CV, muat ulang supaya pilihan status aktif.
+    let cvOpened = false;
+    document.querySelectorAll('.js-open-cv').forEach((link) => link.addEventListener('click', () => { cvOpened = true; }));
+    window.addEventListener('focus', () => { if (cvOpened) { location.reload(); } });
   </script>
 </body>
 </html>

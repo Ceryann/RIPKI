@@ -123,7 +123,7 @@
       position: relative;
       z-index: 10;
       display: grid;
-      grid-template-columns: 1.6fr 1fr 0.9fr auto;
+      grid-template-columns: 1.8fr 1fr auto;
       gap: 14px;
       align-items: center;
     }
@@ -414,24 +414,29 @@
 
   <main class="hr-container">
 
+    @if (session('status'))
+      <div role="status" style="margin-top: -28px; margin-bottom: 36px; padding: 14px 18px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
+        <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
+        <span>{{ session('status') }}</span>
+      </div>
+    @elseif ($errors->any())
+      <div role="alert" style="margin-top: -28px; margin-bottom: 36px; padding: 14px 18px; border-radius: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i>
+        <span>{{ $errors->first() }}</span>
+      </div>
+    @endif
+
     <div class="filter-panel" id="filterPanel">
       <div class="search-input-wrap">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="searchJobInput" class="filter-input" placeholder="Cari posisi jabatan atau kota penempatan...">
       </div>
 
-      <select id="filterCategory" class="filter-select">
-        <option value="all">Semua Kategori Program</option>
-        <option value="Full-Time Profesional">Full-Time Profesional</option>
-        <option value="Fresh Graduate (MT/ODP)">Fresh Graduate (MT/ODP)</option>
-        <option value="Remote / WFH">Remote / WFH</option>
-        <option value="Magang / Internship">Magang / Internship</option>
-      </select>
-
       <select id="filterBadge" class="filter-select">
-        <option value="all">Semua Status</option>
-        <option value="Aktif">Status: Aktif</option>
-        <option value="Prioritas">Status: Prioritas</option>
+        <option value="all">Semua Label / Jenjang</option>
+        @foreach ($badges as $badgeOption)
+          <option value="{{ $badgeOption }}">{{ $badgeOption }}</option>
+        @endforeach
       </select>
 
       <a href="{{ route('hr.pasang') }}" class="btn-post-nav">
@@ -446,12 +451,67 @@
           <h2>Daftar Lowongan Anda</h2>
         </div>
         <div class="summary-chips">
-          <span class="summary-chip"><i class="fa-solid fa-layer-group" style="color: #065B98;"></i> Total: <strong id="chipTotalCount">3</strong> Posisi</span>
-          <span class="summary-chip"><i class="fa-solid fa-bolt" style="color: #1B7FDC;"></i> Prioritas: <strong id="chipPriorityCount">1</strong> Posisi</span>
+          <span class="summary-chip"><i class="fa-solid fa-layer-group" style="color: #065B98;"></i> Total: <strong id="chipTotalCount">{{ $jobs->count() }}</strong> Posisi</span>
+          <span class="summary-chip"><i class="fa-solid fa-users" style="color: #1B7FDC;"></i> Total Pelamar: <strong>{{ $jobs->sum('applications_count') }}</strong></span>
         </div>
       </div>
 
       <div class="hr-jobs-grid" id="hrJobsGrid">
+        @forelse ($jobs as $job)
+          <div class="hr-job-card"
+               data-title="{{ mb_strtolower($job->title) }}"
+               data-location="{{ mb_strtolower($job->location) }}"
+               data-badge="{{ $job->badge ?: 'Aktif' }}">
+            <div>
+              <div class="hr-job-top">
+                <span class="status-pill {{ $job->badge === 'Prioritas' ? 'urgent' : 'aktif' }}" style="cursor: default;">{{ $job->badge ?: 'Aktif' }}</span>
+                <span style="font-size: 11px; color: #557082;">ID #{{ $job->id }}</span>
+              </div>
+              <h3>{{ $job->title }}</h3>
+              <div class="hr-job-meta">
+                <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> {{ $job->location }}</span>
+                @if ($job->job_type)
+                  <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> {{ $job->job_type }}</span>
+                @endif
+                <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> {{ $job->salary }}</span>
+              </div>
+            </div>
+            <div class="hr-job-footer">
+              <a href="{{ route('hr.pelamar', ['job' => $job->id]) }}" class="applicants-link">
+                <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> {{ $job->applications_count }} Pelamar
+              </a>
+              <div class="card-action-group">
+                <button type="button"
+                        class="btn-card-action"
+                        onclick="openEditModal(this)"
+                        data-action="{{ route('hr.lowongan.update', $job) }}"
+                        data-title="{{ $job->title }}"
+                        data-location="{{ $job->location }}"
+                        data-salary="{{ $job->salary }}"
+                        data-badge="{{ $job->badge ?: 'Aktif' }}">Edit</button>
+                <form method="POST" action="{{ route('hr.lowongan.destroy', $job) }}" onsubmit="return confirm('Tutup dan hapus lowongan ini dari daftar aktif?');">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="btn-card-action danger">Tutup</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        @empty
+          <div class="empty-state">
+            <i class="fa-solid fa-folder-open" style="font-size: 32px; color: #0DB8D3; margin-bottom: 10px;"></i>
+            <h3 style="font-family: 'Lato', sans-serif; color: #193546; margin-bottom: 6px;">Belum ada lowongan aktif</h3>
+            <p style="font-size: 13px; margin-bottom: 18px;">Pasang lowongan pertama Anda agar mulai tampil di bursa kerja RIPKI.</p>
+            <a href="{{ route('hr.pasang') }}" class="btn-post-nav">
+              <i class="fa-solid fa-plus-circle"></i> Pasang Lowongan Baru
+            </a>
+          </div>
+        @endforelse
+        <div class="empty-state" id="filterEmptyState" style="display: none;">
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 32px; color: #0DB8D3; margin-bottom: 10px;"></i>
+          <h3 style="font-family: 'Lato', sans-serif; color: #193546; margin-bottom: 6px;">Tidak ada lowongan yang sesuai</h3>
+          <p style="font-size: 13px;">Ubah kata kunci pencarian atau filter label untuk melihat posisi lainnya.</p>
+        </div>
       </div>
     </section>
 
@@ -465,35 +525,24 @@
       </span>
       <h3 style="font-family: 'Lato', sans-serif; font-size: 21px; font-weight: 900; color: #193546; margin-bottom: 16px;">Edit Lowongan Pekerjaan</h3>
 
-      <form id="editJobForm">
-        <input type="hidden" id="editJobId">
+      <form id="editJobForm" method="POST" action="">
+        @csrf
+        @method('PATCH')
         <div class="form-field">
-          <label>Nama Posisi / Jabatan</label>
-          <input type="text" id="editJobTitle" required>
+          <label for="editJobTitle">Nama Posisi / Jabatan</label>
+          <input type="text" id="editJobTitle" name="title" required>
         </div>
         <div class="form-field">
-          <label>Kategori Program</label>
-          <select id="editJobCategory">
-            <option value="Full-Time Profesional">Full-Time Profesional</option>
-            <option value="Fresh Graduate (MT/ODP)">Fresh Graduate (MT/ODP)</option>
-            <option value="Remote / WFH">Remote / WFH</option>
-            <option value="Magang / Internship">Magang / Internship</option>
-          </select>
+          <label for="editJobLocation">Lokasi Penempatan</label>
+          <input type="text" id="editJobLocation" name="location" required>
         </div>
         <div class="form-field">
-          <label>Lokasi Penempatan</label>
-          <input type="text" id="editJobLocation" required>
+          <label for="editJobSalary">Estimasi Rentang Gaji</label>
+          <input type="text" id="editJobSalary" name="salary" required>
         </div>
         <div class="form-field">
-          <label>Estimasi Rentang Gaji</label>
-          <input type="text" id="editJobSalary" required>
-        </div>
-        <div class="form-field">
-          <label>Status Tayang</label>
-          <select id="editJobBadge">
-            <option value="Aktif">Aktif</option>
-            <option value="Prioritas">Prioritas (Disorot di Bursa)</option>
-          </select>
+          <label for="editJobBadge">Label / Jenjang</label>
+          <input type="text" id="editJobBadge" name="badge" placeholder="Contoh: Profesional, Fresh Graduate, Prioritas">
         </div>
         <button type="submit" class="btn-post-nav" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px; margin-top: 6px;">
           Simpan Perubahan &rarr;
@@ -522,9 +571,8 @@
     });
     gsap.from(".filter-panel", { y: 24, opacity: 0, duration: 0.75, delay: 0.25, ease: "power3.out" });
 
-    window.bindHrCardMotion = function() {
-      const cards = document.querySelectorAll(".hr-job-card");
-      if (!cards.length) return;
+    const cards = document.querySelectorAll(".hr-job-card");
+    if (cards.length) {
       animate(
         cards,
         { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
@@ -536,112 +584,41 @@
           return () => animate(el, { y: 0, scale: 1 }, { duration: 0.25 });
         });
       });
-    };
+    }
   </script>
 
   <script>
-    const defaultHrJobs = [
-      { id: 1, title: 'Fullstack Web Developer', category: 'Full-Time Profesional', location: 'Jakarta Selatan', salary: 'Rp 14.000.000 - 20.000.000', applicants: 64, badge: 'Aktif' },
-      { id: 2, title: 'Management Trainee (MT) Business', category: 'Fresh Graduate (MT/ODP)', location: 'Surabaya & Nasional', salary: 'Rp 9.500.000 - 13.000.000', applicants: 53, badge: 'Prioritas' },
-      { id: 3, title: 'UI/UX Product Designer', category: 'Remote / WFH', location: 'Remote (Indonesia)', salary: 'Rp 12.000.000 - 17.500.000', applicants: 31, badge: 'Aktif' }
-    ];
+    const jobCards = Array.from(document.querySelectorAll('.hr-job-card'));
+    const filterEmptyState = document.getElementById('filterEmptyState');
+    const searchJobInput = document.getElementById('searchJobInput');
+    const filterBadge = document.getElementById('filterBadge');
 
-    let hrJobs = JSON.parse(localStorage.getItem('ripki_hr_jobs') || 'null') || defaultHrJobs;
+    function filterHrJobs() {
+      if (!jobCards.length) return;
 
-    function updateCounters() {
-      document.getElementById('navJobBadge').textContent = hrJobs.length;
-      document.getElementById('chipTotalCount').textContent = hrJobs.length;
-      document.getElementById('chipPriorityCount').textContent = hrJobs.filter(j => j.badge === 'Prioritas').length;
-    }
+      const keyword = searchJobInput.value.toLowerCase().trim();
+      const badgeFilter = filterBadge.value;
+      let visibleCount = 0;
 
-    // Escape semua teks sebelum dimasukkan ke innerHTML supaya tidak bisa menyisipkan HTML/script.
-    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    function renderHrJobs() {
-      const grid = document.getElementById('hrJobsGrid');
-      const keyword = document.getElementById('searchJobInput').value.toLowerCase().trim();
-      const catFilter = document.getElementById('filterCategory').value;
-      const badgeFilter = document.getElementById('filterBadge').value;
-
-      const filtered = hrJobs.filter(job => {
-        const matchText = job.title.toLowerCase().includes(keyword) || job.location.toLowerCase().includes(keyword);
-        const matchCat = catFilter === 'all' || job.category === catFilter;
-        const matchBadge = badgeFilter === 'all' || job.badge === badgeFilter;
-        return matchText && matchCat && matchBadge;
+      jobCards.forEach(card => {
+        const matchText = card.dataset.title.includes(keyword) || card.dataset.location.includes(keyword);
+        const matchBadge = badgeFilter === 'all' || card.dataset.badge === badgeFilter;
+        const visible = matchText && matchBadge;
+        card.style.display = visible ? '' : 'none';
+        if (visible) visibleCount++;
       });
 
-      grid.innerHTML = '';
-      updateCounters();
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            <i class="fa-solid fa-folder-open" style="font-size: 32px; color: #0DB8D3; margin-bottom: 10px;"></i>
-            <h3 style="font-family: 'Lato', sans-serif; color: #193546; margin-bottom: 6px;">Tidak ada lowongan yang sesuai</h3>
-            <p style="font-size: 13px;">Ubah kata kunci pencarian atau filter status untuk melihat posisi lainnya.</p>
-          </div>
-        `;
-        return;
-      }
-
-      filtered.forEach(job => {
-        const badgeClass = job.badge === 'Prioritas' ? 'urgent' : 'aktif';
-        const card = document.createElement('div');
-        card.className = 'hr-job-card';
-        card.innerHTML = `
-          <div>
-            <div class="hr-job-top">
-              <button type="button" class="status-pill ${badgeClass}" title="Klik untuk ganti status" onclick="toggleJobBadge(${Number(job.id)})">${esc(job.badge)}</button>
-              <span style="font-size: 11px; color: #557082;">ID #${esc(job.id)}</span>
-            </div>
-            <h3>${esc(job.title)}</h3>
-            <div class="hr-job-meta">
-              <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> ${esc(job.location)}</span>
-              <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> ${esc(job.category)}</span>
-              <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> ${esc(job.salary)}</span>
-            </div>
-          </div>
-          <div class="hr-job-footer">
-            <a href="{{ route('hr.pelamar') }}" class="applicants-link">
-              <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> ${esc(job.applicants)} Pelamar
-            </a>
-            <div class="card-action-group">
-              <button type="button" class="btn-card-action" onclick="openEditModal(${Number(job.id)})">Edit</button>
-              <button type="button" class="btn-card-action danger" onclick="deleteHrJob(${Number(job.id)})">Tutup</button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-
-      if (window.bindHrCardMotion) {
-        window.bindHrCardMotion();
+      if (filterEmptyState) {
+        filterEmptyState.style.display = visibleCount === 0 ? '' : 'none';
       }
     }
 
-    window.toggleJobBadge = function(id) {
-      hrJobs = hrJobs.map(j => j.id === id ? { ...j, badge: j.badge === 'Prioritas' ? 'Aktif' : 'Prioritas' } : j);
-      localStorage.setItem('ripki_hr_jobs', JSON.stringify(hrJobs));
-      renderHrJobs();
-    };
-
-    window.deleteHrJob = function(id) {
-      if (confirm('Tutup dan hapus lowongan ini dari daftar aktif?')) {
-        hrJobs = hrJobs.filter(j => j.id !== id);
-        localStorage.setItem('ripki_hr_jobs', JSON.stringify(hrJobs));
-        renderHrJobs();
-      }
-    };
-
-    window.openEditModal = function(id) {
-      const job = hrJobs.find(j => j.id === id);
-      if (!job) return;
-      document.getElementById('editJobId').value = job.id;
-      document.getElementById('editJobTitle').value = job.title;
-      document.getElementById('editJobCategory').value = job.category;
-      document.getElementById('editJobLocation').value = job.location;
-      document.getElementById('editJobSalary').value = job.salary;
-      document.getElementById('editJobBadge').value = job.badge;
+    window.openEditModal = function(btn) {
+      document.getElementById('editJobForm').action = btn.dataset.action;
+      document.getElementById('editJobTitle').value = btn.dataset.title || '';
+      document.getElementById('editJobLocation').value = btn.dataset.location || '';
+      document.getElementById('editJobSalary').value = btn.dataset.salary || '';
+      document.getElementById('editJobBadge').value = btn.dataset.badge || '';
       document.getElementById('editJobModal').style.display = 'flex';
     };
 
@@ -649,30 +626,8 @@
       document.getElementById('editJobModal').style.display = 'none';
     };
 
-    document.getElementById('editJobForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const id = Number(document.getElementById('editJobId').value);
-      hrJobs = hrJobs.map(j => {
-        if (j.id !== id) return j;
-        return {
-          ...j,
-          title: document.getElementById('editJobTitle').value.trim(),
-          category: document.getElementById('editJobCategory').value,
-          location: document.getElementById('editJobLocation').value.trim(),
-          salary: document.getElementById('editJobSalary').value.trim(),
-          badge: document.getElementById('editJobBadge').value
-        };
-      });
-      localStorage.setItem('ripki_hr_jobs', JSON.stringify(hrJobs));
-      renderHrJobs();
-      closeEditModal();
-    });
-
-    document.getElementById('searchJobInput').addEventListener('input', renderHrJobs);
-    document.getElementById('filterCategory').addEventListener('change', renderHrJobs);
-    document.getElementById('filterBadge').addEventListener('change', renderHrJobs);
-
-    renderHrJobs();
+    searchJobInput.addEventListener('input', filterHrJobs);
+    filterBadge.addEventListener('change', filterHrJobs);
   </script>
 </body>
 </html>

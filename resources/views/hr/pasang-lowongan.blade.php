@@ -523,6 +523,14 @@
           <p>Isi seluruh kolom bertanda * sebelum menayangkan posisi ke bursa kerja.</p>
         </div>
 
+        @if ($report['blocked'])
+          <div class="alert-error" role="alert">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            Anda belum bisa memasang lowongan baru: {{ $report['overdue'] }} lamaran belum dibuka lebih dari {{ config('hiring.unopened_days') }} hari.
+            <a href="{{ route('hr.pelamar') }}">Buka daftar pelamar</a>.
+          </div>
+        @endif
+
         @if ($errors->any())
           <div class="alert-error">
             <i class="fa-solid fa-circle-exclamation"></i>

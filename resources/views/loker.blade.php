@@ -585,6 +585,12 @@
         </div>
       @endunless
 
+      @if (session('report_status'))
+        <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600;">
+          <i class="fa-solid fa-circle-check"></i> {{ session('report_status') }}
+        </div>
+      @endif
+
       @if (session('apply_success'))
         <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <span><i class="fa-solid fa-circle-check"></i> {{ session('apply_success') }}</span>
@@ -623,6 +629,7 @@
                 <div class="j-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
                 <h4 class="j-title"><a href="{{ route('loker.show', $job) }}" class="card-link">{{ $job->title }}</a></h4>
                 <p class="j-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 110) }}</p>
+                @include('partials.employer-report', ['report' => $employerReports->get($job->user_id)])
                 <div class="j-meta">
                   <span><i class="fa-solid fa-location-dot"></i> {{ $job->location }}</span>
                   <span><i class="fa-solid fa-briefcase"></i> {{ $job->job_type }}</span>

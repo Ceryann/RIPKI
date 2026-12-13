@@ -538,6 +538,10 @@
         <p class="body-text" style="margin-bottom: 14px;">Sisa kuota hari ini: <strong>{{ $quotaRemaining }} perusahaan</strong>. <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a></p>
       @endunless
 
+      @if (session('report_status'))
+        <p class="body-text" role="status" style="margin-bottom: 14px; color: #0e724d; font-weight: 600;">{{ session('report_status') }}</p>
+      @endif
+
       @if (session('apply_error'))
         <div class="flash error"><i class="fa-solid fa-circle-exclamation"></i> {{ session('apply_error') }}</div>
       @endif
@@ -593,8 +597,28 @@
 
         <div class="note-box warn-box">
           <i class="fa-solid fa-triangle-exclamation"></i>
-          <span>Rekrutmen resmi tidak memungut biaya apa pun. Waspadai pihak yang meminta uang atau data pribadi sensitif dengan mengatasnamakan perusahaan.</span>
+          <span><strong>Jangan bayar apa pun untuk melamar.</strong> Rekrutmen resmi tidak memungut biaya. Waspadai pihak yang meminta uang atau data pribadi sensitif dengan mengatasnamakan perusahaan.</span>
         </div>
+
+        <details style="margin-top: 14px; font-size: 13px;" @if ($errors->report->any()) open @endif>
+          <summary style="cursor: pointer; color: #b91c1c; font-weight: 600;"><i class="fa-solid fa-flag"></i> Laporkan lowongan ini</summary>
+          <form method="POST" action="{{ route('loker.report', $job) }}" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+            @csrf
+            <label for="reportReason">Alasan</label>
+            <select id="reportReason" name="reason" required style="padding: 10px; border-radius: 10px; border: 1.5px solid #d9e7ef;">
+              <option value="">Pilih alasan</option>
+              @foreach (\App\Models\JobReport::REASONS as $value => $label)
+                <option value="{{ $value }}" @selected(old('reason') === $value)>{{ $label }}</option>
+              @endforeach
+            </select>
+            <label for="reportDetails">Keterangan (opsional)</label>
+            <textarea id="reportDetails" name="details" rows="3" maxlength="1000" style="padding: 10px; border-radius: 10px; border: 1.5px solid #d9e7ef; font-family: inherit;">{{ old('details') }}</textarea>
+            @if ($errors->report->any())
+              <span style="color: #b91c1c;">{{ $errors->report->first() }}</span>
+            @endif
+            <button type="submit" class="btn-outline" style="cursor: pointer;">Kirim Laporan</button>
+          </form>
+        </details>
       </section>
     </main>
 
@@ -618,6 +642,8 @@
           @endif
           <li><span>Ditayangkan</span><span>{{ $job->created_at?->format('d M Y') }}</span></li>
         </ul>
+
+        @include('partials.employer-report', ['report' => $employerReport])
 
         @if ($alreadyApplied)
           <button type="button" class="btn-main" disabled><i class="fa-solid fa-check"></i> Sudah Dilamar</button>

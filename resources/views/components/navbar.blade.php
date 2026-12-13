@@ -13,9 +13,10 @@
     // 'label'     = teks menu
     // 'nav_badge' = lencana kecil; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
     if ($isEmployer) {
+        $activeJobCount = $user->jobPosts()->count();
         $navLinks = [
             ['route' => 'hr.dashboard', 'label' => 'Dashboard HR', 'icon' => 'fa-gauge-high'],
-            ['route' => 'hr.lowongan', 'label' => 'Lowongan Aktif', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => 'navJobBadge', 'text' => '3']],
+            ['route' => 'hr.lowongan', 'label' => 'Lowongan Aktif', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => 'navJobBadge', 'text' => (string) $activeJobCount]],
             ['route' => 'hr.pelamar', 'label' => 'Pelamar', 'icon' => 'fa-users'],
         ];
     } elseif ($user) {

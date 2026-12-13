@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Services\JobImageResolver;
 use App\Services\JobRegionResolver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +41,12 @@ use Illuminate\Support\Facades\Storage;
 ])]
 class JobPost extends Model
 {
+    /**
+     * Alasan yang dipakai saat lowongan disembunyikan karena akun HR-nya dinonaktifkan.
+     * Dipakai juga untuk memulihkannya saat akun diaktifkan lagi.
+     */
+    public const HIDDEN_REASON_ACCOUNT_DISABLED = 'Akun penyedia kerja dinonaktifkan';
+
     /**
      * Daftarkan hook model untuk resolusi wilayah otomatis dan pembersihan CV saat lowongan dihapus.
      */
@@ -80,6 +88,7 @@ class JobPost extends Model
             'responsibilities' => 'array',
             'requirements' => 'array',
             'benefits' => 'array',
+            'hidden_at' => 'datetime',
         ];
     }
 
@@ -121,10 +130,45 @@ class JobPost extends Model
     }
 
     /**
+     * Laporan pelamar yang belum ditinjau atau belum dinyatakan tidak terbukti.
+     */
+    public function openReports(): HasMany
+    {
+        return $this->hasMany(JobReport::class)->whereNull('dismissed_at');
+    }
+
+    /**
+     * Lowongan yang tidak sedang disembunyikan moderator maupun karena laporan.
+     */
+    #[Scope]
+    protected function visible(Builder $query): void
+    {
+        $query->whereNull('hidden_at')
+            ->has('openReports', '<', (int) config('hiring.report_hide_threshold'));
+    }
+
+    /**
+     * Apakah lowongan disembunyikan oleh moderator atau sementara karena laporan.
+     */
+    public function isHidden(): bool
+    {
+        return $this->hidden_at !== null
+            || $this->openReports()->count() >= (int) config('hiring.report_hide_threshold');
+    }
+
+    /**
      * Lamaran yang masuk ke lowongan ini.
      */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
+    }
+
+    /**
+     * Laporan pencari kerja atas lowongan ini.
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(JobReport::class);
     }
 }

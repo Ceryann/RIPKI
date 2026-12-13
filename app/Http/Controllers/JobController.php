@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Application;
 use App\Models\JobPost;
 use App\Services\ApplicationQuota;
+use App\Services\EmployerResponsiveness;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,9 +35,9 @@ class JobController extends Controller
      */
     public function index(Request $request): View|RedirectResponse
     {
-        // HR (employer) tidak memakai bursa pencari kerja, arahkan ke dashboard HR
-        if ($request->user()?->role === 'employer') {
-            return redirect()->route('hr.dashboard');
+        // HR dan admin tidak memakai bursa pencari kerja, arahkan ke dashboard masing-masing
+        if (in_array($request->user()?->role, ['employer', 'admin'], true)) {
+            return redirect()->route($request->user()->homeRoute());
         }
 
         $cat = $request->query('cat');
@@ -52,6 +53,8 @@ class JobController extends Controller
         $loc = is_string($loc) && isset(self::LOCATIONS[$loc]) ? $loc : '';
 
         $jobs = JobPost::query()
+            ->visible()
+            ->with('employer:id,company_verified_at')
             ->when($cat !== 'all', fn ($query) => $query->where('category', 'like', $this->like($cat)))
             ->when($industry !== '', fn ($query) => $query->where('category', 'like', $this->like($industry)))
             ->when($loc === 'remote', fn ($query) => $query->where('category', 'like', $this->like('remote')))
@@ -80,6 +83,7 @@ class JobController extends Controller
 
         return view('loker', [
             'jobs' => $jobs,
+            'employerReports' => app(EmployerResponsiveness::class)->forEmployers($jobs->pluck('user_id')->filter()->all()),
             'appliedJobIds' => $appliedJobIds,
             'cvProfile' => $cvProfile,
             'quotaRemaining' => app(ApplicationQuota::class)->remaining($request->user()),
@@ -99,20 +103,27 @@ class JobController extends Controller
      */
     public function show(Request $request, JobPost $jobPost): View|RedirectResponse
     {
-        // HR (employer) tidak memakai bursa pencari kerja, arahkan ke dashboard HR
-        if ($request->user()?->role === 'employer') {
-            return redirect()->route('hr.dashboard');
+        // HR dan admin tidak memakai bursa pencari kerja, arahkan ke dashboard masing-masing
+        if (in_array($request->user()?->role, ['employer', 'admin'], true)) {
+            return redirect()->route($request->user()->homeRoute());
         }
+
+        $jobPost->loadMissing('employer:id,company_verified_at');
 
         $alreadyApplied = Application::query()
             ->where('job_post_id', $jobPost->id)
             ->where('user_id', $request->user()->id)
             ->exists();
 
+        // Lowongan yang sedang ditinjau hanya masih bisa dibuka oleh yang sudah melamar
+        abort_if($jobPost->isHidden() && ! $alreadyApplied, 404);
+
         // Lowongan serupa: yang kategorinya punya kata kunci sama
         $tokens = array_values(array_filter(explode(' ', (string) $jobPost->category)));
 
         $related = JobPost::query()
+            ->visible()
+            ->with('employer:id,company_verified_at')
             ->where('id', '!=', $jobPost->id)
             ->when($tokens !== [], function ($query) use ($tokens) {
                 $query->where(function ($w) use ($tokens) {
@@ -127,6 +138,7 @@ class JobController extends Controller
 
         return view('loker-detail', [
             'job' => $jobPost,
+            'employerReport' => $jobPost->user_id ? app(EmployerResponsiveness::class)->for($jobPost->user_id) : null,
             'alreadyApplied' => $alreadyApplied,
             'related' => $related,
             'quotaRemaining' => app(ApplicationQuota::class)->remaining($request->user()),
@@ -168,6 +180,7 @@ class JobController extends Controller
     private function mapVersion(): string
     {
         $rows = JobPost::query()
+            ->visible()
             ->whereNotNull('province')
             ->whereNotNull('city')
             ->orderBy('id')
@@ -189,6 +202,8 @@ class JobController extends Controller
         $regions = config('regions');
 
         return JobPost::query()
+            ->visible()
+            ->with('employer:id,company_verified_at')
             ->whereNotNull('island')
             ->whereNotNull('province')
             ->whereNotNull('city')
@@ -215,6 +230,7 @@ class JobController extends Controller
                     'id' => $job->id,
                     'title' => $job->title,
                     'company' => $job->company,
+                    'verified' => $job->employer?->hasVerifiedCompany() ?? false,
                     'salary' => $job->salary,
                     'type' => $job->job_type,
                     'badge' => $job->badge,

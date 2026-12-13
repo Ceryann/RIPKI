@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountActive;
+use App\Http\Middleware\EnsureJobVisible;
 use App\Http\Middleware\EnsureMember;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
@@ -18,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'member' => EnsureMember::class,
+            'visible.job' => EnsureJobVisible::class,
         ]);
 
         // Midtrans tidak punya token CSRF; keasliannya dicek lewat tanda tangan
@@ -26,9 +29,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Header keamanan (nosniff, X-Frame-Options, Referrer-Policy, HSTS di HTTPS) untuk semua halaman web
         $middleware->appendToGroup('web', SecurityHeaders::class);
 
+        // Akun yang dinonaktifkan admin langsung dikeluarkan di request berikutnya
+        $middleware->appendToGroup('web', EnsureAccountActive::class);
+
         // User yang sudah login dan membuka halaman khusus tamu (mis. lupa sandi) diarahkan sesuai peran
         $middleware->redirectUsersTo(fn (Request $request) => route(
-            $request->user()?->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard'
+            $request->user()?->homeRoute() ?? 'employee.dashboard'
         ));
 
         // Pengunjung yang belum login dan membuka area HR diarahkan ke login tab HR

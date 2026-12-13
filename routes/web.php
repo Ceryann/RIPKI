@@ -1,14 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\CompanyVerificationController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\JobModerationController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\UserAdminController;
+use App\Http\Controllers\ApplicationMessageController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CvBuilderController;
+use App\Http\Controllers\EmployeeApplicationController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\HrApplicantController;
+use App\Http\Controllers\HrApplicationController;
+use App\Http\Controllers\HrInterviewController;
 use App\Http\Controllers\HrJobController;
 use App\Http\Controllers\HrPasswordController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\JobReportController;
+use App\Http\Controllers\LoginActivityController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ReplyTemplateController;
 use App\Http\Controllers\TwoFactorChallengeController;
 use App\Http\Controllers\TwoFactorController;
 use Illuminate\Http\Request;
@@ -38,7 +51,7 @@ Route::get('/loker', [JobController::class, 'index'])
 // Halaman detail satu lowongan (dibuka dari kartu di bursa lowongan atau peta)
 Route::get('/loker/{jobPost}', [JobController::class, 'show'])
     ->whereNumber('jobPost')
-    ->middleware('auth')
+    ->middleware(['auth', 'visible.job'])
     ->name('loker.show');
 
 // Reset kata sandi dengan kode OTP (email -> OTP -> sandi baru).
@@ -76,6 +89,19 @@ Route::middleware('auth')->prefix('keamanan/dua-langkah')->name('two-factor.')->
     Route::post('/kode-pemulihan', [TwoFactorController::class, 'regenerateRecoveryCodes'])->middleware('throttle:5,1')->name('recovery-codes');
     Route::delete('/', [TwoFactorController::class, 'disable'])->middleware('throttle:5,1')->name('disable');
 });
+
+// Riwayat login dan sesi aktif: semua peran yang sudah login (pencari kerja, HR, admin).
+Route::middleware('auth')->prefix('keamanan/aktivitas')->name('security.')->group(function () {
+    Route::get('/', [LoginActivityController::class, 'show'])->name('activity');
+    Route::post('/keluar-semua', [LoginActivityController::class, 'logoutOthers'])->middleware('throttle:5,1')->name('logout-others');
+    Route::delete('/sesi/{reference}', [LoginActivityController::class, 'revokeSession'])->where('reference', '[a-f0-9]{64}')->middleware('throttle:20,1')->name('sessions.revoke');
+});
+
+// Percakapan per lamaran: dipakai HR pemilik lowongan dan pelamarnya (dijaga ApplicationPolicy::converse).
+Route::middleware('auth')->prefix('lamaran/{application}/pesan')->name('messages.')->group(function () {
+    Route::get('/', [ApplicationMessageController::class, 'index'])->name('index');
+    Route::post('/', [ApplicationMessageController::class, 'store'])->middleware('throttle:20,1')->name('store');
+});
 // Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
@@ -89,9 +115,17 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::post('/employee/password/kirim-ulang', [EmployeeController::class, 'resendPasswordOtp'])->middleware('throttle:5,1')->name('employee.password.resend');
     Route::get('/employee/password/sandi-baru', [EmployeeController::class, 'showPasswordReset'])->name('employee.password.reset');
     Route::patch('/employee/password', [EmployeeController::class, 'updatePassword'])->middleware('throttle:10,1')->name('employee.password.update');
+    Route::get('/employee/applications/{application}', [EmployeeApplicationController::class, 'show'])->name('employee.applications.show');
     Route::get('/employee/applications/{application}/cv', [EmployeeController::class, 'downloadCv'])->name('employee.applications.cv');
+    Route::post('/employee/wawancara/{interview}/konfirmasi', [EmployeeApplicationController::class, 'confirmInterview'])->middleware('throttle:20,1')->name('employee.interviews.confirm');
+    Route::post('/employee/wawancara/{interview}/tolak', [EmployeeApplicationController::class, 'declineInterview'])->middleware('throttle:20,1')->name('employee.interviews.decline');
     Route::get('/loker/peta-data', [JobController::class, 'mapData'])->name('loker.map');
-    Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->name('loker.apply');
+    Route::post('/loker/{jobPost}/apply', [EmployeeController::class, 'apply'])->middleware('visible.job')->name('loker.apply');
+    Route::post('/loker/{jobPost}/lapor', [JobReportController::class, 'quickStore'])->middleware('throttle:5,1')->name('loker.report');
+
+    // Laporkan lowongan mencurigakan (masuk ke panel admin)
+    Route::get('/loker/{jobPost}/laporkan', [JobReportController::class, 'create'])->whereNumber('jobPost')->middleware('visible.job')->name('loker.report.create');
+    Route::post('/loker/{jobPost}/laporkan', [JobReportController::class, 'store'])->whereNumber('jobPost')->middleware(['visible.job', 'throttle:10,1'])->name('loker.report.store');
 
     // Member: sekali bayar lewat Midtrans
     Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
@@ -120,11 +154,30 @@ Route::get('/hr', function (Request $request) {
 
 // Portal HR: hanya untuk user dengan peran employer
 Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(function () {
-    Route::view('/dashboard', 'hr.dashboard')->name('dashboard');
-    Route::view('/lowongan-aktif', 'hr.lowongan-aktif')->name('lowongan');
-    Route::view('/pelamar', 'hr.pelamar')->name('pelamar');
+    Route::get('/dashboard', [HrJobController::class, 'dashboard'])->name('dashboard');
+    Route::get('/lowongan-aktif', [HrJobController::class, 'index'])->name('lowongan');
+    Route::patch('/lowongan-aktif/{jobPost}', [HrJobController::class, 'update'])->whereNumber('jobPost')->name('lowongan.update');
+    Route::delete('/lowongan-aktif/{jobPost}', [HrJobController::class, 'destroy'])->whereNumber('jobPost')->name('lowongan.destroy');
+    Route::get('/pelamar', [HrApplicantController::class, 'index'])->name('pelamar');
+    Route::get('/pelamar/{application}/cv', [HrApplicantController::class, 'cv'])->name('pelamar.cv');
+    Route::patch('/pelamar/{application}/status', [HrApplicantController::class, 'updateStatus'])->name('pelamar.status');
     Route::get('/pasang-lowongan', [HrJobController::class, 'create'])->name('pasang');
     Route::post('/pasang-lowongan', [HrJobController::class, 'store'])->name('pasang.store');
+
+    // Pelamar, status, CV, dan jadwal wawancara
+    Route::get('/lamaran', [HrApplicationController::class, 'index'])->name('lamaran.index');
+    Route::get('/lamaran/{application}', [HrApplicationController::class, 'show'])->name('lamaran.show');
+    Route::get('/lamaran/{application}/cv', [HrApplicationController::class, 'cv'])->name('lamaran.cv');
+    Route::patch('/lamaran/{application}/status', [HrApplicationController::class, 'updateStatus'])->name('lamaran.status');
+    Route::post('/lamaran/{application}/wawancara', [HrInterviewController::class, 'store'])->middleware('throttle:20,1')->name('wawancara.store');
+    Route::post('/wawancara/{interview}/batal', [HrInterviewController::class, 'cancel'])->name('wawancara.cancel');
+    Route::post('/wawancara/{interview}/selesai', [HrInterviewController::class, 'complete'])->name('wawancara.complete');
+
+    // Template balasan
+    Route::get('/template', [ReplyTemplateController::class, 'index'])->name('templates.index');
+    Route::post('/template', [ReplyTemplateController::class, 'store'])->name('templates.store');
+    Route::patch('/template/{replyTemplate}', [ReplyTemplateController::class, 'update'])->name('templates.update');
+    Route::delete('/template/{replyTemplate}', [ReplyTemplateController::class, 'destroy'])->name('templates.destroy');
 
     // Ganti kata sandi (OTP email), alur sama dengan pencari kerja
     Route::get('/ganti-sandi', [HrPasswordController::class, 'show'])->name('ganti-sandi.show');
@@ -132,6 +185,29 @@ Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(f
     Route::post('/ganti-sandi/verifikasi', [HrPasswordController::class, 'verify'])->middleware('throttle:10,1')->name('ganti-sandi.verify');
     Route::post('/ganti-sandi/kirim-ulang', [HrPasswordController::class, 'resend'])->middleware('throttle:5,1')->name('ganti-sandi.resend');
     Route::patch('/ganti-sandi', [HrPasswordController::class, 'update'])->middleware('throttle:10,1')->name('ganti-sandi.update');
+});
+
+// Panel admin: moderasi lowongan, akun, verifikasi perusahaan, dan laporan.
+// Akun admin dibuat lewat `php artisan admin:create`, tidak bisa didaftarkan dari halaman publik.
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/lowongan', [JobModerationController::class, 'index'])->name('jobs.index');
+    Route::post('/lowongan/{jobPost}/sembunyikan', [JobModerationController::class, 'hide'])->name('jobs.hide');
+    Route::post('/lowongan/{jobPost}/tampilkan', [JobModerationController::class, 'unhide'])->name('jobs.unhide');
+    Route::delete('/lowongan/{jobPost}', [JobModerationController::class, 'destroy'])->name('jobs.destroy');
+
+    Route::get('/pengguna', [UserAdminController::class, 'index'])->name('users.index');
+    Route::post('/pengguna/{user}/nonaktifkan', [UserAdminController::class, 'disable'])->name('users.disable');
+    Route::post('/pengguna/{user}/aktifkan', [UserAdminController::class, 'enable'])->name('users.enable');
+
+    Route::get('/perusahaan', [CompanyVerificationController::class, 'index'])->name('companies.index');
+    Route::post('/perusahaan/{user}/verifikasi', [CompanyVerificationController::class, 'verify'])->name('companies.verify');
+    Route::delete('/perusahaan/{user}/verifikasi', [CompanyVerificationController::class, 'revoke'])->name('companies.revoke');
+
+    Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
+    Route::post('/laporan/{jobReport}/tindak', [AdminReportController::class, 'act'])->name('reports.act');
+    Route::post('/laporan/{jobReport}/tolak', [AdminReportController::class, 'dismiss'])->name('reports.dismiss');
 });
 
 // Notifikasi pembayaran dari server Midtrans: tanpa login, diverifikasi lewat tanda tangan.

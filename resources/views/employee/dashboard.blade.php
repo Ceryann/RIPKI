@@ -557,6 +557,9 @@
                     'ditolak', 'rejected' => 'status-ditolak',
                     default => 'status-default',
                   };
+                  if ($statusKey === 'baru' && $application->viewed_at) {
+                    $statusClass = 'status-diproses';
+                  }
                 @endphp
                 <tr>
                   <td>
@@ -578,7 +581,12 @@
                     </a>
                   </td>
                   <td>
-                    <span class="status-badge {{ $statusClass }}">{{ $application->status }}</span>
+                    <span class="status-badge {{ $statusClass }}">{{ $application->statusLabel() }}</span>
+                    @if ($application->viewed_at)
+                      <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">CV dibuka {{ $application->viewed_at->timezone('Asia/Jakarta')->format('d M Y') }}</div>
+                    @elseif ($application->isOverdue())
+                      <div style="font-size: 11px; color: #b91c1c; margin-top: 4px;">Belum dibuka lebih dari {{ config('hiring.unopened_days') }} hari</div>
+                    @endif
                   </td>
                 </tr>
               @endforeach

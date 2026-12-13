@@ -254,6 +254,10 @@ class EmployeeController extends Controller
     {
         $user = $request->user();
 
+        if ($jobPost->isHidden()) {
+            return redirect()->route('loker')->with('apply_error', 'Lowongan ini sedang ditinjau dan belum bisa dilamar.');
+        }
+
         $alreadyApplied = Application::query()
             ->where('job_post_id', $jobPost->id)
             ->where('user_id', $user->id)

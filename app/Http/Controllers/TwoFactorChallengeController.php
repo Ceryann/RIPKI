@@ -51,7 +51,7 @@ class TwoFactorChallengeController extends Controller
 
         $user = User::query()->find($pending['user_id']);
 
-        if ($user === null || ! $user->hasTwoFactorEnabled()) {
+        if ($user === null || ! $user->hasTwoFactorEnabled() || $user->isDisabled()) {
             $this->twoFactor->forgetChallenge($request);
 
             return $this->backToLogin($pending['login_role'], 'Sesi verifikasi tidak valid. Silakan masuk lagi.');
@@ -72,7 +72,7 @@ class TwoFactorChallengeController extends Controller
         Auth::login($user, $pending['remember']);
         $request->session()->regenerate();
 
-        return redirect()->route($user->role === 'employer' ? 'hr.dashboard' : 'employee.dashboard');
+        return redirect()->route($user->homeRoute());
     }
 
     private function backToLogin(string $loginRole, string $message): RedirectResponse
