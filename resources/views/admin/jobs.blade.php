@@ -61,9 +61,10 @@
                                     <button type="submit" class="rounded-md border border-amber-300 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50">Sembunyikan</button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('admin.jobs.destroy', $job) }}" onsubmit="return confirm('Hapus permanen lowongan ini beserta {{ $job->applications_count }} lamaran dan file CV-nya? Tindakan ini tidak bisa dibatalkan.')">
+                            <form method="POST" action="{{ route('admin.jobs.destroy', $job) }}" class="flex gap-2" onsubmit="return confirm('Hapus permanen lowongan ini beserta {{ $job->applications_count }} lamaran dan file CV-nya? Tindakan ini tidak bisa dibatalkan.')">
                                 @csrf
                                 @method('DELETE')
+                                <input name="reason" required maxlength="255" placeholder="Alasan hapus permanen" aria-label="Alasan menghapus permanen lowongan" class="w-36 rounded-md border border-slate-300 px-2 py-1.5 text-xs">
                                 <button type="submit" class="text-xs font-medium text-red-700 hover:underline">Hapus permanen</button>
                             </form>
                         </td>

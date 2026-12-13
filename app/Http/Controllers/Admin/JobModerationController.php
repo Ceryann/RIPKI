@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\JobPost;
 use App\Models\JobReport;
+use App\Services\AdminAuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class JobModerationController extends Controller
 {
+    public function __construct(private readonly AdminAuditLogger $audit) {}
+
     /**
      * Semua lowongan (termasuk yang disembunyikan) dengan jumlah laporan dan lamaran.
      */
@@ -19,6 +23,7 @@ class JobModerationController extends Controller
         $q = $request->query('q');
         $q = is_string($q) ? trim($q) : '';
         $onlyHidden = $request->query('hidden') === '1';
+        $reportThreshold = (int) config('hiring.report_hide_threshold');
 
         $jobs = JobPost::query()
             ->with('employer:id,name,company_verified_at')
@@ -26,7 +31,10 @@ class JobModerationController extends Controller
                 'applications',
                 'reports as pending_reports_count' => fn ($query) => $query->where('status', JobReport::STATUS_NEW),
             ])
-            ->when($onlyHidden, fn ($query) => $query->whereNotNull('hidden_at'))
+            ->when($onlyHidden, fn ($query) => $query->where(function ($hidden) use ($reportThreshold): void {
+                $hidden->whereNotNull('hidden_at')
+                    ->orHas('openReports', '>=', $reportThreshold);
+            }))
             ->when($q !== '', fn ($query) => $query->where(function ($w) use ($q) {
                 $like = '%'.addcslashes($q, '%_\\').'%';
                 $w->where('title', 'like', $like)->orWhere('company', 'like', $like);
@@ -48,12 +56,57 @@ class JobModerationController extends Controller
 
         $jobPost->forceFill(['hidden_at' => now(), 'hidden_reason' => $data['reason']])->save();
 
+        $this->audit->log(
+            $request->user(),
+            'job.hidden',
+            $jobPost,
+            $data['reason'],
+            [
+                'title' => $jobPost->title,
+                'company' => $jobPost->company,
+                'user_id' => $jobPost->user_id,
+            ],
+            $request,
+        );
+
         return back()->with('status', 'Lowongan disembunyikan dari pencari kerja.');
     }
 
-    public function unhide(JobPost $jobPost): RedirectResponse
+    public function unhide(Request $request, JobPost $jobPost): RedirectResponse
     {
-        $jobPost->forceFill(['hidden_at' => null, 'hidden_reason' => null])->save();
+        if ($jobPost->employer?->isDisabled()) {
+            return back()->withErrors([
+                'job' => 'Lowongan tidak dapat ditampilkan kembali selama akun penyedia kerjanya dinonaktifkan.',
+            ]);
+        }
+
+        $now = now();
+        $dismissedReportsCount = 0;
+
+        DB::transaction(function () use ($request, $jobPost, $now, &$dismissedReportsCount): void {
+            $jobPost->forceFill(['hidden_at' => null, 'hidden_reason' => null])->save();
+
+            $dismissedReportsCount = $jobPost->openReports()->update([
+                'dismissed_at' => $now,
+                'status' => JobReport::STATUS_DISMISSED,
+                'handled_by' => $request->user()->id,
+                'handled_at' => $now,
+            ]);
+        });
+
+        $this->audit->log(
+            $request->user(),
+            'job.unhidden',
+            $jobPost,
+            null,
+            [
+                'title' => $jobPost->title,
+                'company' => $jobPost->company,
+                'user_id' => $jobPost->user_id,
+                'dismissed_reports_count' => $dismissedReportsCount,
+            ],
+            $request,
+        );
 
         return back()->with('status', 'Lowongan ditampilkan kembali.');
     }
@@ -61,9 +114,31 @@ class JobModerationController extends Controller
     /**
      * Hapus permanen: ikut menghapus lamaran dan file CV-nya. Gunakan "sembunyikan" bila ragu.
      */
-    public function destroy(JobPost $jobPost): RedirectResponse
+    public function destroy(Request $request, JobPost $jobPost): RedirectResponse
     {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ], [
+            'reason.required' => 'Tulis alasan menghapus permanen lowongan.',
+            'reason.max' => 'Alasan maksimal 255 karakter.',
+        ]);
+
+        $snapshot = [
+            'title' => $jobPost->title,
+            'company' => $jobPost->company,
+            'user_id' => $jobPost->user_id,
+        ];
+
         $jobPost->delete();
+
+        $this->audit->log(
+            $request->user(),
+            'job.deleted',
+            $jobPost,
+            $data['reason'],
+            $snapshot,
+            $request,
+        );
 
         return back()->with('status', 'Lowongan dihapus permanen.');
     }

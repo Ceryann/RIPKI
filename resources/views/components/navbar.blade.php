@@ -7,12 +7,20 @@
 --}}
 @php
     $user = auth()->user();
+    $isAdmin = $user?->isAdmin() ?? false;
     $isEmployer = $user?->role === 'employer';
 
     // Menu utama (bar atas): hanya halaman kerja inti, maksimal 3 item.
     // 'label'     = teks menu
-    // 'nav_badge' = lencana kecil opsional di samping label
-    if ($isEmployer) {
+
+    // 'nav_badge' = lencana kecil; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
+    if ($isAdmin) {
+        $navLinks = [
+            ['route' => 'admin.dashboard', 'label' => 'Panel Admin', 'icon' => 'fa-shield-halved'],
+        ];
+    } elseif ($isEmployer) {
+        $activeJobCount = $user->jobPosts()->count();
+
         $navLinks = [
             ['route' => 'hr.dashboard', 'label' => 'Dashboard', 'icon' => 'fa-gauge-high'],
             ['route' => 'hr.pasang', 'label' => 'Pasang Lowongan', 'icon' => 'fa-circle-plus'],
@@ -45,7 +53,7 @@
       </div>
       <div class="p2-brand-text">
         <span class="p2-brand-name">RIPKI</span>
-        <span class="p2-brand-sub">{{ $isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA' }}</span>
+        <span class="p2-brand-sub">{{ $isAdmin ? 'PANEL ADMIN RIPKI' : ($isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA') }}</span>
       </div>
     </a>
 
@@ -67,6 +75,17 @@
     {{-- Kanan: aksi + profil --}}
     <div class="p2-nav-actions">
       @auth
+
+        @if ($isAdmin)
+          <a href="{{ route('admin.dashboard') }}" class="nav-cta-btn">
+            <i class="fa-solid fa-gauge-high"></i> <span>Dashboard Admin</span>
+          </a>
+        @elseif ($isEmployer)
+          <a href="{{ route('hr.pasang') }}" class="nav-cta-btn">
+            <i class="fa-solid fa-circle-plus"></i> <span>Pasang Lowongan</span>
+          </a>
+        @endif
+
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false" aria-haspopup="true">
           <div class="profile-avatar" id="avatarInitials">
             @if (! $isEmployer && $user->employeeProfile?->photo_path)
@@ -98,7 +117,7 @@
             <div class="profile-menu-divider"></div>
           </div>
 
-          @unless ($isEmployer)
+@unless ($isEmployer || $isAdmin)
             <a href="{{ route('employee.profile.show') }}"
                class="profile-menu-item {{ request()->routeIs('employee.profile.*') ? 'active-item' : '' }}"
                @if (request()->routeIs('employee.profile.*')) aria-current="page" @endif>
@@ -106,12 +125,14 @@
             </a>
           @endunless
 
-          <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
-            <i class="fa-solid fa-crown"></i> {{ $isEmployer ? 'Member HR' : 'Member' }}
-            @if ($user->isMember())
-              <span class="p2-pill-badge">Aktif</span>
-            @endif
-          </a>
+          @unless ($isAdmin)
+            <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
+              <i class="fa-solid fa-crown"></i> {{ $isEmployer ? 'Member HR' : 'Member' }}
+              @if ($user->isMember())
+                <span class="p2-pill-badge">Aktif</span>
+              @endif
+            </a>
+          @endunless
 
           <a href="{{ route('two-factor.show') }}"
              class="profile-menu-item {{ request()->routeIs('two-factor.show', 'hr.ganti-sandi.*', 'employee.password.*') ? 'active-item' : '' }}"
@@ -131,7 +152,7 @@
           <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
             @csrf
             <button type="submit" class="profile-menu-item danger" id="logoutBtn">
-              <i class="fa-solid fa-right-from-bracket"></i> {{ $isEmployer ? 'Keluar Akun HR' : 'Keluar Akun' }}
+              <i class="fa-solid fa-right-from-bracket"></i> {{ $isAdmin ? 'Keluar Akun Admin' : ($isEmployer ? 'Keluar Akun HR' : 'Keluar Akun') }}
             </button>
           </form>
         </div>

@@ -19,14 +19,15 @@ class DatabaseSeeder extends Seeder
 
         // Akun pencari kerja untuk uji coba. firstOrCreate supaya
         // `php artisan db:seed` bisa dijalankan berulang tanpa error email ganda.
-        User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
+        $testUser = User::firstOrNew(['email' => 'test@example.com']);
+
+        if (! $testUser->exists) {
+            $testUser->forceFill([
                 'name' => 'Test User',
                 'password' => 'password',
                 'role' => 'seeker',
-            ],
-        );
+            ])->save();
+        }
 
         // Data lowongan kerja Indonesia (beserta akun HR penampungnya).
         $this->call([

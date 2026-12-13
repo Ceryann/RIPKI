@@ -126,10 +126,17 @@ class DummyHrSeeder extends Seeder
 
     private function user(string $email, string $name, string $role): User
     {
-        return User::firstOrCreate(
-            ['email' => $email],
-            ['name' => $name, 'password' => self::PASSWORD, 'role' => $role],
-        );
+        $user = User::firstOrNew(['email' => $email]);
+
+        if (! $user->exists) {
+            $user->forceFill([
+                'name' => $name,
+                'password' => self::PASSWORD,
+                'role' => $role,
+            ])->save();
+        }
+
+        return $user;
     }
 
     /**
