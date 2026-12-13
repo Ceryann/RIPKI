@@ -1,16 +1,16 @@
 # Graph Report - RIPKI  (2026-12-13)
 
 ## Corpus Check
-- 222 files · ~133,946 words
+- 222 files · ~130,889 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1463 nodes · 1644 edges · 206 communities (139 shown, 67 thin omitted)
+- 1463 nodes · 1643 edges · 207 communities (139 shown, 68 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `49d00244`
+- Built from commit: `f10cf9db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -125,9 +125,9 @@
 - [[_COMMUNITY_Community 107|Community 107]]
 - [[_COMMUNITY_Community 108|Community 108]]
 - [[_COMMUNITY_Community 109|Community 109]]
-- [[_COMMUNITY_Community 110|Community 110]]
+- [[_COMMUNITY_Community 128|Community 128]]
 - [[_COMMUNITY_Community 129|Community 129]]
-- [[_COMMUNITY_Community 130|Community 130]]
+- [[_COMMUNITY_Community 138|Community 138]]
 - [[_COMMUNITY_Community 139|Community 139]]
 - [[_COMMUNITY_Community 140|Community 140]]
 - [[_COMMUNITY_Community 141|Community 141]]
@@ -136,6 +136,7 @@
 - [[_COMMUNITY_Community 144|Community 144]]
 - [[_COMMUNITY_Community 145|Community 145]]
 - [[_COMMUNITY_Community 146|Community 146]]
+- [[_COMMUNITY_Community 147|Community 147]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `TwoFactorAuthenticationTest` - 31 edges
@@ -152,7 +153,7 @@
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
 
-## Communities (206 total, 67 thin omitted)
+## Communities (207 total, 68 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.08
@@ -354,11 +355,11 @@ Nodes (5): Consistency first, How to apply, Rule index, Testing best practices, 
 Cohesion: 0.4
 Nodes (4): args, command, mcpServers, laravel-boost
 
-### Community 95 - "Community 95"
+### Community 94 - "Community 94"
 Cohesion: 0.4
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
-### Community 102 - "Community 102"
+### Community 101 - "Community 101"
 Cohesion: 0.5
 Nodes (3): Built-in Laravel assertion methods, code:php (// The failure says that false is not true. Instead of this.), How to find test framework features
 
@@ -371,9 +372,9 @@ Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ## Knowledge Gaps
-- **403 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+398 more)
+- **404 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+399 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **67 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -383,7 +384,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `PasswordOtp` connect `Community 3` to `Community 18`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **What connects `agents`, `cloud`, `guidelines` to the rest of the system?**
-  _403 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _404 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.08 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
