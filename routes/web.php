@@ -5,6 +5,7 @@ use App\Http\Controllers\CvBuilderController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HrJobController;
+use App\Http\Controllers\HrPasswordController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\PasswordResetController;
@@ -124,6 +125,13 @@ Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(f
     Route::view('/pelamar', 'hr.pelamar')->name('pelamar');
     Route::get('/pasang-lowongan', [HrJobController::class, 'create'])->name('pasang');
     Route::post('/pasang-lowongan', [HrJobController::class, 'store'])->name('pasang.store');
+
+    // Ganti kata sandi (OTP email), alur sama dengan pencari kerja
+    Route::get('/ganti-sandi', [HrPasswordController::class, 'show'])->name('ganti-sandi.show');
+    Route::post('/ganti-sandi/mulai', [HrPasswordController::class, 'start'])->middleware('throttle:5,1')->name('ganti-sandi.start');
+    Route::post('/ganti-sandi/verifikasi', [HrPasswordController::class, 'verify'])->middleware('throttle:10,1')->name('ganti-sandi.verify');
+    Route::post('/ganti-sandi/kirim-ulang', [HrPasswordController::class, 'resend'])->middleware('throttle:5,1')->name('ganti-sandi.resend');
+    Route::patch('/ganti-sandi', [HrPasswordController::class, 'update'])->middleware('throttle:10,1')->name('ganti-sandi.update');
 });
 
 // Notifikasi pembayaran dari server Midtrans: tanpa login, diverifikasi lewat tanda tangan.

@@ -112,6 +112,14 @@
             </a>
           @endunless
 
+          @if ($isEmployer)
+            <a href="{{ route('hr.ganti-sandi.show') }}"
+               class="profile-menu-item {{ request()->routeIs('hr.ganti-sandi.*') ? 'active-item' : '' }}"
+               @if (request()->routeIs('hr.ganti-sandi.*')) aria-current="page" @endif>
+              <i class="fa-solid fa-key"></i> Ganti Kata Sandi
+            </a>
+          @endif
+
           <a href="{{ route('two-factor.show') }}"
              class="profile-menu-item {{ request()->routeIs('two-factor.show') ? 'active-item' : '' }}"
              @if (request()->routeIs('two-factor.show')) aria-current="page" @endif>

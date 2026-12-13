@@ -409,6 +409,57 @@
       white-space: nowrap;
     }
 
+    /* Daftar lowongan: tampil dua baris dulu, sisanya lewat tombol "Tampilkan lebih banyak".
+       Aturan :not(.is-managed) menjaga tampilan sebelum JS jalan (jumlah kolom grid:
+       4 kolom di >=1260px, 3 kolom di 993-1259px, 1 kolom di <=992px). */
+    .cards-grid .j-card.is-extra { display: none; }
+
+    @media (min-width: 1260px) {
+      .cards-grid:not(.is-managed) .j-card:nth-child(n+9) { display: none; }
+    }
+
+    @media (min-width: 993px) and (max-width: 1259px) {
+      .cards-grid:not(.is-managed) .j-card:nth-child(n+7) { display: none; }
+    }
+
+    @media (max-width: 992px) {
+      .cards-grid:not(.is-managed) .j-card:nth-child(n+5) { display: none; }
+    }
+
+    .more-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .more-wrap[hidden] { display: none; }
+
+    .more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1.5px solid var(--arctic-royal);
+      background: #ffffff;
+      color: var(--arctic-royal);
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px -10px rgba(6, 91, 152, 0.35);
+      transition: background .2s, color .2s;
+    }
+
+    .more-btn:hover,
+    .more-btn:focus-visible {
+      background: var(--arctic-royal);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .more-btn .more-left { font-weight: 600; opacity: .8; }
+
     .employer-banner {
       margin-top: 80px;
       background:
@@ -437,6 +488,7 @@
     }
   </style>
   <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
+  <noscript><style>.cards-grid .j-card { display: flex !important; } .more-wrap { display: none !important; }</style></noscript>
 </head>
 <body>
 
@@ -512,7 +564,7 @@
             Daftar Lowongan Paling Banyak Dibutuhkan
           </h3>
         </div>
-        <span style="font-size: 13px; color: #546d7a;">Menampilkan <strong>{{ $jobs->count() }}</strong> posisi</span>
+        <span style="font-size: 13px; color: #546d7a;" aria-live="polite">Menampilkan <strong id="shownCount">{{ $jobs->count() }}</strong> dari <strong>{{ $jobs->count() }}</strong> posisi</span>
       </div>
 
       @unless (auth()->user()->isMember())
@@ -585,6 +637,14 @@
           </p>
         @endforelse
       </div>
+
+      @if ($jobs->count() > 0)
+        <div class="more-wrap" id="moreWrap" hidden>
+          <button type="button" class="more-btn" id="moreBtn" aria-controls="cardsGrid">
+            Tampilkan lebih banyak <span class="more-left">(<span id="moreLeft">0</span> lagi)</span> <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+          </button>
+        </div>
+      @endif
 
       {{-- Peta lowongan 3D: pulau > provinsi > kota > pin lowongan (di bawah daftar loker) --}}
       @include('partials.island-map')
@@ -789,14 +849,59 @@
     const cardsGrid = document.getElementById("cardsGrid");
     const jobCards = document.querySelectorAll(".j-card");
 
+    // Daftar lowongan: tampil dua baris dulu (1 kolom: 4 kartu), sisanya lewat tombol.
+    const ROWS = 2;
+    const MIN_ONE_COLUMN = 4;
+    const gridCols = getComputedStyle(cardsGrid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    const perPage = gridCols === 1 ? MIN_ONE_COLUMN : gridCols * ROWS;
+
+    jobCards.forEach((card, i) => card.classList.toggle("is-extra", i >= perPage));
+    cardsGrid.classList.add("is-managed");
+
+    const moreWrap = document.getElementById("moreWrap");
+    const moreBtn = document.getElementById("moreBtn");
+    const moreLeft = document.getElementById("moreLeft");
+    const shownCount = document.getElementById("shownCount");
+
+    function syncCounts() {
+      const hidden = cardsGrid.querySelectorAll(".j-card.is-extra").length;
+      if (shownCount) shownCount.textContent = jobCards.length - hidden;
+      if (moreLeft) moreLeft.textContent = hidden;
+      if (moreWrap) moreWrap.hidden = hidden === 0;
+    }
+    syncCounts();
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", () => {
+        const next = Array.from(cardsGrid.querySelectorAll(".j-card.is-extra")).slice(0, perPage);
+
+        next.forEach(card => {
+          card.classList.remove("is-extra");
+          card.style.opacity = "0";
+          card.style.transform = "translateY(24px) scale(0.97)";
+        });
+
+        animate(
+          next,
+          { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
+          { duration: 0.55, delay: stagger(0.07), easing: [0.22, 1, 0.36, 1] }
+        );
+
+        syncCounts();
+        // Tinggi halaman berubah, jadi posisi pemicu animasi di bagian bawah dihitung ulang.
+        ScrollTrigger.refresh();
+      });
+    }
+
     jobCards.forEach(card => {
+      if (card.classList.contains("is-extra")) return;
       card.style.opacity = "0";
       card.style.transform = "translateY(32px) scale(0.97)";
     });
 
     inView(cardsGrid, () => {
       animate(
-        ".j-card",
+        ".j-card:not(.is-extra)",
         { opacity: [0, 1], y: [32, 0], scale: [0.97, 1] },
         {
           duration: 0.65,

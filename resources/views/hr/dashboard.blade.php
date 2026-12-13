@@ -368,11 +368,24 @@
         </div>
         <h1 id="heroWelcomeTitle">Selamat Datang, Tim Rekrutmen</h1>
         <p>Kelola iklan lowongan pekerjaan, pantau pelamar potensial secara real-time, dan percepat proses hiring bersama ekosistem talenta RIPKI.</p>
+        <div style="margin-top: 16px;">
+          <a href="{{ route('hr.ganti-sandi.show') }}"
+             style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none;">
+            <i class="fa-solid fa-key"></i> Ganti Kata Sandi
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
   <main class="hr-container">
+
+    @if (session('password_status'))
+      <div role="status" style="margin-bottom: 20px; padding: 14px 18px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
+        <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
+        <span>{{ session('password_status') }}</span>
+      </div>
+    @endif
 
     <div class="stats-grid" id="statsGrid">
       <a href="{{ route('hr.lowongan') }}" class="stat-card" aria-label="Lihat lowongan aktif">

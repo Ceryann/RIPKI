@@ -163,23 +163,136 @@
   .m3d-btn:hover:not(:disabled) { background: #065B98; color: #ffffff; }
   .m3d-btn:disabled { opacity: .5; cursor: default; }
 
-  .m3d-hint {
+  /* Layar gelap "Gunakan Ctrl + gulir" bawaan MapLibre disembunyikan. Perilakunya tetap
+     aktif (halaman tidak tersangkut saat digulir), petunjuknya ada di kotak legenda. */
+  .maplibregl-cooperative-gesture-screen { display: none !important; }
+
+  /* Kotak petunjuk + legenda di pojok kiri bawah, di sebelah tombol zoom MapLibre */
+  .m3d-legend {
     position: absolute;
-    left: 14px;
+    left: 58px;
     bottom: 14px;
     z-index: 3;
-    background: rgba(255, 255, 255, .94);
+    width: 268px;
+    background: rgba(255, 255, 255, .96);
     border: 1px solid #d6e4ec;
     border-radius: 14px;
-    padding: 9px 13px;
+    box-shadow: 0 6px 18px -8px rgba(25, 53, 70, .25);
     font-size: 11.5px;
     color: #546d7a;
     line-height: 1.5;
-    max-width: 240px;
-    box-shadow: 0 6px 18px -8px rgba(25, 53, 70, .25);
+    overflow: hidden;
   }
 
-  .m3d-hint strong { color: #065B98; }
+  .m3d-legend-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: none;
+    background: transparent;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #065B98;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .m3d-legend-toggle .fa-circle-info { color: #0DB8D3; }
+  .m3d-legend-toggle .chev { margin-left: auto; font-size: 10px; color: #6b8492; transition: transform .2s; }
+  .m3d-legend.is-open .m3d-legend-toggle .chev { transform: rotate(180deg); }
+
+  .m3d-legend-body {
+    display: none;
+    padding: 0 13px 12px;
+    max-height: 380px;
+    overflow-y: auto;
+  }
+
+  .m3d-legend.is-open .m3d-legend-body { display: block; }
+
+  .m3d-legend h5 {
+    font-family: 'Lato', sans-serif;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #193546;
+    margin: 10px 0 6px;
+  }
+
+  .m3d-legend h5:first-child { margin-top: 2px; }
+
+  .m3d-lg-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .m3d-lg-row { display: flex; align-items: flex-start; gap: 9px; }
+  .m3d-lg-ico { flex: 0 0 18px; text-align: center; color: #0DB8D3; padding-top: 1px; }
+  .m3d-lg-swatch { flex: 0 0 18px; display: flex; justify-content: center; padding-top: 2px; }
+
+  .m3d-legend kbd {
+    font-family: 'Poppins', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #193546;
+    background: #F6FAFC;
+    border: 1px solid #cfe0ec;
+    border-radius: 5px;
+    padding: 0 5px;
+  }
+
+  .m3d-lg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 900;
+    font-size: 9px;
+    color: #193546;
+    background: #ffffff;
+    border: 1px solid #d6e4ec;
+    border-radius: 999px;
+    padding: 1px 3px 1px 6px;
+    white-space: nowrap;
+  }
+
+  .m3d-lg-chip b {
+    font-family: 'Poppins', sans-serif;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #1B7FDC;
+    border-radius: 999px;
+    padding: 0 5px;
+  }
+
+  .m3d-lg-chip.zero { color: #6b8492; }
+  .m3d-lg-chip.zero b { background: #b8cad5; }
+
+  .m3d-lg-pin {
+    width: 13px;
+    height: 13px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: linear-gradient(135deg, #065B98 0%, #1B7FDC 60%, #0DB8D3 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 5px rgba(25, 53, 70, .45);
+    margin-top: 1px;
+  }
+
+  .m3d-lg-pin.approx { background: linear-gradient(135deg, #8a6d0a 0%, #d9a91f 100%); }
+
+  .m3d-lg-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .m3d-lg-bars i { width: 4px; border-radius: 1px; background: #1B7FDC; }
+  .m3d-lg-bars i:nth-child(1) { height: 5px; opacity: .55; }
+  .m3d-lg-bars i:nth-child(2) { height: 9px; opacity: .8; }
+  .m3d-lg-bars i:nth-child(3) { height: 14px; }
 
   .m3d-panel {
     position: absolute;
@@ -461,7 +574,8 @@
     #m3dMap { height: 520px; }
     .m3d-panel { position: static; width: auto; margin-top: 12px; max-height: 520px; backdrop-filter: none; }
     .m3d-crumbs { max-width: 100%; }
-    .m3d-hint { display: none; }
+    .m3d-legend { left: 56px; bottom: 12px; width: min(268px, calc(100% - 70px)); }
+    .m3d-legend-body { max-height: 260px; }
   }
 </style>
 
@@ -483,7 +597,30 @@
         <nav class="m3d-crumbs" id="m3dCrumbs" aria-label="Posisi pilihan peta"></nav>
       </div>
 
-      <div class="m3d-hint"><strong>Tips:</strong> tahan Ctrl sambil menggulir untuk memperbesar. Klik kanan lalu geser untuk memutar dan memiringkan peta. Esc kembali satu tingkat.</div>
+      <div class="m3d-legend" id="m3dLegend">
+        <button type="button" class="m3d-legend-toggle" id="m3dLegendToggle" aria-expanded="false" aria-controls="m3dLegendBody">
+          <i class="fa-solid fa-circle-info"></i> Petunjuk &amp; legenda
+          <i class="fa-solid fa-chevron-up chev"></i>
+        </button>
+        <div class="m3d-legend-body" id="m3dLegendBody">
+          <h5>Cara memakai</h5>
+          <ul class="m3d-lg-list">
+            <li class="m3d-lg-row"><span class="m3d-lg-ico"><i class="fa-solid fa-hand-pointer"></i></span><span>Klik pulau, lalu provinsi, lalu kota, sampai pin lowongan muncul.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-ico"><i class="fa-solid fa-magnifying-glass-plus"></i></span><span>Perbesar: tahan <kbd>Ctrl</kbd> (<kbd>&#8984;</kbd> di Mac) sambil menggulir. Di HP pakai dua jari.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-ico"><i class="fa-solid fa-rotate"></i></span><span>Putar dan miringkan: klik kanan lalu geser.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-ico"><i class="fa-solid fa-arrow-left"></i></span><span>Naik satu tingkat: tombol Kembali atau <kbd>Esc</kbd>.</span></li>
+          </ul>
+
+          <h5>Arti simbol</h5>
+          <ul class="m3d-lg-list">
+            <li class="m3d-lg-row"><span class="m3d-lg-swatch"><span class="m3d-lg-chip">Jawa <b>12</b></span></span><span>Angka = jumlah lowongan di wilayah itu.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-swatch"><span class="m3d-lg-chip zero">Maluku <b>0</b></span></span><span>Belum ada lowongan.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-swatch"><span class="m3d-lg-bars"><i></i><i></i><i></i></span></span><span>Makin tinggi pulau atau pilar, makin banyak lowongan.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-swatch"><span class="m3d-lg-pin"></span></span><span>Pin biru = lokasi kantor tepat.</span></li>
+            <li class="m3d-lg-row"><span class="m3d-lg-swatch"><span class="m3d-lg-pin approx"></span></span><span>Pin emas = lokasi perkiraan di sekitar pusat kota.</span></li>
+          </ul>
+        </div>
+      </div>
       <div class="m3d-toast" id="m3dToast" role="status"></div>
     </div>
 
@@ -1311,12 +1448,9 @@
           maxZoom: 18.5,
           maxPitch: 75,
           attributionControl: { compact: true },
-          cooperativeGestures: true,
-          locale: {
-            'CooperativeGesturesHandler.WindowsHelpText': 'Gunakan Ctrl + gulir untuk memperbesar peta',
-            'CooperativeGesturesHandler.MacHelpText': 'Gunakan ⌘ + gulir untuk memperbesar peta',
-            'CooperativeGesturesHandler.MobileHelpText': 'Gunakan dua jari untuk menggeser peta'
-          }
+          // Ctrl + gulir untuk zoom dan dua jari di HP, supaya halaman tidak tersangkut di peta.
+          // Layar gelap penjelasnya disembunyikan lewat CSS; petunjuknya ada di kotak legenda.
+          cooperativeGestures: true
         });
       } catch (err) {
         setLive(false, 'Peta 3D tidak dapat dimuat di perangkat ini. Daftar lowongan tetap berfungsi.');
@@ -1403,5 +1537,22 @@
     // Saat browser menganggur, unduh pustaka dan data lebih dulu supaya peta langsung jadi
     // begitu bagian ini didekati.
     (window.requestIdleCallback || function (fn) { setTimeout(fn, 1500); })(warmUp);
+  })();
+</script>
+
+<script>
+  // Kotak petunjuk + legenda: terbuka di layar lebar, tertutup di HP.
+  (function () {
+    var box = document.getElementById('m3dLegend');
+    var btn = document.getElementById('m3dLegendToggle');
+    if (!box || !btn) return;
+
+    function setOpen(open) {
+      box.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    setOpen(!window.matchMedia('(max-width: 992px)').matches);
+    btn.addEventListener('click', function () { setOpen(!box.classList.contains('is-open')); });
   })();
 </script>
