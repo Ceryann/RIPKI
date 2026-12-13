@@ -22,6 +22,7 @@
 ## Daftar Isi
 
 - [Tentang RIPKI](#tentang-ripki)
+- [Tim Pengembang](#tim-pengembang).
 - [Fitur](#fitur)
 - [Teknologi](#teknologi)
 - [Memulai](#memulai)
@@ -47,6 +48,16 @@ RIPKI adalah portal lowongan kerja berbahasa Indonesia dengan dua peran pengguna
 - **Perusahaan / HR (`employer`)** memasang lowongan dan mengelola pelamar yang masuk.
 
 Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi remote, supaya tampilan dan filter bisa langsung dicoba setelah instalasi.
+
+## Tim Pengembang
+
+| Nama Lengkap | NIM | Peran | Cakupan Modul |
+| :--- | :--- | :--- | :--- |
+| **Rahmat Hidayat** | `25051204070` | *Backend Developer* | Skema basis data SQLite, autentikasi & manajemen peran, serta modul CRUD inti lowongan/magang (`database/`, `app/Models/`, `app/Http/Controllers/`) |
+| **Muhammad Ghazwan Caesaryan** | `25051204097` | *Backend Developer* | Logika bisnis pencarian, penyaringan (*filtering*), alur pengajuan lamaran, seeders/factories, & pengujian otomatis (`app/Http/Controllers/`, `database/seeders/`, `tests/`) |
+| **Izad Emil Laahut** | `25051204147` | *Frontend Developer* | Sistem desain (*Arctic Depths* & aset logo), konfigurasi Tailwind CSS v4 + Vite v8, serta layout & komponen utama Blade (`resources/css/`, `resources/views/layouts/`) |
+
+
 
 ## Fitur
 
