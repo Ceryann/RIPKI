@@ -818,6 +818,7 @@
           <li><a href="mailto:halo@ripki.id"><i class="fa-solid fa-envelope"></i> halo@ripki.id</a></li>
           <li><a href="tel:+622180897475"><i class="fa-solid fa-phone"></i> +62 (021) 8089-RIPKI</a></li>
           <li><a href="#"><i class="fa-solid fa-location-dot"></i> Gedung Bursa Karier Indonesia, Jakarta</a></li>
+          <li><a href="{{ route('privacy') }}"><i class="fa-solid fa-shield-halved"></i> Kebijakan Privasi</a></li>
         </ul>
       </div>
 

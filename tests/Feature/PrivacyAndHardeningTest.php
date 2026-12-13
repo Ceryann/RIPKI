@@ -207,8 +207,41 @@ class PrivacyAndHardeningTest extends TestCase
             'email' => 'budi@example.com',
             'password' => 'pendek',
             'role' => 'seeker',
+            'privacy_consent' => '1',
         ])->assertSessionHasErrors('password');
 
         $this->assertDatabaseMissing('users', ['email' => 'budi@example.com']);
+    }
+
+    public function test_register_requires_privacy_consent(): void
+    {
+        $this->post(route('register'), [
+            'name' => 'Siti',
+            'email' => 'siti@example.com',
+            'password' => 'rahasia123',
+            'role' => 'seeker',
+        ])->assertSessionHasErrors([
+            'privacy_consent' => 'Anda harus menyetujui Kebijakan Privasi untuk mendaftar.',
+        ]);
+
+        $this->assertDatabaseMissing('users', ['email' => 'siti@example.com']);
+
+        $this->post(route('register'), [
+            'name' => 'Siti',
+            'email' => 'siti@example.com',
+            'password' => 'rahasia123',
+            'role' => 'seeker',
+            'privacy_consent' => '1',
+        ])->assertRedirect(route('employee.dashboard'));
+
+        $this->assertDatabaseHas('users', ['email' => 'siti@example.com']);
+    }
+
+    public function test_about_page_links_to_privacy_policy(): void
+    {
+        $this->get(route('about'))
+            ->assertOk()
+            ->assertSee(route('privacy'), false)
+            ->assertSee('Kebijakan Privasi');
     }
 }

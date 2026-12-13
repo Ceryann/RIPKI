@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\TwoFactorAuthenticator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -88,9 +89,12 @@ class AuthController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['bail', 'required', 'string', 'min:8', Password::defaults()],
             'role' => ['required', Rule::in(['seeker', 'employee', 'employer'])],
+            'privacy_consent' => ['accepted'],
+        ], [
+            'privacy_consent.accepted' => 'Anda harus menyetujui Kebijakan Privasi untuk mendaftar.',
         ]);
 
-        $user = User::create($data);
+        $user = User::create(Arr::only($data, ['name', 'email', 'password', 'role']));
 
         Auth::login($user);
         $request->session()->regenerate();

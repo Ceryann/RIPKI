@@ -69,6 +69,7 @@ class EmployeeFlowTest extends TestCase
             'email' => 'pelamar@example.com',
             'password' => 'rahasia123',
             'role' => 'seeker',
+            'privacy_consent' => '1',
         ])->assertRedirect(route('employee.dashboard'));
 
         $this->assertDatabaseHas('users', [

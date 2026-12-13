@@ -412,6 +412,31 @@
     }
     .back-home:hover { color: var(--arctic-ocean); }
 
+    /* Checkbox persetujuan Kebijakan Privasi (mode Daftar) */
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .consent-row input {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--arctic-royal);
+      cursor: pointer;
+    }
+    .consent-row a {
+      color: var(--arctic-royal);
+      font-weight: 600;
+    }
+
     .hidden { display: none !important; }
 
     @media (max-width: 600px) {
@@ -523,9 +548,10 @@
         <a href="{{ route($initialRole === 'employer' ? 'hr.password.request' : 'password.request') }}" id="forgotLink">Lupa kata sandi?</a>
       </div>
 
-      <p class="hidden" id="registerPrivacyNote" style="font-size: 12px; color: #557082; line-height: 1.5; margin-bottom: 12px;">
-        Dengan mendaftar, Anda menyetujui <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #065B98; font-weight: 600;">Kebijakan Privasi</a> RIPKI.
-      </p>
+      <label class="consent-row hidden" id="registerConsentRow" for="privacyConsent">
+        <input type="checkbox" id="privacyConsent" name="privacy_consent" value="1" @checked(old('privacy_consent'))>
+        <span>Saya telah membaca dan menyetujui <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Kebijakan Privasi</a> RIPKI, termasuk pemrosesan data akun saya.</span>
+      </label>
 
       <button type="submit" class="btn-submit" id="submitBtn">Masuk ke Dashboard Pelamar</button>
     </form>
@@ -615,6 +641,8 @@
     const modeInput = document.getElementById('modeInput');
     const googleBtn = document.getElementById('googleBtn');
     const googleBtnText = document.getElementById('googleBtnText');
+    const consentRow = document.getElementById('registerConsentRow');
+    const consentInput = document.getElementById('privacyConsent');
 
     function updateFormLabels() {
       // Sinkronkan form dengan pilihan peran dan mode
@@ -659,14 +687,17 @@
         nameGroup.classList.remove('hidden');
         fullNameInput.required = true;
         forgotRow.classList.add('hidden');
-        document.getElementById('registerPrivacyNote').classList.remove('hidden');
+        consentRow.classList.remove('hidden');
+        consentInput.required = true;
         dividerText.textContent = 'Sudah memiliki akun?';
         toggleModeBtn.textContent = 'Masuk dengan Email';
       } else {
         nameGroup.classList.add('hidden');
         fullNameInput.required = false;
         forgotRow.classList.remove('hidden');
-        document.getElementById('registerPrivacyNote').classList.add('hidden');
+        consentRow.classList.add('hidden');
+        consentInput.required = false;
+        consentInput.checked = false;
         dividerText.textContent = 'Belum punya akun?';
         toggleModeBtn.textContent = 'Daftar Akun Baru Gratis';
       }
@@ -701,6 +732,16 @@
 
     document.getElementById('togglePassBtn').addEventListener('click', () => {
       passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    // Daftar lewat Google juga harus menyetujui Kebijakan Privasi dulu
+    googleBtn.addEventListener('click', (e) => {
+      if (isRegisterMode && !consentInput.checked) {
+        e.preventDefault();
+        statusBox.className = 'status-msg error';
+        statusBox.textContent = 'Centang persetujuan Kebijakan Privasi dulu untuk mendaftar dengan Google.';
+        consentInput.focus();
+      }
     });
 
     // Tampilkan label sesuai state awal

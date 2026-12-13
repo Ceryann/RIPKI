@@ -93,7 +93,7 @@
 
     <section class="card">
       <h2>3. Dasar pemrosesan dan persetujuan</h2>
-      <p>Data akun diproses untuk menjalankan layanan yang Anda minta. Data lamaran diproses berdasarkan <strong>persetujuan</strong> Anda: sebelum mengirim lamaran, Anda diminta mencentang persetujuan, dan kami mencatat waktu persetujuan tersebut. Anda dapat menarik persetujuan kapan saja dengan menghapus akun (lihat bagian 6).</p>
+      <p>Data akun diproses untuk menjalankan layanan yang Anda minta. Saat mendaftar, Anda diminta mencentang persetujuan atas Kebijakan Privasi ini. Data lamaran diproses berdasarkan <strong>persetujuan</strong> Anda: sebelum mengirim lamaran, Anda diminta mencentang persetujuan, dan kami mencatat waktu persetujuan tersebut. Anda dapat menarik persetujuan kapan saja dengan menghapus akun (lihat bagian 6).</p>
     </section>
 
     <section class="card">
