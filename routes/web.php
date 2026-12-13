@@ -10,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CvBuilderController;
 use App\Http\Controllers\EmployeeApplicationController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\EmployeeProfileController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HrApplicantController;
 use App\Http\Controllers\HrApplicationController;
@@ -114,7 +115,13 @@ Route::middleware(['auth', 'role:seeker,employee,employer'])->group(function () 
 // Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
-    Route::patch('/employee/profile', [EmployeeController::class, 'updateProfile'])->name('employee.profile.update');
+    Route::get('/employee/profil', [EmployeeProfileController::class, 'show'])->name('employee.profile.show');
+    Route::patch('/employee/profile', [EmployeeProfileController::class, 'update'])->name('employee.profile.update');
+    Route::get('/employee/profil/foto', [EmployeeProfileController::class, 'photo'])->name('employee.profile.photo');
+    Route::delete('/employee/profil/foto', [EmployeeProfileController::class, 'destroyPhoto'])->name('employee.profile.photo.destroy');
+    Route::post('/employee/profil/sertifikat', [EmployeeProfileController::class, 'storeCertification'])->name('employee.profile.certifications.store');
+    Route::get('/employee/profil/sertifikat/{certId}', [EmployeeProfileController::class, 'downloadCertification'])->name('employee.profile.certifications.file');
+    Route::delete('/employee/profil/sertifikat/{certId}', [EmployeeProfileController::class, 'destroyCertification'])->name('employee.profile.certifications.destroy');
     // Alur ubah kata sandi (tergabung di halaman Keamanan Akun / 2FA): (1) sandi saat ini -> (2) verifikasi OTP -> (3) kata sandi baru
     Route::post('/employee/password/mulai', [EmployeeController::class, 'startPasswordChange'])->middleware('throttle:5,1')->name('employee.password.start');
     Route::get('/employee/password/verifikasi', [EmployeeController::class, 'showPasswordVerify'])->name('employee.password.verify');

@@ -444,13 +444,24 @@
   <section class="emp-hero">
     <div class="emp-hero-inner">
       <div class="emp-hero-user">
-        <div class="avatar-lg">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</div>
+        <div class="avatar-lg" style="overflow: hidden;">
+          @if ($user->employeeProfile?->photo_path)
+            <img src="{{ route('employee.profile.photo') }}" alt="{{ $user->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          @else
+            {{ strtoupper(mb_substr($user->name, 0, 2)) }}
+          @endif
+        </div>
         <div>
           <div class="emp-badge">
             <i class="fa-solid fa-user-check"></i> Akun Pelamar ({{ $user->role }})
           </div>
           <h1>Halo, {{ $user->name }}</h1>
-          <p class="emp-hero-sub">{{ $user->email }} &bull; Bergabung sejak {{ $user->created_at?->format('d M Y') }}</p>
+          <p class="emp-hero-sub">
+            @if ($user->employeeProfile?->bio)
+              {{ $user->employeeProfile->bio }} &bull;
+            @endif
+            {{ $user->email }} &bull; Bergabung sejak {{ $user->created_at?->format('d M Y') }}
+          </p>
         </div>
       </div>
       <div class="hero-cta-group">
@@ -471,6 +482,12 @@
   </section>
 
   <main class="emp-container">
+    @if (session('password_status'))
+      <div class="alert alert-success" style="margin-bottom: 18px;">
+        <i class="fa-solid fa-circle-check"></i> {{ session('password_status') }}
+      </div>
+    @endif
+
     @php
       $totalApplications = $applications->count();
       $newApplications = $applications->where('status', 'baru')->count();
@@ -579,48 +596,6 @@
           </table>
         </div>
       @endif
-    </section>
-
-    <!-- Pengaturan Profil -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title"><i class="fa-regular fa-user"></i> Data Profil Pelamar</h2>
-          <p class="card-sub">Perbarui nama lengkap akun pelamar Anda.</p>
-        </div>
-      </div>
-
-      @if (session('profile_status'))
-        <div class="alert alert-success">
-          <i class="fa-solid fa-circle-check"></i> {{ session('profile_status') }}
-        </div>
-      @endif
-
-      @if (session('password_status'))
-        <div class="alert alert-success">
-          <i class="fa-solid fa-circle-check"></i> {{ session('password_status') }}
-        </div>
-      @endif
-
-      <form method="POST" action="{{ route('employee.profile.update') }}">
-        @csrf
-        @method('PATCH')
-
-        <div class="form-group">
-          <label for="profileName">Nama Lengkap</label>
-          <input type="text" id="profileName" name="name" value="{{ old('name', $user->name) }}" required>
-          @error('name')
-            <div class="field-error">{{ $message }}</div>
-          @enderror
-        </div>
-
-        <div class="form-group">
-          <label for="profileEmail">Alamat Email</label>
-          <input type="email" id="profileEmail" value="{{ $user->email }}" readonly>
-        </div>
-
-        <button type="submit" class="btn-primary">Simpan Perubahan Nama</button>
-      </form>
     </section>
   </main>
 

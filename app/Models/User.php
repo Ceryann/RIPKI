@@ -127,4 +127,12 @@ class User extends Authenticatable
     {
         return $this->hasOne(CvProfile::class);
     }
+
+    /**
+     * Profil pelamar (foto, bio, about, pengalaman, pendidikan, sertifikat, skill).
+     */
+    public function employeeProfile(): HasOne
+    {
+        return $this->hasOne(EmployeeProfile::class);
+    }
 }

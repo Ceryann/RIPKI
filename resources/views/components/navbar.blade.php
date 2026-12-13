@@ -68,7 +68,13 @@
     <div class="p2-nav-actions">
       @auth
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false" aria-haspopup="true">
-          <div class="profile-avatar" id="avatarInitials">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</div>
+          <div class="profile-avatar" id="avatarInitials">
+            @if (! $isEmployer && $user->employeeProfile?->photo_path)
+              <img src="{{ route('employee.profile.photo') }}" alt="{{ $user->name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;">
+            @else
+              {{ strtoupper(mb_substr($user->name, 0, 2)) }}
+            @endif
+          </div>
           <span class="profile-name-short" id="navCompanyName">{{ $user->name }}</span>
           <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #557082; margin-right: 4px;"></i>
         </button>
@@ -91,6 +97,14 @@
             @endforeach
             <div class="profile-menu-divider"></div>
           </div>
+
+          @unless ($isEmployer)
+            <a href="{{ route('employee.profile.show') }}"
+               class="profile-menu-item {{ request()->routeIs('employee.profile.*') ? 'active-item' : '' }}"
+               @if (request()->routeIs('employee.profile.*')) aria-current="page" @endif>
+              <i class="fa-regular fa-user"></i> Profil
+            </a>
+          @endunless
 
           <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
             <i class="fa-solid fa-crown"></i> {{ $isEmployer ? 'Member HR' : 'Member' }}

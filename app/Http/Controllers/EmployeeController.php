@@ -34,7 +34,7 @@ class EmployeeController extends Controller
      */
     public function dashboard(Request $request): View
     {
-        $user = $request->user();
+        $user = $request->user()->loadMissing('employeeProfile');
 
         $applications = $user->applications()
             ->with('jobPost')
@@ -46,25 +46,6 @@ class EmployeeController extends Controller
             'applications' => $applications,
             'hasSavedCv' => $user->cvProfile()->exists(),
         ]);
-    }
-
-    /**
-     * Perbarui nama profil user employee/pelamar.
-     */
-    public function updateProfile(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-        ], [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'name.max' => 'Nama lengkap maksimal 255 karakter.',
-        ]);
-
-        $request->user()->update([
-            'name' => $validated['name'],
-        ]);
-
-        return back()->with('profile_status', 'Nama profil berhasil diperbarui.');
     }
 
     private const PASSWORD_CHANGE_TTL_MINUTES = 15;
