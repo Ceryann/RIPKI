@@ -163,35 +163,37 @@ class EmployeeFlowTest extends TestCase
 
         // Langkah 1: sandi saat ini salah -> ditolak dan tidak mengirim OTP
         $this->actingAs($employee)
-            ->from(route('employee.dashboard'))
+            ->from(route('two-factor.show'))
             ->post(route('employee.password.start'), [
                 'current_password' => 'wrongpassword',
             ])
-            ->assertRedirect(route('employee.dashboard'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHasErrors('current_password');
 
         Mail::assertNothingSent();
 
-        // Langkah 1: sandi saat ini benar -> kirim OTP dan pindah ke halaman OTP
+        // Langkah 1: sandi saat ini benar -> kirim OTP dan tampilkan langkah OTP di Keamanan Akun
         $otp = $this->startChangePasswordFlow($employee, 'oldpassword');
 
         $this->actingAs($employee)
-            ->get(route('employee.password.verify'))
-            ->assertOk();
+            ->get(route('two-factor.show'))
+            ->assertOk()
+            ->assertSee('Masukkan Kode OTP');
 
-        // Langkah 2: verifikasi OTP -> pindah ke halaman kata sandi baru
+        // Langkah 2: verifikasi OTP -> lanjut ke langkah kata sandi baru di Keamanan Akun
         $this->actingAs($employee)
             ->post(route('employee.password.verify.attempt'), [
                 'otp' => $otp,
             ])
-            ->assertRedirect(route('employee.password.reset'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->assertDatabaseMissing('password_otps', ['email' => $employee->email]);
 
         // Langkah 3: masukkan kata sandi baru + konfirmasi -> simpan & kembali ke dashboard
         $this->actingAs($employee)
-            ->get(route('employee.password.reset'))
-            ->assertOk();
+            ->get(route('two-factor.show'))
+            ->assertOk()
+            ->assertSee('Buat Kata Sandi Baru');
 
         $this->actingAs($employee)
             ->patch(route('employee.password.update'), [
@@ -203,10 +205,10 @@ class EmployeeFlowTest extends TestCase
 
         $this->assertTrue(Hash::check('newpassword123', $employee->fresh()->password));
 
-        // Setelah selesai, sesi langkah ubah sandi dibersihkan sehingga tidak bisa langsung akses halaman sandi baru
+        // Setelah selesai, sesi langkah ubah sandi dibersihkan sehingga kembali ke langkah 1
         $this->actingAs($employee)
             ->get(route('employee.password.reset'))
-            ->assertRedirect(route('employee.dashboard'));
+            ->assertRedirect(route('two-factor.show'));
     }
 
     public function test_change_password_pages_enforce_step_order_and_new_password_validation(): void
@@ -218,41 +220,41 @@ class EmployeeFlowTest extends TestCase
             'password' => Hash::make('oldpassword'),
         ]);
 
-        // Belum memasukkan sandi saat ini -> tidak bisa buka halaman OTP maupun sandi baru
+        // Belum memasukkan sandi saat ini -> diarahkan ke halaman Keamanan Akun (langkah 1)
         $this->actingAs($employee)
             ->get(route('employee.password.verify'))
-            ->assertRedirect(route('employee.dashboard'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employee)
             ->get(route('employee.password.reset'))
-            ->assertRedirect(route('employee.dashboard'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employee)
             ->patch(route('employee.password.update'), [
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ])
-            ->assertRedirect(route('employee.dashboard'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHasErrors('current_password');
 
-        // Sudah lewat langkah 1, tetapi belum verifikasi OTP -> diarahkan kembali ke halaman OTP
+        // Sudah lewat langkah 1, tetapi belum verifikasi OTP -> update tetap ditolak
         $otp = $this->startChangePasswordFlow($employee, 'oldpassword');
 
         $this->actingAs($employee)
             ->get(route('employee.password.reset'))
-            ->assertRedirect(route('employee.password.verify'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employee)
             ->patch(route('employee.password.update'), [
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ])
-            ->assertRedirect(route('employee.dashboard'));
+            ->assertRedirect(route('two-factor.show'));
 
         // Setelah verifikasi OTP, validasi panjang & konfirmasi kata sandi baru tetap berlaku
         $this->actingAs($employee)
             ->post(route('employee.password.verify.attempt'), ['otp' => $otp])
-            ->assertRedirect(route('employee.password.reset'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employee)
             ->patch(route('employee.password.update'), [
@@ -411,7 +413,7 @@ class EmployeeFlowTest extends TestCase
             ->post(route('employee.password.start'), [
                 'current_password' => $currentPassword,
             ])
-            ->assertRedirect(route('employee.password.verify'));
+            ->assertRedirect(route('two-factor.show'));
 
         $otp = null;
         Mail::assertSent(PasswordOtpMail::class, function (PasswordOtpMail $mail) use (&$otp, $employee) {

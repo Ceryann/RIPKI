@@ -25,13 +25,35 @@ class TwoFactorController extends Controller
 
     /**
      * Tampilkan status 2FA dan langkah penyiapan yang sedang berjalan.
-     * Untuk HR, halaman ini juga memuat alur ganti kata sandi (Keamanan Akun terpadu).
+     * Untuk HR dan pencari kerja, halaman ini juga memuat alur ganti kata sandi (Keamanan Akun terpadu).
      */
     public function show(Request $request, PasswordOtpService $otpService): View
     {
         $user = $request->user();
         $setupSecret = $user->hasTwoFactorEnabled() ? null : $user->two_factor_secret;
         $isEmployer = $user->role === 'employer';
+        $isEmployee = in_array($user->role, ['seeker', 'employee'], true);
+        $showPasswordSection = $isEmployer || $isEmployee;
+
+        $passwordStep = match (true) {
+            $isEmployer => HrPasswordController::stepFor($request),
+            $isEmployee => EmployeeController::passwordStepFor($request),
+            default => null,
+        };
+
+        $passwordRoutes = $isEmployer
+            ? [
+                'start' => 'hr.ganti-sandi.start',
+                'verify' => 'hr.ganti-sandi.verify',
+                'resend' => 'hr.ganti-sandi.resend',
+                'update' => 'hr.ganti-sandi.update',
+            ]
+            : [
+                'start' => 'employee.password.start',
+                'verify' => 'employee.password.verify.attempt',
+                'resend' => 'employee.password.resend',
+                'update' => 'employee.password.update',
+            ];
 
         return view('two-factor.settings', [
             'user' => $user,
@@ -42,9 +64,10 @@ class TwoFactorController extends Controller
                 : $this->totp->provisioningUri((string) config('app.name'), $user->email, $setupSecret),
             'recoveryCodes' => session('two_factor_recovery_codes'),
             'remainingRecoveryCodes' => $user->remainingRecoveryCodes(),
-            'showHrPassword' => $isEmployer,
-            'passwordStep' => $isEmployer ? HrPasswordController::stepFor($request) : null,
-            'maskedEmail' => $isEmployer ? $otpService->maskEmail($user->email) : null,
+            'showPasswordSection' => $showPasswordSection,
+            'passwordStep' => $passwordStep,
+            'passwordRoutes' => $passwordRoutes,
+            'maskedEmail' => $showPasswordSection ? $otpService->maskEmail($user->email) : null,
             'otpTtl' => PasswordOtp::TTL_MINUTES,
         ]);
     }

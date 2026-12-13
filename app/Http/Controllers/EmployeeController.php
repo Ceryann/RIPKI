@@ -12,7 +12,6 @@ use App\Services\PasswordOtpService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -71,7 +70,19 @@ class EmployeeController extends Controller
     private const PASSWORD_CHANGE_TTL_MINUTES = 15;
 
     /**
-     * Langkah 1 ubah sandi: cek kata sandi saat ini, kirim OTP, lalu pindah ke halaman OTP.
+     * Tentukan langkah ubah kata sandi pelamar dari sesi aktif.
+     */
+    public static function passwordStepFor(Request $request): string
+    {
+        return match (true) {
+            self::isSessionPasswordChangeVerified($request) => 'reset',
+            self::hasSessionStartedPasswordChange($request) => 'verify',
+            default => 'current',
+        };
+    }
+
+    /**
+     * Langkah 1 ubah sandi: cek kata sandi saat ini, kirim OTP, lalu kembali ke halaman Keamanan Akun.
      */
     public function startPasswordChange(Request $request, PasswordOtpService $otpService): RedirectResponse
     {
@@ -101,27 +112,24 @@ class EmployeeController extends Controller
             : 'Kode OTP sudah dikirim ke email Anda. Periksa kotak masuk Anda.';
 
         return redirect()
-            ->route('employee.password.verify')
+            ->route('two-factor.show')
             ->with('status', $message);
     }
 
     /**
-     * Langkah 2 ubah sandi: tampilkan halaman input kode OTP.
+     * Langkah 2 ubah sandi: alur kini digabung di halaman Keamanan Akun.
      */
-    public function showPasswordVerify(Request $request, PasswordOtpService $otpService): View|RedirectResponse
+    public function showPasswordVerify(Request $request): RedirectResponse
     {
         if (! $this->hasStartedPasswordChange($request)) {
             return $this->redirectToPasswordStart();
         }
 
-        return view('employee.password.verify', [
-            'maskedEmail' => $otpService->maskEmail($request->user()->email),
-            'ttl' => PasswordOtp::TTL_MINUTES,
-        ]);
+        return redirect()->route('two-factor.show');
     }
 
     /**
-     * Langkah 2 ubah sandi: verifikasi kode OTP lalu arahkan ke halaman sandi baru.
+     * Langkah 2 ubah sandi: verifikasi kode OTP lalu lanjut ke langkah sandi baru di Keamanan Akun.
      */
     public function verifyPasswordOtp(Request $request, PasswordOtpService $otpService): RedirectResponse
     {
@@ -148,7 +156,7 @@ class EmployeeController extends Controller
         );
         $request->session()->regenerate();
 
-        return redirect()->route('employee.password.reset');
+        return redirect()->route('two-factor.show');
     }
 
     /**
@@ -174,19 +182,17 @@ class EmployeeController extends Controller
     }
 
     /**
-     * Langkah 3 ubah sandi: tampilkan form kata sandi baru (hanya setelah OTP terverifikasi).
+     * Langkah 3 ubah sandi: alur kini digabung di halaman Keamanan Akun.
      */
-    public function showPasswordReset(Request $request, PasswordOtpService $otpService): View|RedirectResponse
+    public function showPasswordReset(Request $request): RedirectResponse
     {
         if (! $this->isPasswordChangeVerified($request)) {
             return $this->hasStartedPasswordChange($request)
-                ? redirect()->route('employee.password.verify')
+                ? redirect()->route('two-factor.show')
                 : $this->redirectToPasswordStart();
         }
 
-        return view('employee.password.reset', [
-            'maskedEmail' => $otpService->maskEmail($request->user()->email),
-        ]);
+        return redirect()->route('two-factor.show');
     }
 
     /**
@@ -221,6 +227,16 @@ class EmployeeController extends Controller
 
     private function hasStartedPasswordChange(Request $request): bool
     {
+        return self::hasSessionStartedPasswordChange($request);
+    }
+
+    private function isPasswordChangeVerified(Request $request): bool
+    {
+        return self::isSessionPasswordChangeVerified($request);
+    }
+
+    private static function hasSessionStartedPasswordChange(Request $request): bool
+    {
         $userId = $request->session()->get('password_change.user_id');
         $until = $request->session()->get('password_change.started_until');
 
@@ -229,7 +245,7 @@ class EmployeeController extends Controller
             && $until > now()->timestamp;
     }
 
-    private function isPasswordChangeVerified(Request $request): bool
+    private static function isSessionPasswordChangeVerified(Request $request): bool
     {
         if ($request->session()->get('password_change.user_id') !== $request->user()?->id) {
             return false;
@@ -243,7 +259,7 @@ class EmployeeController extends Controller
     private function redirectToPasswordStart(): RedirectResponse
     {
         return redirect()
-            ->route('employee.dashboard')
+            ->route('two-factor.show')
             ->withErrors(['current_password' => 'Masukkan kata sandi saat ini terlebih dahulu untuk memulai ubah kata sandi.']);
     }
 
@@ -360,55 +376,6 @@ class EmployeeController extends Controller
         return redirect()
             ->route('loker')
             ->with('apply_success', 'Lamaran untuk posisi '.$jobPost->title.' berhasil dikirim! Pantau statusnya di Dashboard Pelamar.');
-    }
-
-    /**
-     * Hapus akun pelamar beserta seluruh data pribadinya: lamaran (nama, email, telepon),
-     * file CV, CV ATS tersimpan, dan sesi login. Tidak bisa dibatalkan.
-     */
-    public function destroyAccount(Request $request): RedirectResponse
-    {
-        $user = $request->user();
-
-        // Akun yang dibuat lewat Google tidak punya kata sandi: konfirmasi dengan mengetik HAPUS.
-        $rules = $user->password === null
-            ? ['confirmation' => ['required', Rule::in(['HAPUS'])]]
-            : ['current_password' => ['required', 'current_password']];
-
-        $request->validateWithBag('deleteAccount', $rules, [
-            'current_password.required' => 'Masukkan kata sandi Anda untuk menghapus akun.',
-            'current_password.current_password' => 'Kata sandi tidak sesuai.',
-            'confirmation.required' => 'Ketik HAPUS untuk mengonfirmasi.',
-            'confirmation.in' => 'Ketik HAPUS (huruf besar) untuk mengonfirmasi.',
-        ]);
-
-        $userId = $user->id;
-        $email = $user->email;
-        $cvPaths = $user->applications()->pluck('cv_path');
-
-        // Logout lebih dulu: untuk user dengan "ingat saya", logout menyimpan ulang remember token,
-        // dan itu akan menghidupkan kembali baris user kalau dilakukan setelah dihapus.
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        DB::transaction(function () use ($user, $email) {
-            // Hapus barisnya, bukan sekadar melepas user_id (nama/email/telepon tetap data pribadi).
-            $user->applications()->delete();
-            PasswordOtp::where('email', $email)->delete();
-            $user->delete(); // cv_profiles ikut terhapus lewat cascade
-        });
-
-        // File dihapus setelah database berhasil, supaya tidak ada baris yang kehilangan filenya.
-        $cvPaths->each(fn (?string $path) => $path ? Storage::disk(self::CV_DISK)->delete($path) : null);
-
-        if (config('session.driver') === 'database') {
-            DB::table(config('session.table', 'sessions'))->where('user_id', $userId)->delete();
-        }
-
-        return redirect()
-            ->route('home')
-            ->with('status', 'Akun dan seluruh data lamaran Anda telah dihapus.');
     }
 
     /**

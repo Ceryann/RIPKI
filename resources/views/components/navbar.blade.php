@@ -100,9 +100,9 @@
           </a>
 
           <a href="{{ route('two-factor.show') }}"
-             class="profile-menu-item {{ request()->routeIs('two-factor.show', 'hr.ganti-sandi.*') ? 'active-item' : '' }}"
-             @if (request()->routeIs('two-factor.show', 'hr.ganti-sandi.*')) aria-current="page" @endif>
-            <i class="fa-solid fa-shield-halved"></i> {{ $isEmployer ? 'Keamanan Akun' : 'Keamanan Akun (2FA)' }}
+             class="profile-menu-item {{ request()->routeIs('two-factor.show', 'hr.ganti-sandi.*', 'employee.password.*') ? 'active-item' : '' }}"
+             @if (request()->routeIs('two-factor.show', 'hr.ganti-sandi.*', 'employee.password.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-shield-halved"></i> Keamanan Akun
             @if ($user->hasTwoFactorEnabled())
               <span class="p2-pill-badge">Aktif</span>
             @endif

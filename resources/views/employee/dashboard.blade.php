@@ -42,7 +42,9 @@
 
     /* ================= HERO SECTION ================= */
     .emp-hero {
-      background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(13, 184, 211, 0.45) 0%, rgba(27, 127, 220, 0.22) 38%, transparent 70%),
+        linear-gradient(180deg, #193546 0%, #065B98 38%, #1B7FDC 68%, #9CE3F0 88%, #F4F9FC 100%);
       color: #ffffff;
       padding: 136px 24px 86px;
     }
@@ -424,23 +426,6 @@
       box-shadow: 0 10px 24px -4px rgba(27, 127, 220, 0.45);
     }
 
-    .danger-zone { border-color: rgba(220, 38, 38, 0.3); }
-
-    .btn-danger {
-      padding: 12px 22px;
-      border: none;
-      border-radius: 999px;
-      background: #b91c1c;
-      color: #ffffff;
-      font-family: 'Lato', sans-serif;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background .15s;
-    }
-
-    .btn-danger:hover { background: #991b1b; }
-
     @media (max-width: 992px) {
       .emp-hero { padding: 115px 20px 75px; }
     }
@@ -596,110 +581,45 @@
       @endif
     </section>
 
-    <!-- Pengaturan Profil & Keamanan Akun -->
-    <section class="settings-grid">
-      <!-- Form Ganti Nama -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><i class="fa-regular fa-user"></i> Data Profil Pelamar</h2>
-            <p class="card-sub">Perbarui nama lengkap akun pelamar Anda.</p>
-          </div>
-        </div>
-
-        @if (session('profile_status'))
-          <div class="alert alert-success">
-            <i class="fa-solid fa-circle-check"></i> {{ session('profile_status') }}
-          </div>
-        @endif
-
-        <form method="POST" action="{{ route('employee.profile.update') }}">
-          @csrf
-          @method('PATCH')
-
-          <div class="form-group">
-            <label for="profileName">Nama Lengkap</label>
-            <input type="text" id="profileName" name="name" value="{{ old('name', $user->name) }}" required>
-            @error('name')
-              <div class="field-error">{{ $message }}</div>
-            @enderror
-          </div>
-
-          <div class="form-group">
-            <label for="profileEmail">Alamat Email</label>
-            <input type="email" id="profileEmail" value="{{ $user->email }}" readonly>
-          </div>
-
-          <button type="submit" class="btn-primary">Simpan Perubahan Nama</button>
-        </form>
-      </div>
-
-      <!-- Form Ganti Password (Langkah 1: Verifikasi Kata Sandi Saat Ini) -->
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title"><i class="fa-solid fa-lock"></i> Ubah Kata Sandi</h2>
-            <p class="card-sub">Masukkan kata sandi saat ini, lalu kami akan mengirim kode OTP ke email Anda untuk verifikasi.</p>
-          </div>
-        </div>
-
-        @if (session('password_status'))
-          <div class="alert alert-success">
-            <i class="fa-solid fa-circle-check"></i> {{ session('password_status') }}
-          </div>
-        @endif
-
-        <form method="POST" action="{{ route('employee.password.start') }}">
-          @csrf
-
-          <div class="form-group">
-            <label for="currentPassword">Kata Sandi Saat Ini</label>
-            <input type="password" id="currentPassword" name="current_password" required autocomplete="current-password">
-            @error('current_password')
-              <div class="field-error">{{ $message }}</div>
-            @enderror
-          </div>
-
-          <button type="submit" class="btn-primary">Lanjutkan &amp; Kirim OTP</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- Hapus akun dan seluruh data pribadi -->
-    <section class="card danger-zone">
+    <!-- Pengaturan Profil -->
+    <section class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title"><i class="fa-solid fa-user-slash"></i> Hapus Akun &amp; Data Saya</h2>
-          <p class="card-sub">
-            Menghapus akun akan menghapus permanen profil, CV ATS tersimpan, seluruh riwayat lamaran, dan file CV yang pernah Anda kirim. Tindakan ini tidak dapat dibatalkan.
-            Lihat <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #065B98; font-weight: 600;">Kebijakan Privasi</a>.
-          </p>
+          <h2 class="card-title"><i class="fa-regular fa-user"></i> Data Profil Pelamar</h2>
+          <p class="card-sub">Perbarui nama lengkap akun pelamar Anda.</p>
         </div>
       </div>
 
-      <form method="POST" action="{{ route('employee.account.destroy') }}" onsubmit="return confirm('Hapus akun dan semua data lamaran Anda secara permanen? Tindakan ini tidak dapat dibatalkan.');">
+      @if (session('profile_status'))
+        <div class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i> {{ session('profile_status') }}
+        </div>
+      @endif
+
+      @if (session('password_status'))
+        <div class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i> {{ session('password_status') }}
+        </div>
+      @endif
+
+      <form method="POST" action="{{ route('employee.profile.update') }}">
         @csrf
-        @method('DELETE')
+        @method('PATCH')
 
-        @if ($user->password === null)
-          <div class="form-group">
-            <label for="deleteConfirmation">Ketik HAPUS untuk mengonfirmasi</label>
-            <input type="text" id="deleteConfirmation" name="confirmation" required autocomplete="off">
-            @error('confirmation', 'deleteAccount')
-              <div class="field-error">{{ $message }}</div>
-            @enderror
-          </div>
-        @else
-          <div class="form-group">
-            <label for="deletePassword">Kata Sandi Anda</label>
-            <input type="password" id="deletePassword" name="current_password" required autocomplete="current-password">
-            @error('current_password', 'deleteAccount')
-              <div class="field-error">{{ $message }}</div>
-            @enderror
-          </div>
-        @endif
+        <div class="form-group">
+          <label for="profileName">Nama Lengkap</label>
+          <input type="text" id="profileName" name="name" value="{{ old('name', $user->name) }}" required>
+          @error('name')
+            <div class="field-error">{{ $message }}</div>
+          @enderror
+        </div>
 
-        <button type="submit" class="btn-danger">Hapus Akun Saya</button>
+        <div class="form-group">
+          <label for="profileEmail">Alamat Email</label>
+          <input type="email" id="profileEmail" value="{{ $user->email }}" readonly>
+        </div>
+
+        <button type="submit" class="btn-primary">Simpan Perubahan Nama</button>
       </form>
     </section>
   </main>

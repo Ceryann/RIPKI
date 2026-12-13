@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
-use App\Models\CvProfile;
 use App\Models\JobPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,56 +81,23 @@ class PrivacyAndHardeningTest extends TestCase
         $this->assertNotNull($application->consented_at);
     }
 
-    public function test_seeker_can_delete_account_and_all_personal_data(): void
+    public function test_employee_delete_account_feature_is_removed(): void
     {
-        Storage::fake('local');
-
         $seeker = User::factory()->create([
             'role' => 'seeker',
             'password' => 'password123',
-            'remember_token' => 'token-ingat-saya',
         ]);
-        $jobPost = $this->makeJobPost();
-        $application = $this->makeApplication($seeker, $jobPost);
-        CvProfile::create(['user_id' => $seeker->id, 'data' => ['name' => $seeker->name]]);
 
         $this->actingAs($seeker)
-            ->delete(route('employee.account.destroy'), ['current_password' => 'password123'])
-            ->assertRedirect(route('home'));
-
-        // User tidak boleh hidup kembali walau punya remember token (logout dilakukan sebelum hapus).
-        $this->assertDatabaseMissing('users', ['id' => $seeker->id]);
-        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
-        $this->assertDatabaseMissing('cv_profiles', ['user_id' => $seeker->id]);
-        Storage::disk('local')->assertMissing('cvs/contoh.pdf');
-        $this->assertGuest();
-    }
-
-    public function test_delete_account_with_wrong_password_changes_nothing(): void
-    {
-        Storage::fake('local');
-
-        $seeker = User::factory()->create(['role' => 'seeker', 'password' => 'password123']);
-        $application = $this->makeApplication($seeker, $this->makeJobPost());
+            ->get(route('employee.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Hapus Akun');
 
         $this->actingAs($seeker)
-            ->delete(route('employee.account.destroy'), ['current_password' => 'salah-total'])
-            ->assertSessionHasErrors('current_password', null, 'deleteAccount');
+            ->delete('/employee/account', ['current_password' => 'password123'])
+            ->assertNotFound();
 
         $this->assertDatabaseHas('users', ['id' => $seeker->id]);
-        $this->assertDatabaseHas('applications', ['id' => $application->id]);
-        Storage::disk('local')->assertExists('cvs/contoh.pdf');
-    }
-
-    public function test_delete_account_is_only_for_seeker_role(): void
-    {
-        $employer = User::factory()->create(['role' => 'employer', 'password' => 'password123']);
-
-        $this->actingAs($employer)
-            ->delete(route('employee.account.destroy'), ['current_password' => 'password123'])
-            ->assertForbidden();
-
-        $this->assertDatabaseHas('users', ['id' => $employer->id]);
     }
 
     public function test_deleting_an_application_removes_its_cv_file(): void

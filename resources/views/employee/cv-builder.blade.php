@@ -17,7 +17,7 @@
     :root { --cyan:#0DB8D3; --ocean:#1B7FDC; --royal:#065B98; --slate:#193546; --bg:#F4F9FC; --muted:#557082; --border:#dce9f2; }
     body { font-family:'Poppins',sans-serif; background:var(--bg); color:var(--slate); -webkit-font-smoothing:antialiased; overflow-x:clip; }
 
-    .hero { background:linear-gradient(180deg,#193546 0%,#065B98 48%,#1B7FDC 76%,#F4F9FC 100%); color:#fff; padding:136px 24px 90px; }
+    .hero { background: radial-gradient(circle at 82% 24%, rgba(13, 184, 211, 0.45) 0%, rgba(27, 127, 220, 0.22) 38%, transparent 70%), linear-gradient(180deg, #193546 0%, #065B98 38%, #1B7FDC 68%, #9CE3F0 88%, #F4F9FC 100%); color:#fff; padding:136px 24px 90px; }
     .hero-inner, .wrap { max-width:1240px; margin:0 auto; }
     .hero-top { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
     .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(13,184,211,.22); border:1px solid rgba(13,184,211,.6); font-family:'Lato',sans-serif; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#dff9fd; margin-bottom:10px; }

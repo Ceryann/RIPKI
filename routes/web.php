@@ -115,9 +115,7 @@ Route::middleware(['auth', 'role:seeker,employee,employer'])->group(function () 
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
     Route::patch('/employee/profile', [EmployeeController::class, 'updateProfile'])->name('employee.profile.update');
-    // Hapus akun beserta seluruh data lamaran dan file CV (hak penghapusan data pribadi)
-    Route::delete('/employee/account', [EmployeeController::class, 'destroyAccount'])->middleware('throttle:5,1')->name('employee.account.destroy');
-    // Alur ubah kata sandi: (1) sandi saat ini -> (2) verifikasi OTP -> (3) kata sandi baru
+    // Alur ubah kata sandi (tergabung di halaman Keamanan Akun / 2FA): (1) sandi saat ini -> (2) verifikasi OTP -> (3) kata sandi baru
     Route::post('/employee/password/mulai', [EmployeeController::class, 'startPasswordChange'])->middleware('throttle:5,1')->name('employee.password.start');
     Route::get('/employee/password/verifikasi', [EmployeeController::class, 'showPasswordVerify'])->name('employee.password.verify');
     Route::post('/employee/password/verifikasi', [EmployeeController::class, 'verifyPasswordOtp'])->middleware('throttle:10,1')->name('employee.password.verify.attempt');

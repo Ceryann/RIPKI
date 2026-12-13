@@ -39,7 +39,9 @@
     }
 
     .sec-hero {
-      background: linear-gradient(180deg, #193546 0%, #065B98 48%, #1B7FDC 76%, #F4F9FC 100%);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(13, 184, 211, 0.45) 0%, rgba(27, 127, 220, 0.22) 38%, transparent 70%),
+        linear-gradient(180deg, #193546 0%, #065B98 38%, #1B7FDC 68%, #9CE3F0 88%, #F4F9FC 100%);
       color: #ffffff;
       padding: 136px 24px 86px;
     }
@@ -265,7 +267,7 @@
   <section class="sec-hero">
     <div class="sec-hero-inner">
       <div class="sec-badge"><i class="fa-solid fa-shield-halved"></i> Keamanan Akun</div>
-      @if ($showHrPassword)
+      @if ($showPasswordSection)
         <h1>Keamanan Akun</h1>
         <p>Kelola kata sandi dan autentikasi dua faktor (Google Authenticator) untuk akun {{ $user->email }} dalam satu halaman.</p>
       @else
@@ -283,7 +285,7 @@
       </div>
     @endif
 
-    @if ($showHrPassword)
+    @if ($showPasswordSection)
       <section class="card" id="ganti-sandi">
         <div class="card-header">
           <div>
@@ -314,11 +316,11 @@
         @endif
 
         @if ($passwordStep === 'current')
-          <form method="POST" action="{{ route('hr.ganti-sandi.start') }}">
+          <form method="POST" action="{{ route($passwordRoutes['start']) }}">
             @csrf
             <div class="form-group">
-              <label for="hrCurrentPassword">Kata Sandi Saat Ini</label>
-              <input type="password" id="hrCurrentPassword" name="current_password" required autocomplete="current-password" placeholder="Masukkan kata sandi saat ini">
+              <label for="currentPassword">Kata Sandi Saat Ini</label>
+              <input type="password" id="currentPassword" name="current_password" required autocomplete="current-password" placeholder="Masukkan kata sandi saat ini">
               @error('current_password')
                 <div class="field-error">{{ $message }}</div>
               @enderror
@@ -326,11 +328,11 @@
             <button type="submit" class="btn-primary">Kirim Kode OTP</button>
           </form>
         @elseif ($passwordStep === 'verify')
-          <form method="POST" action="{{ route('hr.ganti-sandi.verify') }}">
+          <form method="POST" action="{{ route($passwordRoutes['verify']) }}">
             @csrf
             <div class="form-group">
-              <label for="hrOtpInput">Kode OTP (6 angka)</label>
-              <input type="text" id="hrOtpInput" name="otp" class="code-input" inputmode="numeric" pattern="[0-9]{6}"
+              <label for="otpInput">Kode OTP (6 angka)</label>
+              <input type="text" id="otpInput" name="otp" class="code-input" inputmode="numeric" pattern="[0-9]{6}"
                      maxlength="6" autocomplete="one-time-code" placeholder="••••••" required>
               @error('otp')
                 <div class="field-error">{{ $message }}</div>
@@ -340,24 +342,24 @@
               <button type="submit" class="btn-primary">Verifikasi OTP</button>
             </div>
           </form>
-          <form method="POST" action="{{ route('hr.ganti-sandi.resend') }}" style="margin-top: 12px;">
+          <form method="POST" action="{{ route($passwordRoutes['resend']) }}" style="margin-top: 12px;">
             @csrf
             <button type="submit" class="btn-secondary">Kirim Ulang Kode OTP</button>
           </form>
         @else
-          <form method="POST" action="{{ route('hr.ganti-sandi.update') }}">
+          <form method="POST" action="{{ route($passwordRoutes['update']) }}">
             @csrf
             @method('PATCH')
             <div class="form-group">
-              <label for="hrNewPassword">Kata Sandi Baru</label>
-              <input type="password" id="hrNewPassword" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter">
+              <label for="newPassword">Kata Sandi Baru</label>
+              <input type="password" id="newPassword" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter">
               @error('password')
                 <div class="field-error">{{ $message }}</div>
               @enderror
             </div>
             <div class="form-group">
-              <label for="hrNewPasswordConfirm">Konfirmasi Kata Sandi Baru</label>
-              <input type="password" id="hrNewPasswordConfirm" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
+              <label for="newPasswordConfirm">Konfirmasi Kata Sandi Baru</label>
+              <input type="password" id="newPasswordConfirm" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
             </div>
             <button type="submit" class="btn-primary">Simpan Kata Sandi Baru</button>
           </form>
