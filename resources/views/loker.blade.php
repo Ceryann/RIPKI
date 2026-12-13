@@ -486,6 +486,83 @@
       box-shadow: 0 18px 42px -8px rgba(25, 53, 70, 0.28);
     }
 
+    /* ================= STRIP LOGO MITRA ================= */
+    .partner-strip {
+      margin-top: 70px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #dfebf2;
+      padding: 36px 24px 40px;
+      text-align: center;
+    }
+
+    .partner-strip .partner-caption {
+      font-family: 'Lato', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: #6b8492;
+      text-transform: uppercase;
+    }
+
+    .partner-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 26px;
+      align-items: stretch;
+    }
+
+    .partner-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 76px;
+      padding: 14px 18px;
+      border: 1px solid #e6f0f5;
+      border-radius: 14px;
+      background: #F6FAFC;
+      transition: border-color .25s, box-shadow .25s, transform .25s, background .25s;
+    }
+
+    .partner-logo:hover {
+      background: #ffffff;
+      border-color: #9ed9ea;
+      box-shadow: 0 10px 22px -10px rgba(6, 91, 152, .22);
+      transform: translateY(-3px);
+    }
+
+    .partner-logo img {
+      max-width: 100%;
+      max-height: 40px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      /* Abu-abu dulu supaya rapi dan seragam; warna asli muncul saat disorot. */
+      filter: grayscale(1);
+      opacity: .75;
+      transition: filter .25s, opacity .25s;
+    }
+
+    .partner-logo:hover img,
+    .partner-logo:focus-within img {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* Cadangan teks bila file logo belum ada / gagal dimuat */
+    .partner-logo .partner-name {
+      display: none;
+      font-family: 'Lato', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1.25;
+      color: #065B98;
+      text-transform: uppercase;
+    }
+
+    .partner-logo.is-text .partner-name { display: block; }
+
     @media (max-width: 992px) {
       .portal-gateway { padding: 115px 20px 40px !important; }
       .portal-gateway h2 { font-size: 26px !important; }
@@ -496,6 +573,18 @@
       .cards-grid { grid-template-columns: 1fr !important; gap: 18px !important; }
       .employer-banner { grid-template-columns: 1fr !important; padding: 28px 20px !important; border-radius: 20px !important; }
       .employer-banner h3 { font-size: 22px !important; }
+      .partner-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .partner-strip { padding: 28px 16px 30px; }
+      .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .partner-logo { height: 68px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .partner-logo, .partner-logo img { transition: none; }
+      .partner-logo:hover { transform: none; }
     }
   </style>
   <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
@@ -585,12 +674,6 @@
         </div>
       @endunless
 
-      @if (session('report_status'))
-        <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600;">
-          <i class="fa-solid fa-circle-check"></i> {{ session('report_status') }}
-        </div>
-      @endif
-
       @if (session('apply_success'))
         <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <span><i class="fa-solid fa-circle-check"></i> {{ session('apply_success') }}</span>
@@ -629,7 +712,6 @@
                 <div class="j-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
                 <h4 class="j-title"><a href="{{ route('loker.show', $job) }}" class="card-link">{{ $job->title }}</a></h4>
                 <p class="j-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 110) }}</p>
-                @include('partials.employer-report', ['report' => $employerReports->get($job->user_id)])
                 <div class="j-meta">
                   <span><i class="fa-solid fa-location-dot"></i> {{ $job->location }}</span>
                   <span><i class="fa-solid fa-briefcase"></i> {{ $job->job_type }}</span>
@@ -710,17 +792,36 @@
         @endif
       </div>
 
-      <div class="partner-strip" style="margin-top: 70px; background: #ffffff; border-radius: 20px; border: 1px solid #dfebf2; padding: 36px 20px; text-align: center;">
-        <p style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #6b8492; text-transform: uppercase;">
+      {{-- Strip logo mitra. Taruh logo di public/assets/partners/ (ganti ekstensi di bawah bila perlu).
+           Bila file belum ada, kartu otomatis menampilkan nama perusahaan. --}}
+      @php
+        $partners = [
+          ['name' => 'Telkom Indonesia',   'file' => 'telkom.svg'],
+          ['name' => 'Bank Mandiri',       'file' => 'mandiri.svg'],
+          ['name' => 'Pertamina',          'file' => 'pertamina.svg'],
+          ['name' => 'Astra International', 'file' => 'astra.svg'],
+          ['name' => 'GoTo Group',         'file' => 'goto.svg'],
+          ['name' => 'Pelindo',            'file' => 'pelindo.svg'],
+        ];
+      @endphp
+
+      <div class="partner-strip">
+        <p class="partner-caption">
           Telah Bekerjasama dengan Lebih dari 8.200+ Perusahaan Kredibel di Seluruh Indonesia
         </p>
-        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; opacity: 0.88; font-family: 'Lato', sans-serif; font-weight: 800; font-size: 14px; color: #065B98;">
-          <span>TELKOM INDONESIA</span>
-          <span>BANK MANDIRI</span>
-          <span>PERTAMINA</span>
-          <span>ASTRA INTERNATIONAL</span>
-          <span>GOTO GROUP</span>
-          <span>PELINDO</span>
+
+        <div class="partner-grid">
+          @foreach ($partners as $partner)
+            <div class="partner-logo" title="{{ $partner['name'] }}">
+              <img
+                src="{{ asset('assets/partners/'.$partner['file']) }}"
+                alt="Logo {{ $partner['name'] }}"
+                loading="lazy"
+                onerror="this.parentElement.classList.add('is-text'); this.remove();"
+              >
+              <span class="partner-name">{{ $partner['name'] }}</span>
+            </div>
+          @endforeach
         </div>
       </div>
 

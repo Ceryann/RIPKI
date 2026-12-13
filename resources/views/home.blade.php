@@ -600,7 +600,7 @@
       margin-top: 3px;
     }
 
-    /* ================= SECTION 3: RUNNER SCENE ================= */
+    /* ================= SECTION 3: SERVICES SCROLL SCENE ================= */
     section.track {
       position: relative;
       background: var(--white);
@@ -619,37 +619,6 @@
       background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FC 65%, #E0F3FA 100%);
     }
 
-    #runnerCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .runner-phase-badge {
-      position: absolute;
-      top: calc(36 * var(--u, 1px));
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Lato', sans-serif;
-      font-weight: 700;
-      font-size: calc(11.5 * var(--u, 1px));
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--aurora-purple);
-      background: rgba(255, 255, 255, 0.95);
-      border: 1.5px solid rgba(13, 184, 211, 0.35);
-      padding: calc(8 * var(--u, 1px)) calc(22 * var(--u, 1px));
-      border-radius: 999px;
-      box-shadow: 0 4px 20px rgba(6, 91, 152, 0.1);
-      z-index: 4;
-      white-space: nowrap;
-      transition: all .3s;
-    }
-
     .giant-letters {
       position: absolute;
       left: 0;
@@ -665,24 +634,6 @@
       pointer-events: none;
       z-index: 2;
       will-change: transform;
-    }
-
-    .speed-readout {
-      position: absolute;
-      left: calc(32 * var(--u, 1px));
-      top: calc(36 * var(--u, 1px));
-      font-family: 'Lato', sans-serif;
-      font-weight: 700;
-      font-size: calc(12 * var(--u, 1px));
-      letter-spacing: .06em;
-      color: var(--aurora-berry);
-      background: rgba(255, 255, 255, 0.95);
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(13, 184, 211, 0.25);
-      box-shadow: 0 4px 15px rgba(13, 184, 211, 0.12);
-      z-index: 4;
-      opacity: var(--ph, 1);
     }
 
     .ground-band {
@@ -1388,23 +1339,7 @@
         font-size: 11.5px !important;
       }
 
-      /* Runner Scene Mobile */
-      .runner-phase-badge {
-        font-size: 10px !important;
-        padding: 6px 14px !important;
-        top: 14px !important;
-        max-width: 90% !important;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .speed-readout {
-        font-size: 10px !important;
-        padding: 6px 12px !important;
-        top: 52px !important;
-        left: 16px !important;
-      }
-
+      /* Scroll Text Scene Mobile */
       .giant-letters {
         font-size: clamp(44px, 13vw, 80px) !important;
         top: calc(var(--edge-px, 350px) - 75px) !important;
@@ -1663,28 +1598,21 @@
     </div>
   </section>
 
-  <!-- ================= SECTION 3: RUNNER SCENE ================= -->
+  <!-- ================= SECTION 3: SERVICES SCROLL SCENE ================= -->
   <section class="track" id="services">
     <div class="scene" id="servicesScene">
-      <canvas id="runnerCanvas"></canvas>
-
-      <div class="runner-phase-badge" id="runnerPhaseBadge">
-        <i class="fa-solid fa-person-falling text-xs" style="color: var(--aurora-berry);"></i> FASE 1: MELANGKAH & TERJUN KE TANTANGAN BARU
-      </div>
-
       <div class="giant-letters" id="giantLetters">RAIH KARIER IMPIAN</div>
-      <div class="speed-readout" id="speedReadout">00 KM/H • PACE SPRINT</div>
 
       <div class="ground-band" id="groundBand">
         <div class="services-strip" id="servicesStrip">
           <div class="lead-block">
             <div class="lead-headline">
               DARI LANGKAH AWAL.<br>
-              HINGGA SPRINT TERTINGGI.<br>
+              HINGGA LEVEL TERTINGGI.<br>
               <span class="aurora-color">MENEMBUS PUNCAK KARIER.</span>
             </div>
             <div class="lead-copy">
-              <p>Setiap profesional hebat bermula dari keberanian untuk melompat dan melangkah maju. RIPKI mendampingi akselerasi karier Anda dengan ribuan peluang resmi terpercaya.</p>
+              <p>Setiap profesional hebat bermula dari keberanian untuk melangkah maju. RIPKI mendampingi akselerasi karier Anda dengan ribuan peluang resmi terpercaya.</p>
               <p>Jelajahi spesialisasi profesi Anda dan jadilah bagian dari revolusi talenta terbaik Indonesia.</p>
             </div>
           </div>
@@ -1800,19 +1728,17 @@
         html.classList.toggle('m-hp', isHp);
         html.classList.toggle('sticky', !isMobile && !isPort && vh >= 500);
 
-        // Ground band line placement for runner scene
+        // Ground band line placement for services scroll scene
         const groundEdge = Math.round(isMobile ? vh * 0.44 : vh * 0.48);
         html.style.setProperty('--edge-px', groundEdge + 'px');
 
-        // Adjust services track height for runner scene
+        // Adjust services track height for horizontal scroll
         const track = document.getElementById('services');
         const strip = document.getElementById('servicesStrip');
         if (track && strip) {
           const stripW = strip.scrollWidth;
-          const A = isMobile ? 1.6 : 2.4;
           const B = isMobile ? 1.4 : ((stripW + 0.45 * vw) / vw) * 1.1;
-          track.style.height = ((1 + A + B) * vh) + 'px';
-          window._trackA = A;
+          track.style.height = ((1 + B) * vh) + 'px';
           window._trackB = B;
           window._stripW = stripW;
         }
@@ -2296,680 +2222,12 @@
         requestAnimationFrame(step);
       }
 
-                        // 6. PROCEDURAL 2D SKELETAL STORYBOARD RUNNER (ULTRA-LIVELY, FLUID & ANATOMICALLY ACCURATE)
-      const runnerCanvas = document.getElementById('runnerCanvas');
-      const rCtx = runnerCanvas ? runnerCanvas.getContext('2d') : null;
+      // 6. Scroll teks layanan (strip + huruf raksasa)
       const track = document.getElementById('services');
       const strip = document.getElementById('servicesStrip');
       const letters = document.getElementById('giantLetters');
-      const readout = document.getElementById('speedReadout');
-      const phaseBadge = document.getElementById('runnerPhaseBadge');
 
-      let currentScrollProgress = 0;
-      let smoothedRunnerProgress = 0;
-      let lastScrollY = window.scrollY;
-      let lastTime = performance.now();
-      let smoothedSpeed = 0;
-      let runCycleTime = 0;
-      let landingShake = 0;
-
-      // Particle Systems
-      const impactClouds = [];
-      const blastSparks = [];
-      const groundDust = [];
-      const speedStreaks = [];
-
-      // Initialize ambient speed streaks (flowing left to right / parallax)
-      for (let i = 0; i < 24; i++) {
-        speedStreaks.push({
-          x: Math.random() * 1920,
-          y: 20 + Math.random() * 380,
-          len: 55 + Math.random() * 125,
-          spd: 12 + Math.random() * 25,
-          op: 0.15 + Math.random() * 0.25
-        });
-      }
-
-      function triggerHeroImpact(ix, iy) {
-        landingShake = 12; // Camera screen shake
-        // Spawn comic billowing smoke clouds (matching user storyboard Frame 3)
-        for (let i = 0; i < 28; i++) {
-          const angle = Math.PI + (Math.random() - 0.5) * Math.PI * 1.5;
-          const dist = 10 + Math.random() * 45;
-          const spd = 3.5 + Math.random() * 7.5;
-          impactClouds.push({
-            x: ix + Math.cos(angle) * dist,
-            y: iy - 8 - Math.random() * 22,
-            vx: Math.cos(angle) * spd,
-            vy: Math.sin(angle) * spd * 0.45 - (1.5 + Math.random() * 2),
-            r: 18 + Math.random() * 28,
-            maxR: 45 + Math.random() * 45,
-            grow: 0.8 + Math.random() * 1.2,
-            life: 1.0,
-            decay: 0.016 + Math.random() * 0.015,
-            shade: Math.random() > 0.4 ? 'rgba(6, 91, 152, ' : 'rgba(13, 184, 211, '
-          });
-        }
-        // Spawn explosive blast lines
-        for (let j = 0; j < 14; j++) {
-          const a = -Math.PI * 0.95 + (j / 13) * Math.PI * 0.9;
-          const len = 35 + Math.random() * 45;
-          blastSparks.push({
-            x1: ix + Math.cos(a) * 15,
-            y1: iy - 5 + Math.sin(a) * 8,
-            x2: ix + Math.cos(a) * (15 + len),
-            y2: iy - 5 + Math.sin(a) * (8 + len * 0.6),
-            life: 1.0,
-            decay: 0.035
-          });
-        }
-      }
-
-      function spawnFootDust(x, y, power) {
-        const p = power || 1;
-        for (let i = 0; i < 5; i++) {
-          groundDust.push({
-            x: x - 12 - Math.random() * 14 * p,
-            y: y - 2 - Math.random() * 8,
-            vx: -2.5 * p - Math.random() * 3.5 * p,
-            vy: -0.8 * p - Math.random() * 2.2 * p,
-            r: 7 + Math.random() * 10 * p,
-            life: 1.0,
-            decay: 0.035 + Math.random() * 0.02
-          });
-        }
-      }
-
-      let hasLanded = false;
-      let lastDustSpawn = 0;
-
-      function lerp(a, b, t) {
-        return a + (b - a) * t;
-      }
-
-      function smoothStep(t) {
-        const c = Math.max(0, Math.min(1, t));
-        return c * c * (3 - 2 * c);
-      }
-
-      /*
-        SKELETAL KEYFRAMES:
-        Coordinates relative to character origin [0, 0].
-        Facing RIGHT (+x), UP is (-y).
-        Torso spine incorporates spineCtrl for natural leftward hunch (bungkuk ke kiri).
-      */
-      const KEYFRAMES = [
-        // 0: High Sky Dive - Diving from top-left to bottom-right! (Frame 1)
-        {
-          head: [38, -12, 15],
-          chest: [20, -6],
-          spineCtrl: [0, -14],
-          pelvis: [-16, 2],
-          rShoulder: [18, -10], rElbow: [-4, -26], rHand: [-28, -32],
-          lShoulder: [18, -2],  lElbow: [0, 18],   lHand: [-24, 24],
-          rHip: [-16, -2], rKnee: [-48, -12], rFoot: [-80, -6],
-          lHip: [-16, 4],  lKnee: [-44, 18],  lFoot: [-74, 22]
-        },
-        // 1: Atmosphere Entry / Rotating feet down (Frame 2)
-        {
-          head: [24, -30, 15],
-          chest: [12, -18],
-          spineCtrl: [-6, -16],
-          pelvis: [-10, 4],
-          rShoulder: [10, -20], rElbow: [-10, -34], rHand: [-28, -44],
-          lShoulder: [10, -14], lElbow: [20, -28],  lHand: [32, -40],
-          rHip: [-10, 2], rKnee: [-24, 20], rFoot: [-30, 46],
-          lHip: [-10, 6], lKnee: [8, 22],   lFoot: [4, 48]
-        },
-        // 2: Pre-Impact Preparation (Knees bend, ready for touchdown)
-        {
-          head: [14, -44, 15],
-          chest: [6, -30],
-          spineCtrl: [-12, -24],
-          pelvis: [-4, -8],
-          rShoulder: [6, -30], rElbow: [16, -16], rHand: [20, 0],
-          lShoulder: [6, -26], lElbow: [-14, -24], lHand: [-26, -16],
-          rHip: [-4, -8], rKnee: [14, 10], rFoot: [12, 30],
-          lHip: [-4, -6], lKnee: [-22, 12], lFoot: [-26, 28]
-        },
-        // 3: Hero Touchdown Impact (3-Point Landing, Frame 3)
-        {
-          head: [18, -46, 15],
-          chest: [8, -34],
-          spineCtrl: [-16, -28],
-          pelvis: [-18, -16],
-          rShoulder: [6, -34], rElbow: [18, -16], rHand: [22, 0],
-          lShoulder: [6, -32], lElbow: [-18, -36], lHand: [-30, -26],
-          rHip: [-18, -16], rKnee: [8, -16], rFoot: [10, 0],
-          lHip: [-18, -14], lKnee: [-38, -6], lFoot: [-32, 0]
-        },
-        // 4: Sprinter Crouch Push-Off (Frame 4)
-        {
-          head: [22, -64, 15],
-          chest: [12, -50],
-          spineCtrl: [-14, -42],
-          pelvis: [-10, -24],
-          rShoulder: [10, -48], rElbow: [24, -30], rHand: [34, -18],
-          lShoulder: [10, -46], lElbow: [-10, -34], lHand: [-24, -24],
-          rHip: [-10, -24], rKnee: [12, -18], rFoot: [14, 0],
-          lHip: [-10, -20], lKnee: [-30, -10], lFoot: [-26, 0]
-        },
-        // 5: Acceleration Launch Stride (Frame 5)
-        {
-          head: [26, -76, 15],
-          chest: [16, -60],
-          spineCtrl: [-12, -48],
-          pelvis: [-6, -28],
-          rShoulder: [14, -56], rElbow: [34, -42], rHand: [46, -54],
-          lShoulder: [14, -54], lElbow: [-10, -44], lHand: [-26, -52],
-          rHip: [-6, -28], rKnee: [18, -16], rFoot: [18, 0],
-          lHip: [-6, -26], lKnee: [-32, -18], lFoot: [-52, -8]
-        }
-      ];
-
-      function interpolateSkeleton(k1, k2, t) {
-        const res = {};
-        for (const key in k1) {
-          if (Array.isArray(k1[key])) {
-            res[key] = [];
-            for (let i = 0; i < k1[key].length; i++) {
-              res[key].push(lerp(k1[key][i], k2[key][i], t));
-            }
-          }
-        }
-        return res;
-      }
-
-      function drawRunnerScene(q) {
-        if (!runnerCanvas || !rCtx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = runnerCanvas.clientWidth;
-        const h = runnerCanvas.clientHeight;
-        if (runnerCanvas.width !== w * dpr || runnerCanvas.height !== h * dpr) {
-          runnerCanvas.width = w * dpr;
-          runnerCanvas.height = h * dpr;
-        }
-        rCtx.save();
-        rCtx.scale(dpr, dpr);
-
-        if (landingShake > 0) {
-          const sx = (Math.random() - 0.5) * landingShake;
-          const sy = (Math.random() - 0.5) * landingShake;
-          rCtx.translate(sx, sy);
-          landingShake *= 0.88;
-          if (landingShake < 0.2) landingShake = 0;
-        }
-
-        rCtx.clearRect(0, 0, w, h);
-
-        const isMobile = window.innerWidth <= 992;
-        const groundY = isMobile ? h * 0.44 : h * 0.48;
-        const now = performance.now();
-
-        // 1. DYNAMIC ATMOSPHERE & HORIZON GLOW (Transparent canvas allows .giant-letters to show behind)
-        // Background sky gradient is rendered in CSS on .scene
-
-        // Wind Speed Streaks (horizontal motion)
-        const streakSpeedMultiplier = 1 + q * 2.8;
-        rCtx.strokeStyle = 'rgba(13, 184, 211, 0.22)';
-        rCtx.lineWidth = 1.8;
-        for (let i = 0; i < speedStreaks.length; i++) {
-          const s = speedStreaks[i];
-          s.x -= s.spd * streakSpeedMultiplier * 0.4;
-          if (s.x + s.len < 0) {
-            s.x = w + Math.random() * 200;
-            s.y = 20 + Math.random() * (groundY - 30);
-          }
-          rCtx.beginPath();
-          rCtx.moveTo(s.x, s.y);
-          rCtx.lineTo(s.x + s.len, s.y);
-          rCtx.stroke();
-        }
-
-        // Ambient Drifting Clouds
-        rCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        for (let c = 0; c < 4; c++) {
-          const cx = ((c * 420 + now * 0.035) % (w + 400)) - 200;
-          const cy = 40 + (c % 2) * 55;
-          rCtx.beginPath();
-          rCtx.arc(cx, cy, 38, 0, Math.PI * 2);
-          rCtx.arc(cx + 32, cy - 14, 30, 0, Math.PI * 2);
-          rCtx.arc(cx + 64, cy, 34, 0, Math.PI * 2);
-          rCtx.fill();
-        }
-
-        // Ground Track Baseline with glowing aurora border
-        rCtx.beginPath();
-        rCtx.moveTo(0, groundY);
-        rCtx.lineTo(w, groundY);
-        rCtx.strokeStyle = '#193546';
-        rCtx.lineWidth = 3.5;
-        rCtx.stroke();
-
-        const groundGrad = rCtx.createLinearGradient(0, groundY, 0, groundY + 36);
-        groundGrad.addColorStop(0, 'rgba(13, 184, 211, 0.18)');
-        groundGrad.addColorStop(1, 'rgba(6, 91, 152, 0)');
-        rCtx.fillStyle = groundGrad;
-        rCtx.fillRect(0, groundY, w, 36);
-
-        // 2. STAGES & PHASES (Original 3 core phases)
-        const phaseNames = [
-          '<i class="fa-solid fa-person-falling" style="color: #193546;"></i> FASE 1: MELANGKAH & TERJUN KE TANTANGAN BARU',
-          '<i class="fa-solid fa-bolt" style="color: #193546;"></i> FASE 2: MENDARAT TEGAK DI JALUR PROFESIONAL',
-          '<i class="fa-solid fa-person-running" style="color: #193546;"></i> FASE 3: BERLARI KENCANG MENUJU PUNCAK KARIER IMPIAN'
-        ];
-
-        let phaseIdx = 0;
-        let charX = w * 0.45;
-        let charY = groundY;
-        let currentSkel = null;
-        let rotAngle = 0;
-        let charScale = isMobile ? 0.8 : 1.05;
-
-        function drawShadow(sx, sy, sw, op) {
-          rCtx.save();
-          rCtx.beginPath();
-          rCtx.ellipse(sx, sy, sw * charScale, (sw * 0.24) * charScale, 0, 0, Math.PI * 2);
-          rCtx.fillStyle = `rgba(25, 53, 70, ${Math.max(0, Math.min(0.65, op))})`;
-          rCtx.fill();
-          rCtx.restore();
-        }
-
-        if (q < 0.32) hasLanded = false;
-
-        if (q < 0.16) {
-          // --- FASE 1: TERJUN DARI KIRI KE KANAN ---
-          phaseIdx = 0;
-          const t = q / 0.16;
-          // Gliding from left to right: starts at w * 0.22, reaches w * 0.36
-          charX = (w * 0.22) + (w * 0.14) * t;
-          charY = 65 + (groundY * 0.40) * (t * t);
-          // Angle +30 deg (down and to the right)
-          rotAngle = Math.PI * 0.28;
-
-          // Diagonal wind streaks from top-left trailing behind diver
-          rCtx.strokeStyle = 'rgba(13, 184, 211, 0.4)';
-          rCtx.lineWidth = 2.2;
-          for (let s = 0; s < 5; s++) {
-            const ox = charX - 35 - s * 16;
-            const oy = charY - 45 - s * 14;
-            rCtx.beginPath();
-            rCtx.moveTo(ox, oy);
-            rCtx.lineTo(ox - 55, oy - 65);
-            rCtx.stroke();
-          }
-
-          const flutter = Math.sin(now * 0.015) * 4;
-          currentSkel = interpolateSkeleton(KEYFRAMES[0], KEYFRAMES[1], t * 0.45);
-          currentSkel.rFoot[1] += flutter;
-          currentSkel.lFoot[1] -= flutter;
-
-        } else if (q < 0.34) {
-          // --- FASE 2: ATMOSPHERE TRANSITION (KIRI KE KANAN -> FEET DOWN) ---
-          phaseIdx = 0;
-          const t = (q - 0.16) / (0.34 - 0.16);
-          const st = smoothStep(t);
-          charX = (w * 0.36) + (w * 0.10) * st;
-          charY = (groundY * 0.40 + 65) + (groundY - (groundY * 0.40 + 65) - 24) * Math.pow(st, 1.35);
-          rotAngle = lerp(Math.PI * 0.28, 0, st);
-
-          currentSkel = interpolateSkeleton(KEYFRAMES[1], KEYFRAMES[2], st);
-
-          // Smoke trail billowing top-left behind falling body
-          for (let sm = 0; sm < 4; sm++) {
-            const smX = charX - 24 - sm * 24;
-            const smY = charY - 28 - sm * 28;
-            const smR = (14 + sm * 9 + Math.sin(now * 0.01 + sm) * 4) * charScale;
-            rCtx.beginPath();
-            rCtx.arc(smX, smY, smR, 0, Math.PI * 2);
-            rCtx.fillStyle = 'rgba(13, 184, 211, 0.16)';
-            rCtx.fill();
-            rCtx.strokeStyle = 'rgba(6, 91, 152, 0.2)';
-            rCtx.lineWidth = 1.2;
-            rCtx.stroke();
-          }
-
-          drawShadow(charX, groundY, 14 + st * 28, st * 0.5);
-
-        } else if (q < 0.48) {
-          // --- FASE 3: HERO IMPACT LANDING ---
-          phaseIdx = 1;
-          charX = w * 0.46;
-          charY = groundY;
-          const t = (q - 0.34) / (0.48 - 0.34);
-          const st = smoothStep(t);
-          rotAngle = 0;
-
-          if (!hasLanded) {
-            hasLanded = true;
-            triggerHeroImpact(charX, groundY);
-          }
-
-          const shockR = (20 + 95 * st) * charScale;
-          rCtx.save();
-          rCtx.beginPath();
-          rCtx.ellipse(charX, groundY, shockR, shockR * 0.26, 0, 0, Math.PI * 2);
-          rCtx.strokeStyle = `rgba(13, 184, 211, ${1 - st})`;
-          rCtx.lineWidth = 3.5;
-          rCtx.stroke();
-          rCtx.restore();
-
-          drawShadow(charX, groundY, 48, 0.65);
-          currentSkel = interpolateSkeleton(KEYFRAMES[2], KEYFRAMES[3], Math.min(1, st * 1.8));
-
-        } else if (q < 0.64) {
-          // --- FASE 4: CROUCH TO PUSH-OFF ---
-          phaseIdx = 1;
-          charX = w * 0.46;
-          charY = groundY;
-          const t = (q - 0.48) / (0.64 - 0.48);
-          const st = smoothStep(t);
-          rotAngle = 0;
-
-          drawShadow(charX, groundY, 44, 0.6);
-          currentSkel = interpolateSkeleton(KEYFRAMES[3], KEYFRAMES[4], st);
-
-} else if (q < 0.72) {
-          // --- FASE 5: EXPLOSIVE CROUCH PUSH-OFF (TOLAKAN DARI JONGKOK) ---
-          phaseIdx = 2;
-          const t = (q - 0.64) / (0.72 - 0.64);
-          const st = smoothStep(t);
-          charX = (w * 0.46) + (w * 0.02) * st;
-          charY = groundY;
-          rotAngle = 0;
-
-          if (now - lastDustSpawn > 120) {
-            lastDustSpawn = now;
-            spawnFootDust(charX - 14, groundY, 1.5);
-          }
-
-          drawShadow(charX, groundY, 42, 0.55);
-          // Transisi mulus dari pose jongkok (KEYFRAMES[4]) ke pose awal sprint rendah (sprintEase = 0)
-          const startSprintSkel = computeRunningSkeleton(0.4, 0);
-          currentSkel = interpolateSkeleton(KEYFRAMES[4], startSprintSkel, st);
-
-} else {
-          // --- FASE 6: FULL ATHLETIC SPRINT ---
-          phaseIdx = 2;
-          const t = (q - 0.72) / 0.28;
-          const launchT = Math.min(1, t / 0.22);
-          const sprintEase = 1 - Math.pow(1 - launchT, 2);
-
-          charX = (w * 0.48) + (w * 0.025) * Math.sin(t * Math.PI * 6);
-          charY = groundY;
-          rotAngle = 0;
-
-          // Kecepatan dasar dibuat tinggi konstan (0.24) agar tetap sprint kencang meski user berhenti scroll
-          const boost = Math.min(0.14, smoothedSpeed * 0.004);
-          runCycleTime += 0.24 + boost;
-          const cycle = runCycleTime % (Math.PI * 2);
-
-          // Efek tubuh sedikit melayang saat langkah sprint
-          const bounce = -Math.abs(Math.sin(cycle)) * 7;
-
-          if (Math.abs(Math.sin(cycle)) > 0.92 && now - lastDustSpawn > 90) {
-            lastDustSpawn = now;
-            spawnFootDust(charX - 24, groundY, 1.6);
-          }
-
-          drawShadow(charX, groundY, 42 + bounce * 1.2, 0.55);
-
-          currentSkel = computeRunningSkeleton(cycle, sprintEase);
-          currentSkel.pelvis[1] += bounce;
-          currentSkel.chest[1] += bounce * 0.85;
-          currentSkel.head[1] += bounce * 0.75;
-          currentSkel.spineCtrl[1] += bounce * 0.85;
-
-          // Aurora Motion Blur / Speed Ghosts behind runner
-          for (let g = 2; g >= 1; g--) {
-            rCtx.save();
-            rCtx.translate(charX - g * 24, groundY + bounce * 0.5);
-            rCtx.scale(charScale * (1 - g * 0.02), charScale * (1 - g * 0.02));
-            rCtx.globalAlpha = 0.14 * (3 - g);
-            drawSkeletalFigure(computeRunningSkeleton(cycle - g * 0.45, sprintEase), '#193546', '#065B98');
-            rCtx.restore();
-          }
-        }
-
-        if (currentSkel) {
-          rCtx.save();
-          rCtx.translate(charX, charY);
-          rCtx.scale(charScale, charScale);
-          if (rotAngle !== 0) {
-            rCtx.rotate(rotAngle);
-          }
-          drawSkeletalFigure(currentSkel, '#193546', '#193546');
-          rCtx.restore();
-        }
-
-        // 3. RENDER DYNAMIC PARTICLES
-        for (let i = impactClouds.length - 1; i >= 0; i--) {
-          const c = impactClouds[i];
-          c.x += c.vx;
-          c.y += c.vy;
-          c.r += (c.maxR - c.r) * 0.05 * c.grow;
-          c.life -= c.decay;
-
-          if (c.life <= 0) {
-            impactClouds.splice(i, 1);
-            continue;
-          }
-
-          rCtx.save();
-          rCtx.beginPath();
-          rCtx.arc(c.x, c.y, c.r * charScale, 0, Math.PI * 2);
-          rCtx.fillStyle = c.shade + (c.life * 0.4) + ')';
-          rCtx.fill();
-          rCtx.strokeStyle = `rgba(25, 53, 70, ${c.life * 0.55})`;
-          rCtx.lineWidth = 1.6;
-          rCtx.stroke();
-          rCtx.restore();
-        }
-
-        for (let j = blastSparks.length - 1; j >= 0; j--) {
-          const s = blastSparks[j];
-          s.life -= s.decay;
-          if (s.life <= 0) {
-            blastSparks.splice(j, 1);
-            continue;
-          }
-          rCtx.save();
-          rCtx.beginPath();
-          rCtx.moveTo(s.x1, s.y1);
-          rCtx.lineTo(s.x2, s.y2);
-          rCtx.strokeStyle = `rgba(13, 184, 211, ${s.life * 0.9})`;
-          rCtx.lineWidth = 2.5 * s.life;
-          rCtx.stroke();
-          rCtx.restore();
-        }
-
-        for (let k = groundDust.length - 1; k >= 0; k--) {
-          const d = groundDust[k];
-          d.x += d.vx;
-          d.y += d.vy;
-          d.r += 0.7;
-          d.life -= d.decay;
-
-          if (d.life <= 0) {
-            groundDust.splice(k, 1);
-            continue;
-          }
-
-          rCtx.save();
-          rCtx.beginPath();
-          rCtx.arc(d.x, d.y, d.r * charScale, 0, Math.PI * 2);
-          rCtx.fillStyle = `rgba(13, 184, 211, ${d.life * 0.32})`;
-          rCtx.fill();
-          rCtx.strokeStyle = `rgba(25, 53, 70, ${d.life * 0.4})`;
-          rCtx.lineWidth = 1;
-          rCtx.stroke();
-          rCtx.restore();
-        }
-
-        if (phaseBadge) {
-          phaseBadge.innerHTML = phaseNames[phaseIdx];
-        }
-
-        rCtx.restore();
-      }
-
-// Explosive Sprint Kinematics: starts low from crouch (sprintEase 0 -> 1) into aggressive forward sprint
-      function computeRunningSkeleton(cycle, sprintEase = 1) {
-        // Sudut condong tubuh: saat tolakan dari jongkok condong 42 derajat (0.74 rad),
-        // lalu stabil di sudut sprint agresif 26 derajat (0.45 rad)
-        const lean = 0.74 - sprintEase * 0.29;
-
-        const pelvisY = -30 - sprintEase * 3;
-        const pelvis = [-2, pelvisY];
-
-        const chest = [
-          pelvis[0] + Math.sin(lean) * 35,
-          pelvis[1] - Math.cos(lean) * 35
-        ];
-        const spineCtrl = [
-          (pelvis[0] + chest[0]) * 0.5 - 2,
-          (pelvis[1] + chest[1]) * 0.5 - 1
-        ];
-        const head = [chest[0] + 11, chest[1] - 15, 14.5];
-
-        const thighLen = 22;
-        const shinLen = 22;
-        const upperArmLen = 16.5;
-        const foreArmLen = 15.5;
-
-        function calcLeg(hip, phase) {
-          const legSin = Math.sin(phase);
-          const legCos = Math.cos(phase);
-
-          // Ayunan paha lebih lebar untuk langkah sprint panjang
-          const thighAngle = legSin * 0.95 + 0.14;
-
-          // Lutut terlipat tinggi di belakang saat fase dorongan
-          const kneeBend = Math.max(0.12, (1 - legCos) * 0.85 + (legSin < 0 ? -legSin * 0.55 : 0.08));
-          const shinAngle = thighAngle - kneeBend;
-
-          const kneeX = hip[0] + Math.sin(thighAngle) * thighLen;
-          const kneeY = hip[1] + Math.cos(thighAngle) * thighLen;
-
-          let footX = kneeX + Math.sin(shinAngle) * shinLen;
-          let footY = kneeY + Math.cos(shinAngle) * shinLen;
-
-          if (footY > 0) footY = 0;
-
-          return { knee: [kneeX, kneeY], foot: [footX, footY] };
-        }
-
-        function calcArm(shoulder, phase) {
-          const armSin = Math.sin(phase);
-          // Ayunan pompa lengan agresif dari bahu
-          const upperAngle = -armSin * 1.05 + 0.15;
-          const elbowBend = 1.48 + Math.max(0, -armSin) * 0.35;
-          const foreAngle = upperAngle + elbowBend;
-
-          const elbowX = shoulder[0] + Math.sin(upperAngle) * upperArmLen;
-          const elbowY = shoulder[1] + Math.cos(upperAngle) * upperArmLen;
-
-          const handX = elbowX + Math.sin(foreAngle) * foreArmLen;
-          const handY = elbowY + Math.cos(foreAngle) * foreArmLen;
-
-          return { elbow: [elbowX, elbowY], hand: [handX, handY] };
-        }
-
-        const rShoulder = [chest[0] + 1, chest[1] + 4];
-        const lShoulder = [chest[0] - 2, chest[1] + 4];
-        const rHip = [pelvis[0] + 1, pelvis[1]];
-        const lHip = [pelvis[0] - 1, pelvis[1]];
-
-        const rLeg = calcLeg(rHip, cycle);
-        const lLeg = calcLeg(lHip, cycle + Math.PI);
-        const rArm = calcArm(rShoulder, cycle);
-        const lArm = calcArm(lShoulder, cycle + Math.PI);
-
-        return {
-          head, chest, spineCtrl, pelvis,
-          rShoulder, rElbow: rArm.elbow, rHand: rArm.hand,
-          lShoulder, lElbow: lArm.elbow, lHand: lArm.hand,
-          rHip, rKnee: rLeg.knee, rFoot: rLeg.foot,
-          lHip, lKnee: lLeg.knee, lFoot: lLeg.foot
-        };
-      }   
-
-      function drawSkeletalFigure(sk, mainColor, rimColor) {
-        rCtx.save();
-        rCtx.lineCap = 'round';
-        rCtx.lineJoin = 'round';
-
-        // Warna anggota tubuh belakang sedikit lebih lembut untuk efek kedalaman (3D depth)
-        const backLimbColor = '#065B98';
-
-        // 1. Lengan Belakang (Left Arm)
-        rCtx.strokeStyle = backLimbColor;
-        rCtx.lineWidth = 9.5;
-        rCtx.beginPath();
-        rCtx.moveTo(sk.lShoulder[0], sk.lShoulder[1]);
-        rCtx.lineTo(sk.lElbow[0], sk.lElbow[1]);
-        rCtx.lineTo(sk.lHand[0], sk.lHand[1]);
-        rCtx.stroke();
-
-        // 2. Kaki Belakang (Left Leg)
-        rCtx.lineWidth = 10.5;
-        rCtx.beginPath();
-        rCtx.moveTo(sk.lHip[0], sk.lHip[1]);
-        rCtx.lineTo(sk.lKnee[0], sk.lKnee[1]);
-        rCtx.lineTo(sk.lFoot[0], sk.lFoot[1]);
-        // Telapak kaki belakang
-        rCtx.lineTo(sk.lFoot[0] + 6, sk.lFoot[1]);
-        rCtx.stroke();
-
-        // 3. Badan / Torso
-        rCtx.strokeStyle = mainColor;
-        rCtx.lineWidth = 13;
-        rCtx.beginPath();
-        rCtx.moveTo(sk.pelvis[0], sk.pelvis[1]);
-        if (sk.spineCtrl) {
-          rCtx.quadraticCurveTo(sk.spineCtrl[0], sk.spineCtrl[1], sk.chest[0], sk.chest[1]);
-        } else {
-          rCtx.lineTo(sk.chest[0], sk.chest[1]);
-        }
-        rCtx.stroke();
-
-        // 4. Kepala
-        rCtx.fillStyle = mainColor;
-        rCtx.beginPath();
-        rCtx.arc(sk.head[0], sk.head[1], sk.head[2], 0, Math.PI * 2);
-        rCtx.fill();
-
-        // 5. Kaki Depan (Right Leg)
-        rCtx.strokeStyle = mainColor;
-        rCtx.lineWidth = 11;
-        rCtx.beginPath();
-        rCtx.moveTo(sk.rHip[0], sk.rHip[1]);
-        rCtx.lineTo(sk.rKnee[0], sk.rKnee[1]);
-        rCtx.lineTo(sk.rFoot[0], sk.rFoot[1]);
-        // Telapak kaki depan agar pijakan terlihat tegas
-        rCtx.lineTo(sk.rFoot[0] + 7, sk.rFoot[1]);
-        rCtx.stroke();
-
-        // 6. Lengan Depan (Right Arm)
-        rCtx.lineWidth = 10;
-        rCtx.beginPath();
-        rCtx.moveTo(sk.rShoulder[0], sk.rShoulder[1]);
-        rCtx.lineTo(sk.rElbow[0], sk.rElbow[1]);
-        rCtx.lineTo(sk.rHand[0], sk.rHand[1]);
-        rCtx.stroke();
-
-        // 7. Highlight Aurora pada kepala
-        rCtx.strokeStyle = rimColor;
-        rCtx.lineWidth = 2.2;
-        rCtx.beginPath();
-        rCtx.arc(sk.head[0] + 3, sk.head[1] - 2, sk.head[2] - 2, -Math.PI * 0.4, Math.PI * 0.2);
-        rCtx.stroke();
-
-        rCtx.restore();
-      }
-
-
-      function onScrollLoop() {
+function onScrollLoop() {
         const scrollY = window.scrollY;
         const vh = html.clientHeight;
         const vw = html.clientWidth;
@@ -2979,16 +2237,9 @@
         if (track) {
           const trackRect = track.getBoundingClientRect();
           const trackTop = trackRect.top + scrollY;
-          const A = window._trackA || 2.4;
           const B = window._trackB || 2.0;
 
-          const q = Math.max(0, Math.min(1, (scrollY - trackTop) / (A * vh)));
-          currentScrollProgress = q;
-
-          smoothedRunnerProgress += (currentScrollProgress - smoothedRunnerProgress) * 0.15;
-          drawRunnerScene(smoothedRunnerProgress);
-
-          const r = Math.max(0, Math.min(1, (scrollY - trackTop - A * vh) / (B * vh)));
+          const r = Math.max(0, Math.min(1, (scrollY - trackTop) / (B * vh)));
           const stripW = window._stripW || 1200;
           if (strip) {
             const stripX = vw - r * (stripW + 0.35 * vw);
@@ -2999,20 +2250,6 @@
             const lettersX = vw - r * (lettersW + vw * 0.5);
             letters.style.transform = `translateX(${lettersX}px)`;
           }
-        }
-
-        const now = performance.now();
-        const dt = (now - lastTime) / 1000;
-        if (dt > 0.016) {
-          const dy = Math.abs(scrollY - lastScrollY);
-          const instSpeed = (dy / dt) / 28;
-          smoothedSpeed += (instSpeed - smoothedSpeed) * 0.12;
-          const displaySpeed = Math.min(48, Math.floor(smoothedSpeed));
-          if (readout) {
-            readout.innerHTML = `<i class="fa-solid fa-gauge-high"></i> ${displaySpeed < 10 ? '0' : ''}${displaySpeed} KM/H • PACE SPRINT`;
-          }
-          lastScrollY = scrollY;
-          lastTime = now;
         }
 
         requestAnimationFrame(onScrollLoop);
