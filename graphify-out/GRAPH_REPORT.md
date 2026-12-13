@@ -1,16 +1,16 @@
 # Graph Report - RIPKI  (2026-12-13)
 
 ## Corpus Check
-- 163 files · ~119,733 words
+- 163 files · ~119,844 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1175 nodes · 1291 edges · 149 communities (115 shown, 34 thin omitted)
+- 1176 nodes · 1292 edges · 149 communities (115 shown, 34 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 55 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d51e68b8`
+- Built from commit: `372b655a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -93,7 +93,7 @@
 - [[_COMMUNITY_Community 75|Community 75]]
 - [[_COMMUNITY_Community 89|Community 89]]
 - [[_COMMUNITY_Community 90|Community 90]]
-- [[_COMMUNITY_Community 91|Community 91]]
+- [[_COMMUNITY_Community 97|Community 97]]
 - [[_COMMUNITY_Community 98|Community 98]]
 - [[_COMMUNITY_Community 99|Community 99]]
 - [[_COMMUNITY_Community 100|Community 100]]
@@ -133,9 +133,9 @@ Nodes (34): Application Setup, Billing & Usage, Build And Deploy, CLI Flags, Clo
 
 ### Community 3 - "Community 3"
 Cohesion: 0.06
-Nodes (33): Akun Demo & Data Awal, Cara Kerja Bareng Lewat Git, code:bash (# 1. Unduh proyek), code:bash (./vendor/bin/pint), code:bash (pip install "graphifyy==0.8.3"), code:env (DB_CONNECTION=mysql), code:bash (touch database/database.sqlite   # Windows PowerShell: New-I), code:bash (php artisan migrate) (+25 more)
+Nodes (34): Akun Demo & Data Awal, Cara Kerja Bareng Lewat Git, code:bash (# 1. Unduh proyek), code:bash (./vendor/bin/pint), code:bash (pip install "graphifyy==0.8.3"), code:env (DB_CONNECTION=mysql), code:bash (touch database/database.sqlite   # Windows PowerShell: New-I), code:bash (php artisan migrate) (+26 more)
 
-### Community 4 - "Community 4"
+### Community 5 - "Community 5"
 Cohesion: 0.1
 Nodes (3): PasswordResetOtpTest, PasswordOtp, PasswordOtpService
 
@@ -145,11 +145,11 @@ Nodes (28): Architecture best practices, code:php (class CreateOrderAction), cod
 
 ### Community 7 - "Community 7"
 Cohesion: 0.07
-Nodes (26): APIs & Eloquent Resources, Application Structure & Architecture, Artisan, Conventions, Deployment, Do Things the Laravel Way, Documentation Files, Foundational Context (+18 more)
+Nodes (25): Apply cross-site request forgery protection, Audit dependencies, Authorize protected actions, Bind query parameters, code:php (class User extends Model), code:php (public function rules(): array), code:php ($path = $request->file('avatar')->store('avatars');), code:bash (composer audit) (+17 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.07
-Nodes (25): Apply cross-site request forgery protection, Audit dependencies, Authorize protected actions, Bind query parameters, code:php (class User extends Model), code:php (public function rules(): array), code:php ($path = $request->file('avatar')->store('avatars');), code:bash (composer audit) (+17 more)
+Nodes (26): APIs & Eloquent Resources, Application Structure & Architecture, Artisan, Conventions, Deployment, Do Things the Laravel Way, Documentation Files, Foundational Context (+18 more)
 
 ### Community 9 - "Community 9"
 Cohesion: 0.08
@@ -181,11 +181,11 @@ Nodes (17): Back off transient failures, Batch jobs for group coordination, code
 
 ### Community 20 - "Community 20"
 Cohesion: 0.13
-Nodes (14): code:php (public function show(int $id): View), code:php (public function show(Post $post): View), code:php (Route::get('/users/{user}/posts/{post}', function (User $use), code:php (Route::resource('posts', PostController::class);), code:php (Route::post('/podcasts/{podcast}/publish', [PodcastControlle), code:php (Route::post('/published-podcasts/{podcast}', [PublishedPodca), code:php (class PublishedPodcastController extends Controller), code:php (public function store(StorePostRequest $request, CreatePostA) (+6 more)
+Nodes (14): devDependencies, concurrently, laravel-vite-plugin, tailwindcss, @tailwindcss/vite, vite, optionalDependencies, @laravel/multiplex (+6 more)
 
 ### Community 21 - "Community 21"
 Cohesion: 0.13
-Nodes (14): devDependencies, concurrently, laravel-vite-plugin, tailwindcss, @tailwindcss/vite, vite, optionalDependencies, @laravel/multiplex (+6 more)
+Nodes (14): code:php (public function show(int $id): View), code:php (public function show(Post $post): View), code:php (Route::get('/users/{user}/posts/{post}', function (User $use), code:php (Route::resource('posts', PostController::class);), code:php (Route::post('/podcasts/{podcast}/publish', [PodcastControlle), code:php (Route::post('/published-podcasts/{podcast}', [PublishedPodca), code:php (class PublishedPodcastController extends Controller), code:php (public function store(StorePostRequest $request, CreatePostA) (+6 more)
 
 ### Community 22 - "Community 22"
 Cohesion: 0.13
@@ -197,7 +197,7 @@ Nodes (13): code:php ($key = env('API_KEY');), code:php (// config/services.php)
 
 ### Community 24 - "Community 24"
 Cohesion: 0.14
-Nodes (13): code:php ($slug = Str::slug($title);), code:php ($name = Arr::get($array, 'user.name', 'default');), code:php (Number::format(1000000);), code:php ($uri = Uri::of('https://example.com/search')), code:blade (<script>), code:php (// Check whether the query has joins.), code:php (if ($this->hasJoins()) {), Convention and style best practices (+5 more)
+Nodes (13): code:bash (php artisan make:migration create_posts_table), code:php ($table->foreignId('user_id')->constrained()->cascadeOnDelete), code:php ($table->string('slug')->unique();), code:php (// Migration), Define foreign-key constraints deliberately, Design indexes for real queries, Generate migrations with Artisan, Keep migrations focused (+5 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.14
@@ -213,7 +213,7 @@ Nodes (13): Cache event discovery during production deployment, code:php (class 
 
 ### Community 28 - "Community 28"
 Cohesion: 0.14
-Nodes (13): code:bash (php artisan make:migration create_posts_table), code:php ($table->foreignId('user_id')->constrained()->cascadeOnDelete), code:php ($table->string('slug')->unique();), code:php (// Migration), Define foreign-key constraints deliberately, Design indexes for real queries, Generate migrations with Artisan, Keep migrations focused (+5 more)
+Nodes (13): code:php ($slug = Str::slug($title);), code:php ($name = Arr::get($array, 'user.name', 'default');), code:php (Number::format(1000000);), code:php ($uri = Uri::of('https://example.com/search')), code:blade (<script>), code:php (// Check whether the query has joins.), code:php (if ($this->hasJoins()) {), Convention and style best practices (+5 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.14
@@ -221,11 +221,11 @@ Nodes (13): Add cross-field validation after base rules, code:php (public functi
 
 ### Community 30 - "Community 30"
 Cohesion: 0.15
-Nodes (12): Add context to exception classes, Choose where to report and render exceptions, code:php (class InvalidOrderException extends Exception), code:php (->withExceptions(function (Exceptions $exceptions) {), code:php (class PodcastProcessingException extends Exception implement), code:php ($exceptions->shouldRenderJsonWhen(function (Request $request), code:php (class InvalidOrderException extends Exception), Define JSON rendering for API routes (+4 more)
+Nodes (12): Bound work inside the task, code:php (Schedule::command('reports:generate')), code:php (Schedule::command('billing:charge')->daily()->onOneServer();), code:php (Schedule::command('analytics:process')->hourly()->runInBackg), code:php (Schedule::command('billing:charge')), code:php (Schedule::daily()), Group shared configuration, Prevent unwanted overlap (+4 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.15
-Nodes (12): Bound work inside the task, code:php (Schedule::command('reports:generate')), code:php (Schedule::command('billing:charge')->daily()->onOneServer();), code:php (Schedule::command('analytics:process')->hourly()->runInBackg), code:php (Schedule::command('billing:charge')), code:php (Schedule::daily()), Group shared configuration, Prevent unwanted overlap (+4 more)
+Nodes (12): Add context to exception classes, Choose where to report and render exceptions, code:php (class InvalidOrderException extends Exception), code:php (->withExceptions(function (Exceptions $exceptions) {), code:php (class PodcastProcessingException extends Exception implement), code:php ($exceptions->shouldRenderJsonWhen(function (Request $request), code:php (class InvalidOrderException extends Exception), Define JSON rendering for API routes (+4 more)
 
 ### Community 32 - "Community 32"
 Cohesion: 0.17
@@ -271,25 +271,25 @@ Nodes (7): Endpoint coverage, Endpoint tests, How to write the test, Tenant isol
 Cohesion: 0.25
 Nodes (7): Database, Fakes, mocks, and determinism, Framework fakes, How to isolate a dependency, Mocking, Outbound HTTP testing, Time and randomness
 
-### Community 49 - "Community 49"
-Cohesion: 0.29
-Nodes (6): code:php ($organization = Organization::factory()->onPlan(BillingPlan:), code:php (public static function nonAdminRoles(): array), Data providers, Each test makes its own data, Factories and test data, Record construction
-
-### Community 51 - "Community 51"
+### Community 50 - "Community 50"
 Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
 
-### Community 52 - "Community 52"
+### Community 51 - "Community 51"
 Cohesion: 0.29
 Nodes (6): code:php (public function test_unauthenticated_request_redirects_to_lo), File layout, Grouping, Naming and structure, Naming tests, Test class and methods
 
-### Community 53 - "Community 53"
+### Community 52 - "Community 52"
 Cohesion: 0.29
 Nodes (6): Common errors, Global fakes, How to find a slow test, How to run the suite in parallel, Test environment, Test suite performance
 
-### Community 54 - "Community 54"
+### Community 53 - "Community 53"
 Cohesion: 0.29
 Nodes (6): Assertions, Coverage, Data and determinism, Names and structure, Reviewing tests, Test value
+
+### Community 54 - "Community 54"
+Cohesion: 0.29
+Nodes (6): code:php ($organization = Organization::factory()->onPlan(BillingPlan:), code:php (public static function nonAdminRoles(): array), Data providers, Each test makes its own data, Factories and test data, Record construction
 
 ### Community 60 - "Community 60"
 Cohesion: 0.33
@@ -319,16 +319,16 @@ Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 Cohesion: 0.5
 Nodes (3): Built-in Laravel assertion methods, code:php (// The failure says that false is not true. Instead of this.), How to find test framework features
 
-### Community 100 - "Community 100"
+### Community 99 - "Community 99"
 Cohesion: 0.67
 Nodes (3): autoload-dev, psr-4, Tests\\
 
-### Community 101 - "Community 101"
+### Community 100 - "Community 100"
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ## Knowledge Gaps
-- **402 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+397 more)
+- **403 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+398 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **34 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -337,12 +337,12 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Application` connect `Community 1` to `Community 0`, `Community 19`, `Community 13`, `Community 55`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **Why does `PasswordOtp` connect `Community 4` to `Community 0`, `Community 1`?**
+- **Why does `PasswordOtp` connect `Community 5` to `Community 0`, `Community 1`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **Are the 16 inferred relationships involving `Application` (e.g. with `.test_job_detail_shows_applied_status_and_ats_cv_option_when_applicable()` and `.test_non_member_can_apply_to_only_five_companies_per_day()`) actually correct?**
   _`Application` has 16 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `agents`, `cloud`, `guidelines` to the rest of the system?**
-  _402 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _403 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.05 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
