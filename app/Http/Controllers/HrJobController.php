@@ -37,22 +37,6 @@ class HrJobController extends Controller
         return view('hr.dashboard', [
             'jobs' => $jobs,
             'totalApplicants' => (int) $jobs->sum('applications_count'),
-        ]);
-    }
-
-    /**
-     * Daftar lowongan aktif milik HR yang sedang login.
-     */
-    public function index(Request $request): View
-    {
-        $jobs = $request->user()
-            ->jobPosts()
-            ->withCount('applications')
-            ->latest()
-            ->get();
-
-        return view('hr.lowongan-aktif', [
-            'jobs' => $jobs,
             'badges' => $jobs->pluck('badge')->filter()->unique()->values(),
         ]);
     }
@@ -103,8 +87,18 @@ class HrJobController extends Controller
      */
     public function create(Request $request, EmployerResponsiveness $responsiveness): View
     {
+        $user = $request->user();
+        $activeJobCount = $user->jobPosts()->count();
+        $maxFreeJobs = (int) config('membership.hr_max_jobs');
+
         return view('hr.pasang-lowongan', [
-            'report' => $responsiveness->for($request->user()->id),
+            'report' => $responsiveness->for($user->id),
+            'isMember' => $user->isMember(),
+            'activeJobCount' => $activeJobCount,
+            'maxFreeJobs' => $maxFreeJobs,
+            'maxApplicantsPerJob' => (int) config('membership.hr_max_applicants_per_job'),
+            'hrMemberPrice' => (int) config('membership.hr_price'),
+            'jobLimitReached' => ! $user->isMember() && $activeJobCount >= $maxFreeJobs,
             'regions' => config('regions'),
             'careerLevels' => self::CAREER_LEVELS,
             'industries' => JobController::INDUSTRIES,
@@ -119,8 +113,19 @@ class HrJobController extends Controller
      */
     public function store(Request $request, EmployerResponsiveness $responsiveness): RedirectResponse
     {
+        $user = $request->user();
+
+        // HR non-member dibatasi maksimal 5 lowongan aktif.
+        $maxFreeJobs = (int) config('membership.hr_max_jobs');
+        if (! $user->isMember() && $user->jobPosts()->count() >= $maxFreeJobs) {
+            return redirect()
+                ->route('hr.pasang')
+                ->withInput()
+                ->with('member_limit', 'Akun HR non-member dibatasi maksimal '.$maxFreeJobs.' lowongan aktif. Upgrade ke Member HR untuk memasang lowongan tanpa batas.');
+        }
+
         // HR yang menelantarkan banyak lamaran harus membukanya dulu sebelum memasang lowongan baru
-        if ($responsiveness->for($request->user()->id)['blocked']) {
+        if ($responsiveness->for($user->id)['blocked']) {
             return redirect()->route('hr.pasang')->withInput();
         }
 

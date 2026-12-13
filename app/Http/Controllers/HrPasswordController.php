@@ -9,28 +9,29 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\View\View;
 
 class HrPasswordController extends Controller
 {
     private const VERIFIED_TTL_MINUTES = 15;
 
     /**
-     * Satu halaman untuk semua langkah. Langkah ditentukan dari status sesi.
+     * Halaman ganti kata sandi HR kini digabung di halaman Keamanan Akun (2FA + Sandi).
      */
-    public function show(Request $request, PasswordOtpService $otpService): View
+    public function show(): RedirectResponse
     {
-        $step = match (true) {
-            $this->isVerified($request) => 'reset',
-            $this->hasStarted($request) => 'verify',
+        return redirect()->route('two-factor.show');
+    }
+
+    /**
+     * Tentukan langkah ubah kata sandi HR dari sesi aktif.
+     */
+    public static function stepFor(Request $request): string
+    {
+        return match (true) {
+            self::isSessionVerified($request) => 'reset',
+            self::hasSessionStarted($request) => 'verify',
             default => 'current',
         };
-
-        return view('hr.ganti-sandi', [
-            'step' => $step,
-            'maskedEmail' => $otpService->maskEmail($request->user()->email),
-            'ttl' => PasswordOtp::TTL_MINUTES,
-        ]);
     }
 
     /**
@@ -66,7 +67,7 @@ class HrPasswordController extends Controller
             : 'Kode OTP sudah dikirim ke email Anda. Periksa kotak masuk Anda.';
 
         return redirect()
-            ->route('hr.ganti-sandi.show')
+            ->route('two-factor.show')
             ->with('status', $message);
     }
 
@@ -98,7 +99,7 @@ class HrPasswordController extends Controller
         );
         $request->session()->regenerate();
 
-        return redirect()->route('hr.ganti-sandi.show');
+        return redirect()->route('two-factor.show');
     }
 
     /**
@@ -162,6 +163,16 @@ class HrPasswordController extends Controller
 
     private function hasStarted(Request $request): bool
     {
+        return self::hasSessionStarted($request);
+    }
+
+    private function isVerified(Request $request): bool
+    {
+        return self::isSessionVerified($request);
+    }
+
+    private static function hasSessionStarted(Request $request): bool
+    {
         $until = $request->session()->get('hr_password_change.started_until');
 
         return $request->session()->get('hr_password_change.user_id') === $request->user()?->id
@@ -169,9 +180,9 @@ class HrPasswordController extends Controller
             && $until > now()->timestamp;
     }
 
-    private function isVerified(Request $request): bool
+    private static function isSessionVerified(Request $request): bool
     {
-        if (! $this->hasStarted($request)) {
+        if (! self::hasSessionStarted($request)) {
             return false;
         }
 
@@ -183,7 +194,7 @@ class HrPasswordController extends Controller
     private function backToStart(): RedirectResponse
     {
         return redirect()
-            ->route('hr.ganti-sandi.show')
+            ->route('two-factor.show')
             ->withErrors(['current_password' => 'Mulai ulang dari langkah pertama: masukkan kata sandi saat ini.']);
     }
 }

@@ -111,7 +111,7 @@ class MembershipTest extends TestCase
     public function test_valid_notification_activates_membership_once(): void
     {
         [$seeker, $payment] = $this->pendingPayment();
-        $this->fakeMidtrans($this->status($payment, 'settlement'));
+        $this->fakeMidtrans($this->paymentStatus($payment, 'settlement'));
 
         $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
         $paidAt = $payment->fresh()->paid_at;
@@ -128,7 +128,7 @@ class MembershipTest extends TestCase
     public function test_forged_notification_is_rejected(): void
     {
         [$seeker, $payment] = $this->pendingPayment();
-        $this->fakeMidtrans($this->status($payment, 'settlement'));
+        $this->fakeMidtrans($this->paymentStatus($payment, 'settlement'));
 
         $this->post(route('midtrans.notification'), ['signature_key' => 'palsu'] + $this->notificationFor($payment))
             ->assertForbidden();
@@ -141,8 +141,8 @@ class MembershipTest extends TestCase
         [$seeker, $payment] = $this->pendingPayment();
 
         Http::fake(['api.sandbox.midtrans.com/*' => Http::sequence()
-            ->push($this->status($payment, 'pending'))
-            ->push(['gross_amount' => '1.00'] + $this->status($payment, 'settlement'))]);
+            ->push($this->paymentStatus($payment, 'pending'))
+            ->push(['gross_amount' => '1.00'] + $this->paymentStatus($payment, 'settlement'))]);
         config(['services.midtrans.server_key' => 'kunci-tes']);
 
         $this->post(route('midtrans.notification'), $this->notificationFor($payment))->assertOk();
@@ -155,7 +155,7 @@ class MembershipTest extends TestCase
     public function test_returning_from_midtrans_checks_status(): void
     {
         [$seeker, $payment] = $this->pendingPayment();
-        $this->fakeMidtrans($this->status($payment, 'settlement'));
+        $this->fakeMidtrans($this->paymentStatus($payment, 'settlement'));
 
         $this->actingAs($seeker)->get(route('member.finish', ['order_id' => $payment->order_id]))
             ->assertRedirect(route('member.payment', $payment));
@@ -181,6 +181,138 @@ class MembershipTest extends TestCase
 
         $this->actingAs($seeker)->post(route('member.checkout'))->assertNotFound();
         $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_hr_can_view_and_checkout_membership_for_50000(): void
+    {
+        $this->fakeMidtrans();
+        $employer = User::factory()->create(['role' => 'employer']);
+
+        $this->actingAs($employer)
+            ->get(route('member.index'))
+            ->assertOk()
+            ->assertSee('Jadi Member HR RIPKI')
+            ->assertSee('Rp 50.000');
+
+        $this->actingAs($employer)
+            ->post(route('member.checkout'))
+            ->assertRedirect('https://app.sandbox.midtrans.com/snap/v2/vtweb/token');
+
+        $this->assertDatabaseHas('payments', [
+            'user_id' => $employer->id,
+            'amount' => 50000,
+            'status' => Payment::PENDING,
+        ]);
+        Http::assertSent(fn (Request $request) => $request['transaction_details']['gross_amount'] === 50000);
+    }
+
+    public function test_non_member_hr_is_limited_to_five_active_jobs_while_member_hr_is_unlimited(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer', 'name' => 'PT Gratis']);
+
+        foreach (range(1, 5) as $number) {
+            JobPost::create([
+                'user_id' => $employer->id,
+                'title' => "Posisi {$number}",
+                'company' => $employer->name,
+                'category' => 'profesional tech',
+                'location' => 'Jakarta Selatan, DKI Jakarta',
+                'salary' => 'Rp 10 Juta',
+            ]);
+        }
+
+        $payload = [
+            'title' => 'Posisi Keenam',
+            'job_type' => 'Full-Time',
+            'work_mode' => 'Onsite',
+            'career_level' => 'profesional',
+            'industry' => 'tech',
+            'island' => 'jawa',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+            'address' => 'Jl. Jenderal Sudirman No. 52, Jakarta Selatan',
+            'latitude' => -6.225,
+            'longitude' => 106.809,
+            'salary' => 'Rp 12 Juta',
+            'description' => 'Deskripsi posisi keenam.',
+        ];
+
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), $payload)
+            ->assertRedirect(route('hr.pasang'))
+            ->assertSessionHas('member_limit');
+
+        $this->assertSame(5, $employer->jobPosts()->count());
+
+        // Setelah menjadi member HR, bisa memasang lowongan ke-6.
+        $employer->forceFill(['member_since' => now()])->save();
+
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), $payload)
+            ->assertRedirect(route('hr.pasang'))
+            ->assertSessionHas('post_success');
+
+        $this->assertSame(6, $employer->jobPosts()->count());
+    }
+
+    public function test_non_member_hr_job_reaching_applicant_limit_is_hidden_from_job_board_until_upgrade(): void
+    {
+        Storage::fake('local');
+        config(['membership.hr_max_applicants_per_job' => 2]);
+
+        $employer = User::factory()->create(['role' => 'employer', 'name' => 'PT Kuota']);
+        $job = JobPost::create([
+            'user_id' => $employer->id,
+            'title' => 'Frontend Vue Developer',
+            'company' => $employer->name,
+            'category' => 'profesional tech',
+            'location' => 'Jakarta Selatan, DKI Jakarta',
+            'salary' => 'Rp 10 Juta',
+        ]);
+
+        foreach (range(1, 2) as $i) {
+            $applicant = User::factory()->create(['role' => 'seeker']);
+            Application::create([
+                'job_post_id' => $job->id,
+                'user_id' => $applicant->id,
+                'name' => $applicant->name,
+                'email' => $applicant->email,
+                'phone' => '08120000000'.$i,
+                'cv_path' => "cvs/test-{$i}.pdf",
+                'status' => 'baru',
+            ]);
+        }
+
+        $newSeeker = User::factory()->create(['role' => 'seeker']);
+
+        // Lowongan penuh milik HR non-member tidak tampil di bursa dan tidak bisa dilamar.
+        $this->actingAs($newSeeker)
+            ->get(route('loker'))
+            ->assertOk()
+            ->assertDontSee('Frontend Vue Developer');
+
+        $this->actingAs($newSeeker)
+            ->get(route('loker.show', $job))
+            ->assertNotFound();
+
+        $this->applyTo($newSeeker, $job)
+            ->assertRedirect(route('loker'))
+            ->assertSessionHas('apply_error');
+
+        // Setelah HR upgrade menjadi member, lowongan tampil lagi dan bisa dilamar.
+        $employer->forceFill(['member_since' => now()])->save();
+
+        $this->actingAs($newSeeker)
+            ->get(route('loker'))
+            ->assertOk()
+            ->assertSee('Frontend Vue Developer');
+
+        $this->actingAs($newSeeker)
+            ->get(route('loker.show', $job))
+            ->assertOk();
+
+        $this->applyTo($newSeeker, $job)
+            ->assertSessionHas('apply_success');
     }
 
     /**
@@ -217,7 +349,7 @@ class MembershipTest extends TestCase
     /**
      * @return array<string, string>
      */
-    private function status(Payment $payment, string $state): array
+    private function paymentStatus(Payment $payment, string $state): array
     {
         return [
             'order_id' => $payment->order_id,
@@ -233,7 +365,7 @@ class MembershipTest extends TestCase
      */
     private function notificationFor(Payment $payment): array
     {
-        $body = $this->status($payment, 'settlement');
+        $body = $this->paymentStatus($payment, 'settlement');
 
         return $body + ['signature_key' => hash('sha512', $body['order_id'].$body['status_code'].$body['gross_amount'].'kunci-tes')];
     }

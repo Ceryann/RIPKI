@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Dashboard HR & Perusahaan - RIPKI Indonesia</title>
+  <title>Dashboard Perusahaan - RIPKI Indonesia</title>
   <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/favicon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
@@ -173,6 +173,62 @@
 
     .section-block { margin-top: 52px; }
 
+    .filter-panel {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px -8px rgba(25, 53, 70, 0.08);
+      margin-bottom: 22px;
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap i {
+      position: absolute;
+      left: 15px;
+      color: #0DB8D3;
+      font-size: 14px;
+    }
+
+    .filter-input, .filter-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cfe0ec;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      color: #193546;
+      background: #F4F9FC;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .filter-input { padding-left: 40px; }
+
+    .filter-input:focus, .filter-select:focus {
+      border-color: #0DB8D3;
+      background: #ffffff;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: #ffffff;
+      border: 1px dashed #b9d4e6;
+      border-radius: 20px;
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
     .block-header {
       display: flex;
       justify-content: space-between;
@@ -266,21 +322,32 @@
       color: var(--arctic-royal);
     }
 
-    .btn-delete-job {
-      background: transparent;
+    .card-action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-card-action {
+      background: #F4F9FC;
       border: 1px solid #cfe0ec;
-      color: #557082;
-      padding: 6px 12px;
+      color: #065B98;
+      padding: 6px 11px;
       border-radius: 8px;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .btn-delete-job:hover {
-      border-color: #065B98;
-      color: #065B98;
-      background: rgba(13, 184, 211, 0.1);
+    .btn-card-action:hover {
+      border-color: #0DB8D3;
+      background: #eaf4fa;
+    }
+    .btn-card-action.danger { color: #557082; }
+    .btn-card-action.danger:hover {
+      border-color: #c92a42;
+      color: #c92a42;
+      background: rgba(201, 42, 66, 0.06);
     }
 
     .modal-overlay {
@@ -352,6 +419,7 @@
 
     @media (max-width: 992px) {
       .hr-hero { padding: 115px 20px 75px; }
+      .filter-panel { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
@@ -368,12 +436,6 @@
         </div>
         <h1 id="heroWelcomeTitle">Halo, {{ auth()->user()->name ?: 'Perusahaan Mitra' }}</h1>
         <p>Kelola iklan lowongan pekerjaan, pantau pelamar potensial secara real-time, dan percepat proses hiring bersama ekosistem talenta RIPKI.</p>
-        <div style="margin-top: 16px;">
-          <a href="{{ route('hr.ganti-sandi.show') }}"
-             style="display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none;">
-            <i class="fa-solid fa-key"></i> Ganti Kata Sandi
-          </a>
-        </div>
       </div>
     </div>
   </section>
@@ -385,10 +447,15 @@
         <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
         <span>{{ session('password_status') ?? session('status') }}</span>
       </div>
+    @elseif ($errors->any())
+      <div role="alert" style="margin-bottom: 20px; padding: 14px 18px; border-radius: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i>
+        <span>{{ $errors->first() }}</span>
+      </div>
     @endif
 
     <div class="stats-grid" id="statsGrid">
-      <a href="{{ route('hr.lowongan') }}" class="stat-card" aria-label="Lihat lowongan aktif">
+      <a href="#lowongan-saya" class="stat-card" aria-label="Lihat lowongan aktif">
         <div class="stat-icon royal"><i class="fa-solid fa-briefcase"></i></div>
         <div class="stat-info">
           <span>Lowongan Aktif</span>
@@ -417,9 +484,26 @@
         </a>
       </div>
 
+      <div class="filter-panel" id="filterPanel">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchJobInput" class="filter-input" placeholder="Cari posisi jabatan atau kota penempatan...">
+        </div>
+
+        <select id="filterBadge" class="filter-select">
+          <option value="all">Semua Label / Jenjang</option>
+          @foreach ($badges as $badgeOption)
+            <option value="{{ $badgeOption }}">{{ $badgeOption }}</option>
+          @endforeach
+        </select>
+      </div>
+
       <div class="hr-jobs-grid" id="hrJobsGrid">
         @forelse ($jobs as $job)
-          <div class="hr-job-card">
+          <div class="hr-job-card"
+               data-title="{{ mb_strtolower($job->title) }}"
+               data-location="{{ mb_strtolower($job->location) }}"
+               data-badge="{{ $job->badge ?: 'Aktif' }}">
             <div>
               <div class="hr-job-top">
                 <span class="status-pill {{ $job->badge === 'Prioritas' ? 'urgent' : 'aktif' }}">{{ $job->badge ?: 'Aktif' }}</span>
@@ -435,18 +519,36 @@
               </div>
             </div>
             <div class="hr-job-footer">
-              <a href="{{ route('hr.pelamar', ['job' => $job->id]) }}" class="applicants-count" style="text-decoration: none;">
-                <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> {{ $job->applications_count }} Pelamar
-              </a>
-              <form method="POST" action="{{ route('hr.lowongan.destroy', $job) }}" onsubmit="return confirm('Tutup dan hapus lowongan ini beserta lamaran terkait?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn-delete-job">Tutup Loker</button>
-              </form>
+              <div>
+                <a href="{{ route('hr.pelamar', ['job' => $job->id]) }}" class="applicants-count" style="text-decoration: none;">
+                  <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> {{ $job->applications_count }} Pelamar
+                </a>
+                @if (! auth()->user()->isMember() && $job->applications_count >= config('membership.hr_max_applicants_per_job'))
+                  <div style="font-size: 11px; color: #b91c1c; font-weight: 600; margin-top: 4px;">
+                    Kuota penuh ({{ config('membership.hr_max_applicants_per_job') }}/{{ config('membership.hr_max_applicants_per_job') }}) &middot; Disembunyikan dari bursa.
+                    <a href="{{ route('member.index') }}" style="color: #065B98; text-decoration: underline;">Upgrade</a>
+                  </div>
+                @endif
+              </div>
+              <div class="card-action-group">
+                <button type="button"
+                        class="btn-card-action"
+                        onclick="openEditModal(this)"
+                        data-action="{{ route('hr.lowongan.update', $job) }}"
+                        data-title="{{ $job->title }}"
+                        data-location="{{ $job->location }}"
+                        data-salary="{{ $job->salary }}"
+                        data-badge="{{ $job->badge ?: 'Aktif' }}">Edit</button>
+                <form method="POST" action="{{ route('hr.lowongan.destroy', $job) }}" onsubmit="return confirm('Tutup dan hapus lowongan ini beserta lamaran terkait?');">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" class="btn-card-action danger">Tutup Loker</button>
+                </form>
+              </div>
             </div>
           </div>
         @empty
-          <div style="grid-column: 1 / -1; background: #ffffff; border: 1px dashed #b9d4e6; border-radius: 20px; padding: 48px 24px; text-align: center; color: var(--muted);">
+          <div class="empty-state">
             <i class="fa-solid fa-briefcase" style="font-size: 32px; color: #0DB8D3; margin-bottom: 10px;"></i>
             <h3 style="font-family: 'Lato', sans-serif; color: #193546; margin-bottom: 6px;">Belum ada lowongan aktif</h3>
             <p style="font-size: 13px; margin-bottom: 18px;">Mulai tayangkan lowongan pertama Anda agar dapat ditemukan oleh pencari kerja di RIPKI.</p>
@@ -455,10 +557,49 @@
             </a>
           </div>
         @endforelse
+        <div class="empty-state" id="filterEmptyState" style="display: none;">
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 32px; color: #0DB8D3; margin-bottom: 10px;"></i>
+          <h3 style="font-family: 'Lato', sans-serif; color: #193546; margin-bottom: 6px;">Tidak ada lowongan yang sesuai</h3>
+          <p style="font-size: 13px;">Ubah kata kunci pencarian atau filter label untuk melihat posisi lainnya.</p>
+        </div>
       </div>
     </section>
 
   </main>
+
+  <div class="modal-overlay" id="editJobModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+      <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(13, 184, 211, 0.14); color: #065B98; font-size: 11px; font-weight: 700; margin-bottom: 10px;">
+        <i class="fa-solid fa-pen-to-square" style="color: #0DB8D3;"></i> PERBARUI DETAIL POSISI
+      </span>
+      <h3 style="font-family: 'Lato', sans-serif; font-size: 21px; font-weight: 900; color: #193546; margin-bottom: 16px;">Edit Lowongan Pekerjaan</h3>
+
+      <form id="editJobForm" method="POST" action="">
+        @csrf
+        @method('PATCH')
+        <div class="form-field">
+          <label for="editJobTitle">Nama Posisi / Jabatan</label>
+          <input type="text" id="editJobTitle" name="title" required>
+        </div>
+        <div class="form-field">
+          <label for="editJobLocation">Lokasi Penempatan</label>
+          <input type="text" id="editJobLocation" name="location" required>
+        </div>
+        <div class="form-field">
+          <label for="editJobSalary">Estimasi Rentang Gaji</label>
+          <input type="text" id="editJobSalary" name="salary" required>
+        </div>
+        <div class="form-field">
+          <label for="editJobBadge">Label / Jenjang</label>
+          <input type="text" id="editJobBadge" name="badge" placeholder="Contoh: Profesional, Fresh Graduate, Prioritas">
+        </div>
+        <button type="submit" class="btn-post-nav" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px; margin-top: 6px;">
+          Simpan Perubahan &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script type="module">
     import { animate, inView, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
@@ -518,6 +659,49 @@
         });
       });
     }
+  </script>
+
+  <script>
+    const jobCards = Array.from(document.querySelectorAll('.hr-job-card'));
+    const filterEmptyState = document.getElementById('filterEmptyState');
+    const searchJobInput = document.getElementById('searchJobInput');
+    const filterBadge = document.getElementById('filterBadge');
+
+    function filterHrJobs() {
+      if (!jobCards.length) return;
+
+      const keyword = searchJobInput.value.toLowerCase().trim();
+      const badgeFilter = filterBadge.value;
+      let visibleCount = 0;
+
+      jobCards.forEach(card => {
+        const matchText = card.dataset.title.includes(keyword) || card.dataset.location.includes(keyword);
+        const matchBadge = badgeFilter === 'all' || card.dataset.badge === badgeFilter;
+        const visible = matchText && matchBadge;
+        card.style.display = visible ? '' : 'none';
+        if (visible) visibleCount++;
+      });
+
+      if (filterEmptyState) {
+        filterEmptyState.style.display = visibleCount === 0 ? '' : 'none';
+      }
+    }
+
+    window.openEditModal = function(btn) {
+      document.getElementById('editJobForm').action = btn.dataset.action;
+      document.getElementById('editJobTitle').value = btn.dataset.title || '';
+      document.getElementById('editJobLocation').value = btn.dataset.location || '';
+      document.getElementById('editJobSalary').value = btn.dataset.salary || '';
+      document.getElementById('editJobBadge').value = btn.dataset.badge || '';
+      document.getElementById('editJobModal').style.display = 'flex';
+    };
+
+    window.closeEditModal = function() {
+      document.getElementById('editJobModal').style.display = 'none';
+    };
+
+    if (searchJobInput) searchJobInput.addEventListener('input', filterHrJobs);
+    if (filterBadge) filterBadge.addEventListener('change', filterHrJobs);
   </script>
 </body>
 </html>

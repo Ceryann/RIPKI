@@ -108,15 +108,16 @@ class JobController extends Controller
             return redirect()->route($request->user()->homeRoute());
         }
 
-        $jobPost->loadMissing('employer:id,company_verified_at');
+        $jobPost->loadMissing('employer:id,company_verified_at,member_since');
 
         $alreadyApplied = Application::query()
             ->where('job_post_id', $jobPost->id)
             ->where('user_id', $request->user()->id)
             ->exists();
 
-        // Lowongan yang sedang ditinjau hanya masih bisa dibuka oleh yang sudah melamar
-        abort_if($jobPost->isHidden() && ! $alreadyApplied, 404);
+        // Lowongan yang sedang ditinjau atau kuota pelamarnya penuh (HR non-member)
+        // hanya masih bisa dibuka oleh yang sudah melamar.
+        abort_if(($jobPost->isHidden() || $jobPost->hasReachedFreeApplicantLimit()) && ! $alreadyApplied, 404);
 
         // Lowongan serupa: yang kategorinya punya kata kunci sama
         $tokens = array_values(array_filter(explode(' ', (string) $jobPost->category)));

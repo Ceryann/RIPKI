@@ -17,6 +17,16 @@ class MembershipPayments
     public function __construct(private Midtrans $midtrans) {}
 
     /**
+     * Harga keanggotaan dalam rupiah sesuai peran akun.
+     */
+    public function priceFor(User $user): int
+    {
+        return $user->role === 'employer'
+            ? (int) config('membership.hr_price')
+            : (int) config('membership.price');
+    }
+
+    /**
      * Tagihan yang masih bisa dibayar: yang lama dipakai ulang, kalau tidak ada dibuat baru.
      * Bisa mengembalikan tagihan lunas bila ternyata sudah dibayar sebelumnya.
      * Null bila Midtrans tidak bisa dihubungi.
@@ -26,7 +36,7 @@ class MembershipPayments
         $payment = Payment::query()
             ->where('user_id', $user->id)
             ->where('status', Payment::PENDING)
-            ->where('amount', config('membership.price'))
+            ->where('amount', $this->priceFor($user))
             ->latest('id')
             ->first();
 
@@ -115,10 +125,13 @@ class MembershipPayments
     {
         $expiresAt = now()->addMinutes(config('membership.expiry_minutes'));
 
+        $isEmployer = $user->role === 'employer';
+        $amount = $this->priceFor($user);
+
         $payment = Payment::create([
             'user_id' => $user->id,
             'order_id' => 'MBR-'.Str::ulid(),
-            'amount' => config('membership.price'),
+            'amount' => $amount,
             'status' => Payment::PENDING,
             'expires_at' => $expiresAt,
         ]);
@@ -130,10 +143,10 @@ class MembershipPayments
                     'gross_amount' => $payment->amount,
                 ],
                 'item_details' => [[
-                    'id' => 'member-seeker',
+                    'id' => $isEmployer ? 'member-hr' : 'member-seeker',
                     'price' => $payment->amount,
                     'quantity' => 1,
-                    'name' => 'Member RIPKI (selamanya)',
+                    'name' => $isEmployer ? 'Member HR RIPKI (selamanya)' : 'Member RIPKI (selamanya)',
                 ]],
                 'customer_details' => [
                     'first_name' => Str::limit($user->name, 50, ''),

@@ -11,12 +11,11 @@
 
     // Menu utama (bar atas): hanya halaman kerja inti, maksimal 3 item.
     // 'label'     = teks menu
-    // 'nav_badge' = lencana kecil; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
+    // 'nav_badge' = lencana kecil opsional di samping label
     if ($isEmployer) {
-        $activeJobCount = $user->jobPosts()->count();
         $navLinks = [
-            ['route' => 'hr.dashboard', 'label' => 'Dashboard HR', 'icon' => 'fa-gauge-high'],
-            ['route' => 'hr.lowongan', 'label' => 'Lowongan Aktif', 'icon' => 'fa-briefcase', 'nav_badge' => ['id' => 'navJobBadge', 'text' => (string) $activeJobCount]],
+            ['route' => 'hr.dashboard', 'label' => 'Dashboard', 'icon' => 'fa-gauge-high'],
+            ['route' => 'hr.pasang', 'label' => 'Pasang Lowongan', 'icon' => 'fa-circle-plus'],
             ['route' => 'hr.pelamar', 'label' => 'Pelamar', 'icon' => 'fa-users'],
         ];
     } elseif ($user) {
@@ -68,12 +67,6 @@
     {{-- Kanan: aksi + profil --}}
     <div class="p2-nav-actions">
       @auth
-        @if ($isEmployer)
-          <a href="{{ route('hr.pasang') }}" class="nav-cta-btn">
-            <i class="fa-solid fa-circle-plus"></i> <span>Pasang Lowongan</span>
-          </a>
-        @endif
-
         <button type="button" class="profile-trigger" id="profileMenuBtn" aria-expanded="false" aria-haspopup="true">
           <div class="profile-avatar" id="avatarInitials">{{ strtoupper(mb_substr($user->name, 0, 2)) }}</div>
           <span class="profile-name-short" id="navCompanyName">{{ $user->name }}</span>
@@ -96,35 +89,20 @@
                 <i class="{{ $iconClass($link['icon']) }}"></i> {{ $link['label'] }}
               </a>
             @endforeach
-            @if ($isEmployer)
-              <a href="{{ route('hr.pasang') }}" class="profile-menu-item {{ request()->routeIs('hr.pasang') ? 'active-item' : '' }}">
-                <i class="fa-solid fa-circle-plus"></i> Pasang Lowongan
-              </a>
-            @endif
             <div class="profile-menu-divider"></div>
           </div>
 
-          @unless ($isEmployer)
-            <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
-              <i class="fa-solid fa-crown"></i> Member
-              @if ($user->isMember())
-                <span class="p2-pill-badge">Aktif</span>
-              @endif
-            </a>
-          @endunless
-
-          @if ($isEmployer)
-            <a href="{{ route('hr.ganti-sandi.show') }}"
-               class="profile-menu-item {{ request()->routeIs('hr.ganti-sandi.*') ? 'active-item' : '' }}"
-               @if (request()->routeIs('hr.ganti-sandi.*')) aria-current="page" @endif>
-              <i class="fa-solid fa-key"></i> Ganti Kata Sandi
-            </a>
-          @endif
+          <a href="{{ route('member.index') }}" class="profile-menu-item {{ request()->routeIs('member.*') ? 'active-item' : '' }}">
+            <i class="fa-solid fa-crown"></i> {{ $isEmployer ? 'Member HR' : 'Member' }}
+            @if ($user->isMember())
+              <span class="p2-pill-badge">Aktif</span>
+            @endif
+          </a>
 
           <a href="{{ route('two-factor.show') }}"
-             class="profile-menu-item {{ request()->routeIs('two-factor.show') ? 'active-item' : '' }}"
-             @if (request()->routeIs('two-factor.show')) aria-current="page" @endif>
-            <i class="fa-solid fa-shield-halved"></i> Keamanan Akun (2FA)
+             class="profile-menu-item {{ request()->routeIs('two-factor.show', 'hr.ganti-sandi.*') ? 'active-item' : '' }}"
+             @if (request()->routeIs('two-factor.show', 'hr.ganti-sandi.*')) aria-current="page" @endif>
+            <i class="fa-solid fa-shield-halved"></i> {{ $isEmployer ? 'Keamanan Akun' : 'Keamanan Akun (2FA)' }}
             @if ($user->hasTwoFactorEnabled())
               <span class="p2-pill-badge">Aktif</span>
             @endif

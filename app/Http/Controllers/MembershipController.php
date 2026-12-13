@@ -13,15 +13,20 @@ use Illuminate\View\View;
 
 class MembershipController extends Controller
 {
-    public function index(Request $request, ApplicationQuota $quota, Midtrans $midtrans): View
+    public function index(Request $request, ApplicationQuota $quota, Midtrans $midtrans, MembershipPayments $payments): View
     {
         $user = $request->user();
+        $isEmployer = $user->role === 'employer';
 
         return view('membership.index', [
             'user' => $user,
-            'price' => config('membership.price'),
+            'isEmployer' => $isEmployer,
+            'price' => $payments->priceFor($user),
             'limit' => $quota->limit(),
-            'remaining' => $quota->remaining($user),
+            'remaining' => $isEmployer ? null : $quota->remaining($user),
+            'activeJobsCount' => $isEmployer ? $user->jobPosts()->count() : null,
+            'maxJobs' => (int) config('membership.hr_max_jobs'),
+            'maxApplicantsPerJob' => (int) config('membership.hr_max_applicants_per_job'),
             'ready' => $midtrans->isConfigured(),
             'receipt' => Payment::query()
                 ->where('user_id', $user->id)

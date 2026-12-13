@@ -138,13 +138,45 @@ class JobPost extends Model
     }
 
     /**
-     * Lowongan yang tidak sedang disembunyikan moderator maupun karena laporan.
+     * Lowongan yang tidak sedang disembunyikan moderator, laporan,
+     * maupun penuh karena batas pelamar HR non-member.
      */
     #[Scope]
     protected function visible(Builder $query): void
     {
+        $maxFreeApplicants = (int) config('membership.hr_max_applicants_per_job');
+
         $query->whereNull('hidden_at')
-            ->has('openReports', '<', (int) config('hiring.report_hide_threshold'));
+            ->has('openReports', '<', (int) config('hiring.report_hide_threshold'))
+            ->where(function (Builder $q) use ($maxFreeApplicants): void {
+                $q->whereNull('user_id')
+                    ->orWhereHas('employer', fn (Builder $employer) => $employer->whereNotNull('member_since'))
+                    ->orHas('applications', '<', $maxFreeApplicants);
+            });
+    }
+
+    /**
+     * Apakah lowongan milik HR non-member ini sudah mencapai batas pelamar (80).
+     */
+    public function hasReachedFreeApplicantLimit(): bool
+    {
+        if ($this->user_id === null) {
+            return false;
+        }
+
+        $employer = $this->relationLoaded('employer')
+            ? $this->employer
+            : $this->employer()->first(['id', 'member_since']);
+
+        if ($employer === null || $employer->isMember()) {
+            return false;
+        }
+
+        $count = isset($this->applications_count)
+            ? (int) $this->applications_count
+            : $this->applications()->count();
+
+        return $count >= (int) config('membership.hr_max_applicants_per_job');
     }
 
     /**

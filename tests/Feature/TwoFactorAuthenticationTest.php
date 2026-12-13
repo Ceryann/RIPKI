@@ -406,6 +406,6 @@ class TwoFactorAuthenticationTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'employer']))
             ->get(route('two-factor.show'))
-            ->assertSee('Keamanan Akun (2FA)');
+            ->assertSee('Keamanan Akun');
     }
 }

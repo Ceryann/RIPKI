@@ -54,22 +54,28 @@ class HrPasswordTest extends TestCase
 
         $this->actingAs($employer)
             ->get(route('hr.ganti-sandi.show'))
+            ->assertRedirect(route('two-factor.show'));
+
+        $this->actingAs($employer)
+            ->get(route('two-factor.show'))
             ->assertOk()
-            ->assertSee('Ganti Kata Sandi');
+            ->assertSee('Keamanan Akun')
+            ->assertSee('Ganti Kata Sandi')
+            ->assertSee('Autentikasi Dua Faktor');
 
         $otp = $this->startHrChangePasswordFlow($employer, 'oldpassword');
 
         $this->actingAs($employer)
-            ->get(route('hr.ganti-sandi.show'))
+            ->get(route('two-factor.show'))
             ->assertOk()
             ->assertSee('Masukkan Kode OTP');
 
         $this->actingAs($employer)
             ->post(route('hr.ganti-sandi.verify'), ['otp' => $otp])
-            ->assertRedirect(route('hr.ganti-sandi.show'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employer)
-            ->get(route('hr.ganti-sandi.show'))
+            ->get(route('two-factor.show'))
             ->assertOk()
             ->assertSee('Buat Kata Sandi Baru');
 
@@ -102,7 +108,7 @@ class HrPasswordTest extends TestCase
         // Belum memulai -> verifikasi & update diarahkan ke awal
         $this->actingAs($employer)
             ->post(route('hr.ganti-sandi.verify'), ['otp' => '123456'])
-            ->assertRedirect(route('hr.ganti-sandi.show'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHasErrors('current_password');
 
         $this->actingAs($employer)
@@ -110,7 +116,7 @@ class HrPasswordTest extends TestCase
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ])
-            ->assertRedirect(route('hr.ganti-sandi.show'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHasErrors('current_password');
 
         // Sudah mulai tetapi belum verifikasi OTP -> update tetap ditolak
@@ -121,13 +127,13 @@ class HrPasswordTest extends TestCase
                 'password' => 'newpassword123',
                 'password_confirmation' => 'newpassword123',
             ])
-            ->assertRedirect(route('hr.ganti-sandi.show'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHasErrors('current_password');
 
         // Setelah verifikasi OTP, validasi panjang & konfirmasi kata sandi baru tetap berlaku
         $this->actingAs($employer)
             ->post(route('hr.ganti-sandi.verify'), ['otp' => $otp])
-            ->assertRedirect(route('hr.ganti-sandi.show'));
+            ->assertRedirect(route('two-factor.show'));
 
         $this->actingAs($employer)
             ->patch(route('hr.ganti-sandi.update'), [
@@ -204,7 +210,7 @@ class HrPasswordTest extends TestCase
     {
         $this->actingAs($employer)
             ->post(route('hr.ganti-sandi.start'), ['current_password' => $currentPassword])
-            ->assertRedirect(route('hr.ganti-sandi.show'))
+            ->assertRedirect(route('two-factor.show'))
             ->assertSessionHas('status');
 
         $otp = null;

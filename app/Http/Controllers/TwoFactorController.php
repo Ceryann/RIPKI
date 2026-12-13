@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PasswordOtp;
+use App\Services\PasswordOtpService;
 use App\Services\Totp;
 use App\Services\TwoFactorAuthenticator;
 use Illuminate\Http\RedirectResponse;
@@ -23,11 +25,13 @@ class TwoFactorController extends Controller
 
     /**
      * Tampilkan status 2FA dan langkah penyiapan yang sedang berjalan.
+     * Untuk HR, halaman ini juga memuat alur ganti kata sandi (Keamanan Akun terpadu).
      */
-    public function show(Request $request): View
+    public function show(Request $request, PasswordOtpService $otpService): View
     {
         $user = $request->user();
         $setupSecret = $user->hasTwoFactorEnabled() ? null : $user->two_factor_secret;
+        $isEmployer = $user->role === 'employer';
 
         return view('two-factor.settings', [
             'user' => $user,
@@ -38,6 +42,10 @@ class TwoFactorController extends Controller
                 : $this->totp->provisioningUri((string) config('app.name'), $user->email, $setupSecret),
             'recoveryCodes' => session('two_factor_recovery_codes'),
             'remainingRecoveryCodes' => $user->remainingRecoveryCodes(),
+            'showHrPassword' => $isEmployer,
+            'passwordStep' => $isEmployer ? HrPasswordController::stepFor($request) : null,
+            'maskedEmail' => $isEmployer ? $otpService->maskEmail($user->email) : null,
+            'otpTtl' => PasswordOtp::TTL_MINUTES,
         ]);
     }
 

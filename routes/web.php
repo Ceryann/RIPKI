@@ -102,6 +102,15 @@ Route::middleware('auth')->prefix('lamaran/{application}/pesan')->name('messages
     Route::get('/', [ApplicationMessageController::class, 'index'])->name('index');
     Route::post('/', [ApplicationMessageController::class, 'store'])->middleware('throttle:20,1')->name('store');
 });
+// Member: sekali bayar lewat Midtrans (pencari kerja & HR)
+Route::middleware(['auth', 'role:seeker,employee,employer'])->group(function () {
+    Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
+    Route::post('/member/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:10,1')->name('member.checkout');
+    Route::get('/member/selesai', [MembershipController::class, 'finish'])->name('member.finish');
+    Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->middleware('throttle:30,1')->name('member.payment');
+    Route::get('/member/struk/{payment}', [MembershipController::class, 'receipt'])->name('member.receipt');
+});
+
 // Portal Pencari Kerja (Employee): hanya untuk user dengan peran seeker/employee
 Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/employee/dashboard', [EmployeeController::class, 'dashboard'])->name('employee.dashboard');
@@ -127,13 +136,6 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::get('/loker/{jobPost}/laporkan', [JobReportController::class, 'create'])->whereNumber('jobPost')->middleware('visible.job')->name('loker.report.create');
     Route::post('/loker/{jobPost}/laporkan', [JobReportController::class, 'store'])->whereNumber('jobPost')->middleware(['visible.job', 'throttle:10,1'])->name('loker.report.store');
 
-    // Member: sekali bayar lewat Midtrans
-    Route::get('/member', [MembershipController::class, 'index'])->name('member.index');
-    Route::post('/member/checkout', [MembershipController::class, 'checkout'])->middleware('throttle:10,1')->name('member.checkout');
-    Route::get('/member/selesai', [MembershipController::class, 'finish'])->name('member.finish');
-    Route::get('/member/bayar/{payment}', [MembershipController::class, 'payment'])->middleware('throttle:30,1')->name('member.payment');
-    Route::get('/member/struk/{payment}', [MembershipController::class, 'receipt'])->name('member.receipt');
-
     // Pembuat CV ATS otomatis (khusus member)
     Route::middleware('member')->group(function () {
         Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
@@ -155,7 +157,6 @@ Route::get('/hr', function (Request $request) {
 // Portal HR: hanya untuk user dengan peran employer
 Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(function () {
     Route::get('/dashboard', [HrJobController::class, 'dashboard'])->name('dashboard');
-    Route::get('/lowongan-aktif', [HrJobController::class, 'index'])->name('lowongan');
     Route::patch('/lowongan-aktif/{jobPost}', [HrJobController::class, 'update'])->whereNumber('jobPost')->name('lowongan.update');
     Route::delete('/lowongan-aktif/{jobPost}', [HrJobController::class, 'destroy'])->whereNumber('jobPost')->name('lowongan.destroy');
     Route::get('/pelamar', [HrApplicantController::class, 'index'])->name('pelamar');

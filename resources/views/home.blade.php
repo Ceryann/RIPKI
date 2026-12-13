@@ -225,21 +225,6 @@
       color: var(--aurora-purple);
     }
 
-    .logo-badge {
-      width: calc(44 * var(--uc, 1px));
-      height: calc(44 * var(--uc, 1px));
-      border-radius: calc(12 * var(--uc, 1px));
-      background: linear-gradient(135deg, #065B98 0%, #193546 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Lato', sans-serif;
-      font-weight: 800;
-      font-size: calc(23 * var(--uc, 1px));
-      box-shadow: 0 4px 15px rgba(13, 184, 211, 0.35);
-    }
-
     .logo-text {
       font-family: 'Lato', sans-serif;
       font-weight: 800;
@@ -600,7 +585,7 @@
       margin-top: 3px;
     }
 
-    /* ================= SECTION 3: SERVICES SCROLL SCENE ================= */
+    /* ================= SECTION 3: RUNNER SCENE ================= */
     section.track {
       position: relative;
       background: var(--white);
@@ -642,7 +627,7 @@
       top: var(--edge-px, 500px);
       right: 0;
       bottom: 0;
-      background: linear-gradient(180deg, #180a26 0%, #0f2433 100%);
+      background: linear-gradient(180deg, #065B98 0%, #193546 55%, #0d2230 100%);
       color: var(--white);
       z-index: 3;
       overflow: hidden;
@@ -1141,7 +1126,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(25, 12, 38, 0.95);
+      background: rgba(13, 34, 48, 0.95);
       backdrop-filter: blur(15px);
       z-index: 1000;
       padding: 30px 24px;
@@ -1206,7 +1191,34 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 35px;
+        gap: 12px;
+        margin-bottom: 32px;
+      }
+
+      .logo-img-wrapper {
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        border-radius: 10px !important;
+        padding: 0 !important;
+      }
+
+      .logo-text {
+        font-size: 20px !important;
+        line-height: 1.1 !important;
+      }
+
+      .logo-sub {
+        font-size: 9px !important;
+        line-height: 1.25 !important;
+        max-width: 210px;
+        white-space: normal !important;
+      }
+
+      .mobile-burger-btn {
+        flex-shrink: 0 !important;
+        width: 42px !important;
+        height: 42px !important;
       }
 
       ul.vnav {
@@ -1445,7 +1457,7 @@
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 40px; height: 40px; border-radius: 10px; background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);"><img src="{{ asset('assets/logo-growth.png') }}" alt="RIPKI" style="width: 100%; height: 100%; object-fit: contain;"></div>
+          <div style="width: 40px; height: 40px; border-radius: 10px; background: transparent; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.2);"><img src="{{ asset('assets/favicon-192.png') }}" alt="RIPKI" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
           <span style="font-family: 'Lato', sans-serif; font-weight: 800; font-size: 18px; color: #fff;">RIPKI</span>
         </div>
         <button id="closeDrawerBtn" style="background: rgba(255,255,255,0.1); border: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-size: 16px; cursor: pointer;">
@@ -1491,8 +1503,8 @@
         <!-- Logo RIPKI (New Growth Arrow Logo) + Mobile Hamburger Button -->
         <div class="hero-logo ent">
           <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit;">
-            <div class="logo-img-wrapper" style="width: calc(44 * var(--uc, 1px)); height: calc(44 * var(--uc, 1px)); display: flex; align-items: center; justify-content: center; background: #ffffff; border-radius: calc(12 * var(--uc, 1px)); box-shadow: 0 4px 15px rgba(6, 91, 152, 0.12); border: 1px solid rgba(6, 91, 152, 0.08); padding: 5px;">
-              <img src="{{ asset('assets/logo-growth.png') }}" alt="RIPKI Logo" style="width: 100%; height: 100%; object-fit: contain;">
+            <div class="logo-img-wrapper" style="width: calc(44 * var(--uc, 1px)); height: calc(44 * var(--uc, 1px)); display: flex; align-items: center; justify-content: center; background: transparent; border-radius: calc(12 * var(--uc, 1px)); box-shadow: 0 4px 15px rgba(6, 91, 152, 0.25); overflow: hidden; padding: 0;">
+              <img src="{{ asset('assets/favicon-192.png') }}" alt="RIPKI Logo" style="width: 100%; height: 100%; object-fit: cover; display: block;">
             </div>
             <div>
               <div class="logo-text">RIPKI</div>
@@ -1598,7 +1610,7 @@
     </div>
   </section>
 
-  <!-- ================= SECTION 3: SERVICES SCROLL SCENE ================= -->
+  <!-- ================= SECTION 3: RUNNER SCENE ================= -->
   <section class="track" id="services">
     <div class="scene" id="servicesScene">
       <div class="giant-letters" id="giantLetters">RAIH KARIER IMPIAN</div>
@@ -1608,11 +1620,11 @@
           <div class="lead-block">
             <div class="lead-headline">
               DARI LANGKAH AWAL.<br>
-              HINGGA LEVEL TERTINGGI.<br>
+              HINGGA SPRINT TERTINGGI.<br>
               <span class="aurora-color">MENEMBUS PUNCAK KARIER.</span>
             </div>
             <div class="lead-copy">
-              <p>Setiap profesional hebat bermula dari keberanian untuk melangkah maju. RIPKI mendampingi akselerasi karier Anda dengan ribuan peluang resmi terpercaya.</p>
+              <p>Setiap profesional hebat bermula dari keberanian untuk melompat dan melangkah maju. RIPKI mendampingi akselerasi karier Anda dengan ribuan peluang resmi terpercaya.</p>
               <p>Jelajahi spesialisasi profesi Anda dan jadilah bagian dari revolusi talenta terbaik Indonesia.</p>
             </div>
           </div>
@@ -1728,17 +1740,19 @@
         html.classList.toggle('m-hp', isHp);
         html.classList.toggle('sticky', !isMobile && !isPort && vh >= 500);
 
-        // Ground band line placement for services scroll scene
+        // Ground band line placement for runner scene
         const groundEdge = Math.round(isMobile ? vh * 0.44 : vh * 0.48);
         html.style.setProperty('--edge-px', groundEdge + 'px');
 
-        // Adjust services track height for horizontal scroll
+        // Adjust services track height for runner scene
         const track = document.getElementById('services');
         const strip = document.getElementById('servicesStrip');
         if (track && strip) {
           const stripW = strip.scrollWidth;
+          const A = 0.15;
           const B = isMobile ? 1.4 : ((stripW + 0.45 * vw) / vw) * 1.1;
-          track.style.height = ((1 + B) * vh) + 'px';
+          track.style.height = ((1 + A + B) * vh) + 'px';
+          window._trackA = A;
           window._trackB = B;
           window._stripW = stripW;
         }
@@ -2237,9 +2251,10 @@ function onScrollLoop() {
         if (track) {
           const trackRect = track.getBoundingClientRect();
           const trackTop = trackRect.top + scrollY;
+          const A = window._trackA || 0.15;
           const B = window._trackB || 2.0;
 
-          const r = Math.max(0, Math.min(1, (scrollY - trackTop) / (B * vh)));
+          const r = Math.max(0, Math.min(1, (scrollY - trackTop - A * vh) / (B * vh)));
           const stripW = window._stripW || 1200;
           if (strip) {
             const stripX = vw - r * (stripW + 0.35 * vw);

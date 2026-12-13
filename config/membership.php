@@ -5,6 +5,13 @@ return [
     // Harga member pencari kerja dalam rupiah, sekali bayar untuk selamanya.
     'price' => 5000,
 
+    // Harga member HR / perusahaan dalam rupiah, sekali bayar untuk selamanya.
+    'hr_price' => 50000,
+
+    // Batas lowongan aktif dan pelamar per lowongan untuk HR non-member.
+    'hr_max_jobs' => 5,
+    'hr_max_applicants_per_job' => 80,
+
     // Batas jumlah perusahaan berbeda yang bisa dilamar non-member per hari.
     'daily_company_limit' => 5,
 

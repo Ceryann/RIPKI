@@ -39,12 +39,8 @@ class HrActiveJobsTest extends TestCase
             ->assertDontSee('UI/UX Product Designer');
 
         $this->actingAs($newEmployer)
-            ->get(route('hr.lowongan'))
-            ->assertOk()
-            ->assertSee('Belum ada lowongan aktif')
-            ->assertDontSee('Fullstack Web Developer')
-            ->assertDontSee('Management Trainee (MT) Business')
-            ->assertDontSee('UI/UX Product Designer');
+            ->get('/hr/lowongan-aktif')
+            ->assertNotFound();
     }
 
     public function test_hr_sees_only_own_jobs_and_real_applicant_counts(): void
@@ -71,13 +67,9 @@ class HrActiveJobsTest extends TestCase
             ->assertOk()
             ->assertSee('Backend Laravel Developer')
             ->assertSee('1 Pelamar')
-            ->assertDontSee($otherJob->title);
-
-        $this->actingAs($employerA)
-            ->get(route('hr.lowongan'))
-            ->assertOk()
-            ->assertSee('Backend Laravel Developer')
-            ->assertSee('1 Pelamar')
+            ->assertSee('id="searchJobInput"', false)
+            ->assertSee('id="filterBadge"', false)
+            ->assertSee('Pasang Lowongan')
             ->assertDontSee($otherJob->title);
     }
 

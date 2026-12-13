@@ -258,6 +258,10 @@ class EmployeeController extends Controller
             return redirect()->route('loker')->with('apply_error', 'Lowongan ini sedang ditinjau dan belum bisa dilamar.');
         }
 
+        if ($jobPost->hasReachedFreeApplicantLimit()) {
+            return redirect()->route('loker')->with('apply_error', 'Kuota pelamar untuk lowongan ini sudah penuh.');
+        }
+
         $alreadyApplied = Application::query()
             ->where('job_post_id', $jobPost->id)
             ->where('user_id', $user->id)

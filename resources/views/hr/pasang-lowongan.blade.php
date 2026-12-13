@@ -523,6 +523,22 @@
           <p>Isi seluruh kolom bertanda * sebelum menayangkan posisi ke bursa kerja.</p>
         </div>
 
+        @if ($jobLimitReached || session('member_limit'))
+          <div class="alert-error" role="alert">
+            <i class="fa-solid fa-crown"></i>
+            {{ session('member_limit') ?? 'Batas maksimal '.$maxFreeJobs.' lowongan aktif untuk akun HR non-member sudah tercapai. Upgrade ke Member HR (Rp '.number_format($hrMemberPrice, 0, ',', '.').') untuk pasang lowongan tanpa batas.' }}
+            <a href="{{ route('member.index') }}">Upgrade Member HR</a>.
+          </div>
+        @elseif (! $isMember)
+          <div style="margin-bottom: 18px; padding: 12px 16px; border-radius: 12px; background: #eef6fb; border: 1px solid #cfe0ec; color: #193546; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span>
+              <i class="fa-solid fa-circle-info" style="color: #065B98;"></i>
+              Kuota HR gratis: <strong>{{ $activeJobCount }}/{{ $maxFreeJobs }} lowongan aktif</strong> &middot; maks. <strong>{{ $maxApplicantsPerJob }} pelamar</strong> per lowongan.
+            </span>
+            <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700; text-decoration: underline;">Upgrade Member HR (Rp {{ number_format($hrMemberPrice, 0, ',', '.') }})</a>
+          </div>
+        @endif
+
         @if ($report['blocked'])
           <div class="alert-error" role="alert">
             <i class="fa-solid fa-circle-exclamation"></i>

@@ -199,6 +199,11 @@
     }
     .alert-success { background: rgba(16, 135, 91, 0.1); border: 1px solid rgba(16, 135, 91, 0.35); color: #0e724d; }
     .alert-warning { background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.35); color: #92400e; align-items: flex-start; line-height: 1.55; }
+    .alert-error { background: rgba(185, 28, 28, 0.08); border: 1px solid rgba(185, 28, 28, 0.3); color: #991b1b; }
+
+    .pwd-steps { display: flex; gap: 6px; margin-bottom: 16px; }
+    .pwd-steps span { flex: 1; height: 4px; border-radius: 999px; background: #dce9f2; }
+    .pwd-steps span.on { background: var(--arctic-cyan); }
 
     .btn-primary, .btn-secondary, .btn-danger {
       padding: 12px 22px;
@@ -260,8 +265,13 @@
   <section class="sec-hero">
     <div class="sec-hero-inner">
       <div class="sec-badge"><i class="fa-solid fa-shield-halved"></i> Keamanan Akun</div>
-      <h1>Autentikasi Dua Faktor</h1>
-      <p>Lindungi akun {{ $user->email }} dengan kode sekali pakai dari Google Authenticator. Fitur ini opsional dan bisa dimatikan kapan saja.</p>
+      @if ($showHrPassword)
+        <h1>Keamanan Akun</h1>
+        <p>Kelola kata sandi dan autentikasi dua faktor (Google Authenticator) untuk akun {{ $user->email }} dalam satu halaman.</p>
+      @else
+        <h1>Autentikasi Dua Faktor</h1>
+        <p>Lindungi akun {{ $user->email }} dengan kode sekali pakai dari Google Authenticator. Fitur ini opsional dan bisa dimatikan kapan saja.</p>
+      @endif
     </div>
   </section>
 
@@ -271,6 +281,88 @@
       <div class="alert alert-success">
         <i class="fa-solid fa-circle-check"></i> {{ session('two_factor_status') }}
       </div>
+    @endif
+
+    @if ($showHrPassword)
+      <section class="card" id="ganti-sandi">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><i class="fa-solid fa-key"></i> Ganti Kata Sandi</h2>
+            @if ($passwordStep === 'current')
+              <p class="card-sub">Masukkan kata sandi saat ini. Kami akan mengirimkan kode OTP ke email terdaftar untuk verifikasi.</p>
+            @elseif ($passwordStep === 'verify')
+              <p class="card-sub"><strong>Masukkan Kode OTP</strong> — Kode 6 angka sudah dikirim ke <strong>{{ $maskedEmail }}</strong>. Berlaku {{ $otpTtl }} menit.</p>
+            @else
+              <p class="card-sub"><strong>Buat Kata Sandi Baru</strong> — Kode OTP terverifikasi untuk <strong>{{ $maskedEmail }}</strong>. Masukkan kata sandi baru minimal 8 karakter.</p>
+            @endif
+          </div>
+          <span class="state-pill off">
+            Langkah {{ $passwordStep === 'current' ? '1' : ($passwordStep === 'verify' ? '2' : '3') }} dari 3
+          </span>
+        </div>
+
+        <div class="pwd-steps" aria-hidden="true">
+          <span class="on"></span>
+          <span class="{{ in_array($passwordStep, ['verify', 'reset'], true) ? 'on' : '' }}"></span>
+          <span class="{{ $passwordStep === 'reset' ? 'on' : '' }}"></span>
+        </div>
+
+        @if (session('status'))
+          <div class="alert alert-success">
+            <i class="fa-solid fa-circle-check"></i> {{ session('status') }}
+          </div>
+        @endif
+
+        @if ($passwordStep === 'current')
+          <form method="POST" action="{{ route('hr.ganti-sandi.start') }}">
+            @csrf
+            <div class="form-group">
+              <label for="hrCurrentPassword">Kata Sandi Saat Ini</label>
+              <input type="password" id="hrCurrentPassword" name="current_password" required autocomplete="current-password" placeholder="Masukkan kata sandi saat ini">
+              @error('current_password')
+                <div class="field-error">{{ $message }}</div>
+              @enderror
+            </div>
+            <button type="submit" class="btn-primary">Kirim Kode OTP</button>
+          </form>
+        @elseif ($passwordStep === 'verify')
+          <form method="POST" action="{{ route('hr.ganti-sandi.verify') }}">
+            @csrf
+            <div class="form-group">
+              <label for="hrOtpInput">Kode OTP (6 angka)</label>
+              <input type="text" id="hrOtpInput" name="otp" class="code-input" inputmode="numeric" pattern="[0-9]{6}"
+                     maxlength="6" autocomplete="one-time-code" placeholder="••••••" required>
+              @error('otp')
+                <div class="field-error">{{ $message }}</div>
+              @enderror
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Verifikasi OTP</button>
+            </div>
+          </form>
+          <form method="POST" action="{{ route('hr.ganti-sandi.resend') }}" style="margin-top: 12px;">
+            @csrf
+            <button type="submit" class="btn-secondary">Kirim Ulang Kode OTP</button>
+          </form>
+        @else
+          <form method="POST" action="{{ route('hr.ganti-sandi.update') }}">
+            @csrf
+            @method('PATCH')
+            <div class="form-group">
+              <label for="hrNewPassword">Kata Sandi Baru</label>
+              <input type="password" id="hrNewPassword" name="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter">
+              @error('password')
+                <div class="field-error">{{ $message }}</div>
+              @enderror
+            </div>
+            <div class="form-group">
+              <label for="hrNewPasswordConfirm">Konfirmasi Kata Sandi Baru</label>
+              <input type="password" id="hrNewPasswordConfirm" name="password_confirmation" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
+            </div>
+            <button type="submit" class="btn-primary">Simpan Kata Sandi Baru</button>
+          </form>
+        @endif
+      </section>
     @endif
 
     {{-- Kode pemulihan: hanya muncul sekali setelah aktivasi atau pembuatan ulang --}}
