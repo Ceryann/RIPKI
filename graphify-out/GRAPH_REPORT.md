@@ -1,16 +1,16 @@
 # Graph Report - RIPKI  (2026-12-13)
 
 ## Corpus Check
-- 222 files · ~130,889 words
+- 220 files · ~130,307 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1463 nodes · 1643 edges · 207 communities (139 shown, 68 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 66 edges (avg confidence: 0.8)
+- 1468 nodes · 1655 edges · 206 communities (136 shown, 70 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 68 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f10cf9db`
+- Built from commit: `6d5d1261`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -124,11 +124,11 @@
 - [[_COMMUNITY_Community 106|Community 106]]
 - [[_COMMUNITY_Community 107|Community 107]]
 - [[_COMMUNITY_Community 108|Community 108]]
-- [[_COMMUNITY_Community 109|Community 109]]
+- [[_COMMUNITY_Community 126|Community 126]]
+- [[_COMMUNITY_Community 127|Community 127]]
 - [[_COMMUNITY_Community 128|Community 128]]
 - [[_COMMUNITY_Community 129|Community 129]]
-- [[_COMMUNITY_Community 138|Community 138]]
-- [[_COMMUNITY_Community 139|Community 139]]
+- [[_COMMUNITY_Community 130|Community 130]]
 - [[_COMMUNITY_Community 140|Community 140]]
 - [[_COMMUNITY_Community 141|Community 141]]
 - [[_COMMUNITY_Community 142|Community 142]]
@@ -137,12 +137,13 @@
 - [[_COMMUNITY_Community 145|Community 145]]
 - [[_COMMUNITY_Community 146|Community 146]]
 - [[_COMMUNITY_Community 147|Community 147]]
+- [[_COMMUNITY_Community 148|Community 148]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `TwoFactorAuthenticationTest` - 31 edges
 2. `TrustAndSafetyTest` - 26 edges
 3. `PasswordResetOtpTest` - 22 edges
-4. `MembershipTest` - 19 edges
+4. `MembershipTest` - 22 edges
 5. `PasswordResetController` - 19 edges
 6. `InteractionTest` - 18 edges
 7. `JobReport` - 18 edges
@@ -153,7 +154,7 @@
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
 
-## Communities (207 total, 68 thin omitted)
+## Communities (206 total, 70 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.08
@@ -191,87 +192,83 @@ Nodes (25): Apply cross-site request forgery protection, Audit dependencies, Aut
 Cohesion: 0.08
 Nodes (25): Add indexes for measured query patterns, code:php ($posts = Post::all();), code:php (Schema::create('orders', function (Blueprint $table) {), code:php (Schema::create('orders', function (Blueprint $table) {), code:php ($posts = Post::all();), code:php ($posts = Post::withCount('comments')->get();), code:php ($posts = Post::withCount([), code:blade (@foreach (User::all() as $user)) (+17 more)
 
-### Community 10 - "Community 10"
+### Community 11 - "Community 11"
 Cohesion: 0.09
 Nodes (22): 10. Cara kerja bareng lewat Git, 11. Kalau ada masalah, 1. Yang harus terpasang, 2. Terima akses repositori, 3. Unduh proyek, 4. Pasang dependensi PHP, 5. Siapkan file `.env`, 6. Buat database (+14 more)
 
-### Community 11 - "Community 11"
+### Community 12 - "Community 12"
 Cohesion: 0.09
 Nodes (21): Apply global scopes sparingly, Cast date and time attributes, code:php (public function comments(): HasMany), code:php (Post::where('user_id', $user->id)->get();), code:php (Post::whereBelongsTo($user)->get();), code:php (DB::table('users')->where('active', true)->get();), code:php (User::where('active', true)->get();), code:php ($active = User::where('verified', true)->whereNotNull('activ) (+13 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.13
-Nodes (3): HrApplicationController, ReplyTemplateController, ReplyTemplate
-
-### Community 16 - "Community 16"
 Cohesion: 0.11
 Nodes (18): Caching best practices, code:php ($val = Cache::get('stats');), code:php ('failover' => ['driver' => 'failover', 'stores' => ['redis',), code:php ($val = Cache::remember('stats', 60, fn () => $this->computeS), code:php (Cache::remember('users', 300, fn () => User::all());), code:php (Cache::flexible('users', [300, 600], fn () => User::all());), code:php ($settings = Cache::memo()->get('settings');), code:php (Cache::tags(['user-1'])->flush();) (+10 more)
 
-### Community 17 - "Community 17"
+### Community 16 - "Community 16"
 Cohesion: 0.11
 Nodes (18): code:php ($response = Http::get('https://api.example.com/users');), code:php (use Illuminate\Http\Client\Pool;), code:php (it('syncs a user from the API', function () {), code:php (Http::fake([), code:php ($response = Http::connectTimeout(3)), code:php (Http::macro('github', function () {), code:php ($response = Http::retry([100, 500, 1000])), code:php ($response = Http::connectTimeout(3)) (+10 more)
+
+### Community 17 - "Community 17"
+Cohesion: 0.11
+Nodes (17): Back off transient failures, Batch jobs for group coordination, code:php (// Job), code:php (class SyncWithStripe implements ShouldQueue), code:php (class GenerateInvoice implements ShouldQueue, ShouldBeUnique), code:php (class UpdateSearchIndex implements ShouldQueue, ShouldBeUniq), code:php (public function failed(?Throwable $exception): void), code:php (public function middleware(): array) (+9 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.11
 Nodes (17): Advanced query best practices, code:php (public function scopeWithLastLoginAt($query): void), code:php (public function lastLogin(): BelongsTo), code:php ($statuses = Feature::toBase()), code:php ($feature->load('comments.user');), code:php ($query->whereHas('company', fn ($q) => $q->where('name', 'li), code:php ($query->whereIn('company_id', Company::where('name', 'like',), code:php (// Migration) (+9 more)
 
-### Community 20 - "Community 20"
-Cohesion: 0.11
-Nodes (17): Back off transient failures, Batch jobs for group coordination, code:php (// Job), code:php (class SyncWithStripe implements ShouldQueue), code:php (class GenerateInvoice implements ShouldQueue, ShouldBeUnique), code:php (class UpdateSearchIndex implements ShouldQueue, ShouldBeUniq), code:php (public function failed(?Throwable $exception): void), code:php (public function middleware(): array) (+9 more)
-
-### Community 23 - "Community 23"
+### Community 22 - "Community 22"
 Cohesion: 0.13
 Nodes (14): code:php (public function show(int $id): View), code:php (public function show(Post $post): View), code:php (Route::get('/users/{user}/posts/{post}', function (User $use), code:php (Route::resource('posts', PostController::class);), code:php (Route::post('/podcasts/{podcast}/publish', [PodcastControlle), code:php (Route::post('/published-podcasts/{podcast}', [PublishedPodca), code:php (class PublishedPodcastController extends Controller), code:php (public function store(StorePostRequest $request, CreatePostA) (+6 more)
 
-### Community 26 - "Community 26"
+### Community 24 - "Community 24"
 Cohesion: 0.13
 Nodes (14): devDependencies, concurrently, laravel-vite-plugin, tailwindcss, @tailwindcss/vite, vite, optionalDependencies, @laravel/multiplex (+6 more)
 
-### Community 27 - "Community 27"
+### Community 25 - "Community 25"
 Cohesion: 0.16
 Nodes (3): RecordLoginActivity, LoginActivity, Midtrans
 
-### Community 28 - "Community 28"
+### Community 26 - "Community 26"
 Cohesion: 0.13
 Nodes (14): Basic usage, code:css (@theme {), code:diff (- @tailwind base;), code:html (<div class="flex gap-8">), code:html (<div class="bg-white dark:bg-gray-900 text-gray-900 dark:tex), Common pitfalls, CSS-first configuration, Dark mode (+6 more)
 
-### Community 29 - "Community 29"
-Cohesion: 0.14
-Nodes (13): Cache event discovery during production deployment, code:php (class OrderShipped implements ShouldDispatchAfterCommit {}), code:php (class InvoicePaid extends Notification implements ShouldQueu), code:php ($user->notify((new InvoicePaid($invoice))->afterCommit());), code:php (Notification::route('mail', 'admin@example.com')->notify(new), Dispatch queued notifications after commit, Events and notifications best practices, Implement `HasLocalePreference` on notifiable models (+5 more)
-
-### Community 32 - "Community 32"
+### Community 27 - "Community 27"
 Cohesion: 0.14
 Nodes (13): Adding a cache to an existing environment, Adding a database to an existing environment, Checklists for Multi-Step Operations, code:block1 (- [ ] Create or select the application), code:block2 (- [ ] Confirm with the user: `ship` creates billable infrast), code:block3 (- [ ] Check existing database clusters (`database-cluster:li), code:block4 (- [ ] Check existing caches (`cache:list --json -n`)), code:block5 (- [ ] Check for verified sending domains (`resend:domains --) (+5 more)
 
-### Community 33 - "Community 33"
+### Community 30 - "Community 30"
 Cohesion: 0.14
 Nodes (13): Choose between `cursor()` and `lazy()`, code:php ($users->each(function (User $user) {), code:php ($users->each->markAsVip();), code:php (User::with('roles')->lazy()->each(function (User $user) {), code:php (User::cursor()->each(function (User $user) {), code:php (User::whereIn('id', $users->modelKeys())->update(['active' =), code:php ($users->toQuery()->update(['active' => false]);), code:php (#[CollectedBy(UserCollection::class)]) (+5 more)
 
-### Community 34 - "Community 34"
+### Community 31 - "Community 31"
 Cohesion: 0.14
 Nodes (13): code:php ($key = env('API_KEY');), code:php (// config/services.php), code:bash (# A plaintext .env file committed to the repository), code:bash (php artisan env:encrypt --env=production --readable), code:php (if (env('APP_ENV') === 'production') {), code:php (if (app()->isProduction()) {), code:php (// Repeated literal), code:php (// In a localized application) (+5 more)
 
-### Community 35 - "Community 35"
+### Community 32 - "Community 32"
+Cohesion: 0.14
+Nodes (13): Cache event discovery during production deployment, code:php (class OrderShipped implements ShouldDispatchAfterCommit {}), code:php (class InvoicePaid extends Notification implements ShouldQueu), code:php ($user->notify((new InvoicePaid($invoice))->afterCommit());), code:php (Notification::route('mail', 'admin@example.com')->notify(new), Dispatch queued notifications after commit, Events and notifications best practices, Implement `HasLocalePreference` on notifiable models (+5 more)
+
+### Community 33 - "Community 33"
 Cohesion: 0.14
 Nodes (13): code:bash (php artisan make:migration create_posts_table), code:php ($table->foreignId('user_id')->constrained()->cascadeOnDelete), code:php ($table->string('slug')->unique();), code:php (// Migration), Define foreign-key constraints deliberately, Design indexes for real queries, Generate migrations with Artisan, Keep migrations focused (+5 more)
 
-### Community 36 - "Community 36"
+### Community 34 - "Community 34"
 Cohesion: 0.14
 Nodes (13): code:php ($slug = Str::slug($title);), code:php ($name = Arr::get($array, 'user.name', 'default');), code:php (Number::format(1000000);), code:php ($uri = Uri::of('https://example.com/search')), code:blade (<script>), code:php (// Check whether the query has joins.), code:php (if ($this->hasJoins()) {), Convention and style best practices (+5 more)
 
-### Community 37 - "Community 37"
+### Community 35 - "Community 35"
 Cohesion: 0.14
 Nodes (13): Add cross-field validation after base rules, code:php (public function store(StorePostRequest $request): RedirectRe), code:php ('email' => ['required', 'email', Rule::unique('users')],), code:php ('email' => 'required|email|unique:users',), code:php (Post::create($request->all());), code:php ($post = Post::create($request->safe()->only(['title', 'body'), code:php ('company_name' => [), code:php (public function after(): array) (+5 more)
 
-### Community 38 - "Community 38"
+### Community 39 - "Community 39"
 Cohesion: 0.15
 Nodes (12): Add context to exception classes, Choose where to report and render exceptions, code:php (class InvalidOrderException extends Exception), code:php (->withExceptions(function (Exceptions $exceptions) {), code:php (class PodcastProcessingException extends Exception implement), code:php ($exceptions->shouldRenderJsonWhen(function (Request $request), code:php (class InvalidOrderException extends Exception), Define JSON rendering for API routes (+4 more)
 
-### Community 39 - "Community 39"
+### Community 40 - "Community 40"
 Cohesion: 0.15
 Nodes (12): Bound work inside the task, code:php (Schedule::command('reports:generate')), code:php (Schedule::command('billing:charge')->daily()->onOneServer();), code:php (Schedule::command('analytics:process')->hourly()->runInBackg), code:php (Schedule::command('billing:charge')), code:php (Schedule::daily()), Group shared configuration, Prevent unwanted overlap (+4 more)
 
-### Community 40 - "Community 40"
+### Community 41 - "Community 41"
 Cohesion: 0.17
 Nodes (11): Edge cases, Glob mapping, Ground rules (read before you start), Infer conventions, Process, Step 0: Orient, Step 1: Predefined sweep, Step 2: Open-ended pass (+3 more)
 
@@ -283,106 +280,106 @@ Nodes (11): A. Validation & HTTP input, B. Controllers & routing, C. Authorizati
 Cohesion: 0.17
 Nodes (10): Assert the delivery mode, code:php (class OrderShipped extends Mailable implements ShouldQueue), code:php (Mail::assertSent(OrderShipped::class);), code:php (Mail::assertQueued(OrderShipped::class);), code:bash (php artisan make:mail OrderShipped --markdown=mail.orders.sh), Dispatch queued mail after commit, Mail best practices, Queue slow mail delivery (+2 more)
 
-### Community 48 - "Community 48"
+### Community 49 - "Community 49"
 Cohesion: 0.2
 Nodes (9): Blade and view best practices, code:blade (<div {{ $attributes->merge(['class' => 'alert alert-'.$type]), code:php (return view('dashboard', compact('users'))), Prefer components for explicit interfaces, Return Blade fragments for partial rendering, Share compatible view data with a view composer, Share parent component props with `@aware`, Use `$attributes->merge()` in component templates (+1 more)
 
-### Community 52 - "Community 52"
+### Community 51 - "Community 51"
 Cohesion: 0.22
 Nodes (8): description, keywords, license, minimum-stability, name, prefer-stable, $schema, type
 
-### Community 53 - "Community 53"
+### Community 52 - "Community 52"
 Cohesion: 0.22
 Nodes (9): require-dev, fakerphp/faker, laravel/boost, laravel/pail, laravel/pao, laravel/pint, mockery/mockery, nunomaduro/collision (+1 more)
 
-### Community 54 - "Community 54"
+### Community 53 - "Community 53"
 Cohesion: 0.22
 Nodes (9): scripts, dev, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, pre-package-uninstall, setup (+1 more)
 
-### Community 55 - "Community 55"
+### Community 54 - "Community 54"
 Cohesion: 0.25
 Nodes (7): agents, cloud, guidelines, mcp, nightwatch, sail, skills
 
-### Community 60 - "Community 60"
+### Community 61 - "Community 61"
 Cohesion: 0.25
 Nodes (7): Arrange, act, assert, Assert a known value, Assert the complete result, Assertions, code:php (// The test calculates the value with the logic of the imple), How to find the correct assertion, Named response assertions
 
-### Community 61 - "Community 61"
+### Community 62 - "Community 62"
 Cohesion: 0.25
 Nodes (7): Endpoint coverage, Endpoint tests, How to write the test, Tenant isolation, Test authorization at the policy level, Testing validation, Which layer owns which case
 
-### Community 62 - "Community 62"
+### Community 63 - "Community 63"
 Cohesion: 0.25
 Nodes (7): Database, Fakes, mocks, and determinism, Framework fakes, How to isolate a dependency, Mocking, Outbound HTTP testing, Time and randomness
 
-### Community 69 - "Community 69"
-Cohesion: 0.29
-Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
-
-### Community 70 - "Community 70"
-Cohesion: 0.29
-Nodes (6): code:php (public function test_unauthenticated_request_redirects_to_lo), File layout, Grouping, Naming and structure, Naming tests, Test class and methods
-
-### Community 71 - "Community 71"
-Cohesion: 0.29
-Nodes (6): Common errors, Global fakes, How to find a slow test, How to run the suite in parallel, Test environment, Test suite performance
-
-### Community 72 - "Community 72"
-Cohesion: 0.29
-Nodes (6): Assertions, Coverage, Data and determinism, Names and structure, Reviewing tests, Test value
-
-### Community 73 - "Community 73"
+### Community 65 - "Community 65"
 Cohesion: 0.29
 Nodes (6): code:php ($organization = Organization::factory()->onPlan(BillingPlan:), code:php (public static function nonAdminRoles(): array), Data providers, Each test makes its own data, Factories and test data, Record construction
 
-### Community 77 - "Community 77"
-Cohesion: 0.33
-Nodes (5): code:sh (php -v), code:sh (composer require laravel/boost --dev), Laravel Application, Laravel Boost (opsional), Prasyarat
+### Community 71 - "Community 71"
+Cohesion: 0.29
+Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
 
-### Community 85 - "Community 85"
+### Community 72 - "Community 72"
+Cohesion: 0.29
+Nodes (6): code:php (public function test_unauthenticated_request_redirects_to_lo), File layout, Grouping, Naming and structure, Naming tests, Test class and methods
+
+### Community 73 - "Community 73"
+Cohesion: 0.29
+Nodes (6): Common errors, Global fakes, How to find a slow test, How to run the suite in parallel, Test environment, Test suite performance
+
+### Community 74 - "Community 74"
+Cohesion: 0.29
+Nodes (6): Assertions, Coverage, Data and determinism, Names and structure, Reviewing tests, Test value
+
+### Community 78 - "Community 78"
 Cohesion: 0.33
 Nodes (5): Consistency first, Decision rules, How to apply, Laravel best practices, Rule index
 
-### Community 87 - "Community 87"
+### Community 80 - "Community 80"
 Cohesion: 0.33
-Nodes (6): require, barryvdh/laravel-dompdf, laravel/framework, laravel/socialite, laravel/tinker, php
+Nodes (5): code:sh (php -v), code:sh (composer require laravel/boost --dev), Laravel Application, Laravel Boost (opsional), Prasyarat
 
 ### Community 88 - "Community 88"
 Cohesion: 0.33
+Nodes (6): require, barryvdh/laravel-dompdf, laravel/framework, laravel/socialite, laravel/tinker, php
+
+### Community 89 - "Community 89"
+Cohesion: 0.33
 Nodes (5): Consistency first, How to apply, Rule index, Testing best practices, What to test
 
-### Community 90 - "Community 90"
+### Community 91 - "Community 91"
 Cohesion: 0.4
 Nodes (4): args, command, mcpServers, laravel-boost
 
-### Community 94 - "Community 94"
+### Community 95 - "Community 95"
 Cohesion: 0.4
 Nodes (5): autoload, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
-### Community 101 - "Community 101"
+### Community 98 - "Community 98"
 Cohesion: 0.5
 Nodes (3): Built-in Laravel assertion methods, code:php (// The failure says that false is not true. Instead of this.), How to find test framework features
 
-### Community 141 - "Community 141"
+### Community 143 - "Community 143"
 Cohesion: 0.67
 Nodes (3): autoload-dev, psr-4, Tests\\
 
-### Community 142 - "Community 142"
+### Community 144 - "Community 144"
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ## Knowledge Gaps
 - **404 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+399 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **68 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ReplyTemplate` connect `Community 15` to `Community 5`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `ReplyTemplate` connect `Community 45` to `Community 5`, `Community 55`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Why does `PasswordOtp` connect `Community 3` to `Community 18`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `agents`, `cloud`, `guidelines` to the rest of the system?**
   _404 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
