@@ -73,6 +73,28 @@ class JobPostSeeder extends Seeder
 
     private const AMMAN_URL = 'https://www.amman.co.id';
 
+    private const BANK_MANDIRI_IMAGE = 'https://www.bankmandiri.co.id/documents/20143/44646000/ag-karir-value-chat-mitra.png/a22a100f-aef3-38b3-bb0c-ac563c0469e4?t=1631616342396';
+
+    private const BCA_IMAGE = 'https://karir.bca.co.id/public/assets/img/social-share.jpg';
+
+    private const INDOFOOD_IMAGE = 'https://career.indofood.com/assets/img/home-banner.jpeg';
+
+    private const JAPFA_IMAGE = 'https://d1be5sn7lppxuh.cloudfront.net/assets/files/thumb/images/carousels/cover_w436_h320_tw367_th269_x13_y1103_banner_poultry_574px.jpg';
+
+    private const SEVIMA_IMAGE = 'https://sevima.com/wp-content/themes/sevima2024-v2/img/Home-new.webp';
+
+    private const TRANSJAKARTA_IMAGE = 'https://smk.transjakarta.co.id/aset/berkas/spanduk/100169-1721729385_5959eb8269831971dc15.jpg';
+
+    private const PARKEE_IMAGE = 'https://parkee.app/thumbnail.png';
+
+    private const GUDANGADA_IMAGE = 'https://gudangada.com/wp-content/uploads/2026/02/General-Trade.png';
+
+    private const PORTCAST_IMAGE = 'https://cdn.prod.website-files.com/643006af9e6f61169be0dfb1/69cb5d2c8dcff67c6a8159ec_Open%20Graph.png';
+
+    private const FREEPORT_IMAGE = 'https://ptfi.co.id/site/uploads/images/5bd2a020b457c-thumb-about.jpg';
+
+    private const AMMAN_IMAGE = 'https://www.amman.co.id/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MzA5NSwicHVyIjoiYmxvYl9pZCJ9fQ==--1f43f40b9573dca8f2f4855b08b0be798947a6d3/company_profile_video.webp';
+
     public function run(): void
     {
         // Akun HR penampung semua lowongan seed (ganti/hapus kalau tidak perlu).
@@ -109,7 +131,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'BUMN',
                 'job_type' => 'Officer Development Program',
                 'perk' => 'Rekrutmen digital nasional',
-                'image_url' => null,
+                'image_url' => self::BANK_MANDIRI_IMAGE,
                 'description' => 'Program akselerasi karier perbankan untuk lulusan baru yang disiapkan menjadi calon pemimpin cabang dan fungsi bisnis Bank Mandiri. Proses seleksi dilakukan secara digital dari awal sampai akhir.',
                 'apply_url' => self::BANK_MANDIRI_URL,
                 'apply_note' => 'Syarat, jadwal, dan batas pendaftaran mengikuti pengumuman resmi Bank Mandiri. Cek situs karier resmi Bank Mandiri.',
@@ -161,7 +183,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Fresh Graduate',
                 'job_type' => 'Management Development Program',
                 'perk' => 'Karyawan tetap',
-                'image_url' => null,
+                'image_url' => self::BCA_IMAGE,
                 'description' => 'Program karier untuk menyiapkan calon pemimpin masa depan di industri perbankan.',
                 'education' => 'S1 semua jurusan (IPK min. 3,00) atau S2',
                 'experience' => 'Fresh graduate',
@@ -183,7 +205,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Fresh Graduate',
                 'job_type' => 'Wealth Management Program',
                 'perk' => 'Karyawan tetap',
-                'image_url' => null,
+                'image_url' => self::BCA_IMAGE,
                 'description' => 'Program pengembangan kemampuan di bidang investasi, perencanaan keuangan, dan pemasaran produk wealth management untuk nasabah.',
                 'experience' => 'Fresh graduate / first jobber',
                 'requirements' => [
@@ -201,7 +223,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time',
                 'perk' => 'Perbankan digital',
-                'image_url' => null,
+                'image_url' => self::BCA_IMAGE,
                 'description' => 'Posisi IT Engineer yang termasuk dalam daftar lowongan BCA per akhir 2026. Lingkup pekerjaan mengikuti kebutuhan unit teknologi bank.',
                 'apply_url' => self::BCA_URL,
                 'apply_note' => 'Kualifikasi lengkap dan status pendaftaran tersedia di situs karier resmi BCA.',
@@ -249,7 +271,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Fresh Graduate',
                 'job_type' => 'Management Trainee',
                 'perk' => 'Pilihan bidang HR, Sales, Warehouse, QC',
-                'image_url' => null,
+                'image_url' => self::INDOFOOD_IMAGE,
                 'description' => 'Program pengembangan terstruktur untuk lulusan baru di industri makanan dan minuman.',
                 'education' => 'S1, IPK min. 3,00',
                 'experience' => 'Fresh graduate',
@@ -303,7 +325,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time (On-site)',
                 'perk' => 'Agri-food & pakan ternak',
-                'image_url' => null,
+                'image_url' => self::JAPFA_IMAGE,
                 'description' => 'Memimpin operasional pabrik pada perusahaan agri-food terkemuka di Indonesia, dari perencanaan produksi sampai pengembangan tim dan penjagaan standar keselamatan kerja.',
                 'education' => 'S1 Teknik Mesin / Elektro / Mekatronika / Industri',
                 'experience' => 'Min. 3 tahun sebagai Plant Manager (industri sama), 5 tahun (industri berbeda), atau 6 tahun sebagai Supervisor Produksi/ME',
@@ -333,7 +355,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time (On-site)',
                 'perk' => 'Min. pengalaman 5 tahun',
-                'image_url' => null,
+                'image_url' => self::JAPFA_IMAGE,
                 'description' => 'Mengawasi operasional General Affairs di seluruh unit kerja dan berkoordinasi dengan tim HR, SHE, IT, dan Operasional untuk menjaga layanan pendukung berjalan baik.',
                 'education' => 'S1 Psikologi, Ilmu Hukum, Manajemen SDM, atau terkait',
                 'experience' => 'Min. 5 tahun di General Affairs, facility management, atau operasional pendukung',
@@ -366,7 +388,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Kontrak (On-site)',
                 'perk' => 'Min. pengalaman 4 tahun',
-                'image_url' => null,
+                'image_url' => self::SEVIMA_IMAGE,
                 'description' => 'Menjaga keamanan infrastruktur cloud dan layanan teknologi pendidikan SEVIMA.',
                 'experience' => 'Min. 4 tahun',
                 'requirements' => [
@@ -477,7 +499,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time',
                 'perk' => 'Transportasi publik',
-                'image_url' => null,
+                'image_url' => self::TRANSJAKARTA_IMAGE,
                 'description' => 'Posisi teknologi di Transjakarta pada periode rekrutmen 2026, bersama formasi Business Analyst IT dan jabatan manajerial.',
                 'apply_url' => self::TRANSJAKARTA_URL,
                 'apply_note' => 'Cek status dan kualifikasi terbaru di kanal karier resmi Transjakarta.',
@@ -529,7 +551,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Kontrak (On-site)',
                 'perk' => 'Min. pengalaman 1 tahun',
-                'image_url' => null,
+                'image_url' => self::PARKEE_IMAGE,
                 'description' => 'Membangun otomatisasi pengujian dan menjaga kualitas produk digital sistem parkir Parkee.',
                 'experience' => 'Min. 1 tahun',
                 'requirements' => [
@@ -550,7 +572,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Remote',
                 'job_type' => 'Magang (Remote)',
                 'perk' => 'Ekosistem FMCG & ritel',
-                'image_url' => null,
+                'image_url' => self::GUDANGADA_IMAGE,
                 'description' => 'Magang software engineering di platform yang menghubungkan pelaku rantai pasok FMCG dengan pengecer tradisional di Indonesia. Dikerjakan jarak jauh bersama tim produk dan engineering.',
                 'apply_url' => self::GUDANGADA_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi GudangAda atau portal lowongan tempat iklan ini tayang.',
@@ -564,7 +586,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Remote',
                 'job_type' => 'Full-Time (Remote)',
                 'perk' => 'Teknologi supply chain visibility',
-                'image_url' => null,
+                'image_url' => self::PORTCAST_IMAGE,
                 'description' => 'Mengelola banyak sumber data dan membangun pipeline untuk platform visibilitas rantai pasok Portcast. Dibutuhkan ketelitian tinggi dan kenyamanan bekerja dengan data dari banyak sistem.',
                 'apply_url' => self::PORTCAST_URL,
                 'apply_note' => 'Lamar melalui kanal karier resmi Portcast atau portal lowongan tempat iklan ini tayang.',
@@ -580,7 +602,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Fresh Graduate',
                 'job_type' => 'Fresh Graduate Program',
                 'perk' => 'Prioritas putra-putri asli Papua',
-                'image_url' => null,
+                'image_url' => self::FREEPORT_IMAGE,
                 'description' => 'Program untuk lulusan baru yang ingin memulai karier di industri pertambangan tembaga dan emas. Batch 2026 membuka 41 posisi untuk 21 jurusan, terbanyak Teknik Mesin (14 posisi), Teknik Elektro (5), dan Teknik Pertambangan (3). Penempatan di wilayah Papua.',
                 'education' => 'D4, S1, atau S2 dengan IPK min. 2,80 (skala 4,00)',
                 'experience' => 'Fresh graduate (lulus maks. 2 tahun terakhir)',
@@ -605,7 +627,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time (On-site)',
                 'perk' => 'Agri-food & pakan ternak',
-                'image_url' => null,
+                'image_url' => self::JAPFA_IMAGE,
                 'description' => 'Mengendalikan penerimaan bahan baku pakan: mendokumentasikan barang masuk, memeriksa kualitas awal, dan melaporkan ketidaksesuaian sesuai SOP pada pabrik pakan Japfa.',
                 'education' => 'S1 Peternakan / Pertanian / Kimia',
                 'experience' => 'Pengalaman di posisi entrance control lebih disukai',
@@ -640,7 +662,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time (On-site)',
                 'perk' => 'Tambang tembaga & emas',
-                'image_url' => null,
+                'image_url' => self::AMMAN_IMAGE,
                 'description' => 'Posisi administrasi dan pengendalian dokumen di PT Amman Mineral Nusa Tenggara, perusahaan tambang tembaga dan emas di Pulau Sumbawa.',
                 'apply_url' => self::AMMAN_URL,
                 'apply_note' => 'Kualifikasi lengkap dan status lowongan tersedia di situs resmi Amman Mineral. Waspadai penipuan yang mengatasnamakan rekrutmen Amman.',
@@ -654,7 +676,7 @@ class JobPostSeeder extends Seeder
                 'badge' => 'Profesional',
                 'job_type' => 'Full-Time (On-site)',
                 'perk' => 'Tambang tembaga & emas',
-                'image_url' => null,
+                'image_url' => self::AMMAN_IMAGE,
                 'description' => 'Posisi welder untuk area Process Fix Plant di PT Amman Mineral Nusa Tenggara, perusahaan tambang tembaga dan emas di Pulau Sumbawa.',
                 'apply_url' => self::AMMAN_URL,
                 'apply_note' => 'Kualifikasi lengkap dan status lowongan tersedia di situs resmi Amman Mineral. Waspadai penipuan yang mengatasnamakan rekrutmen Amman.',

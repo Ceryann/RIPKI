@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\JobImageResolver;
 use App\Services\JobRegionResolver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -79,6 +81,35 @@ class JobPost extends Model
             'requirements' => 'array',
             'benefits' => 'array',
         ];
+    }
+
+    /**
+     * Gambar lowongan. Kalau `image_url` kosong, dipakai ilustrasi bawaan yang
+     * cocok dengan bidang kerjanya; nilai di database tidak diubah.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(fn (?string $value, array $attributes): string => filled($value)
+            ? $value
+            : app(JobImageResolver::class)->resolve(
+                $attributes['title'] ?? null,
+                $attributes['company'] ?? null,
+                $attributes['category'] ?? null,
+            ));
+    }
+
+    /**
+     * Ilustrasi bawaan yang cocok dengan bidang lowongan (dipakai juga untuk fallback onerror).
+     */
+    public function defaultImageUrl(): string
+    {
+        return app(JobImageResolver::class)->resolve(
+            $this->title,
+            $this->company,
+            $this->category,
+        );
     }
 
     /**

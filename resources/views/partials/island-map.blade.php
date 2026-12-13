@@ -1541,7 +1541,7 @@
 </script>
 
 <script>
-  // Kotak petunjuk + legenda: terbuka di layar lebar, tertutup di HP.
+  // Kotak petunjuk + legenda: default tertutup di semua ukuran layar.
   (function () {
     var box = document.getElementById('m3dLegend');
     var btn = document.getElementById('m3dLegendToggle');
@@ -1552,7 +1552,7 @@
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    setOpen(!window.matchMedia('(max-width: 992px)').matches);
+    setOpen(false);
     btn.addEventListener('click', function () { setOpen(!box.classList.contains('is-open')); });
   })();
 </script>

@@ -429,7 +429,10 @@
     .more-wrap {
       display: flex;
       justify-content: center;
-      margin-top: 30px;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 26px;
     }
 
     .more-wrap[hidden] { display: none; }
@@ -437,28 +440,36 @@
     .more-btn {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 13px 28px;
-      border-radius: 999px;
-      border: 1.5px solid var(--arctic-royal);
-      background: #ffffff;
+      gap: 6px;
+      padding: 4px 2px;
+      border: none;
+      background: transparent;
       color: var(--arctic-royal);
       font-family: 'Lato', sans-serif;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      box-shadow: 0 8px 22px -10px rgba(6, 91, 152, 0.35);
-      transition: background .2s, color .2s;
+      transition: color .2s;
     }
+
+    .more-btn[hidden] { display: none; }
 
     .more-btn:hover,
     .more-btn:focus-visible {
-      background: var(--arctic-royal);
-      color: #ffffff;
+      color: var(--arctic-ocean);
+      text-decoration: underline;
+      text-underline-offset: 4px;
       outline: none;
     }
 
-    .more-btn .more-left { font-weight: 600; opacity: .8; }
+    .more-btn.less {
+      color: #546d7a;
+    }
+
+    .more-btn.less:hover,
+    .more-btn.less:focus-visible {
+      color: var(--arctic-royal);
+    }
 
     .employer-banner {
       margin-top: 80px;
@@ -596,11 +607,13 @@
           @endphp
           <div class="j-card {{ $job->category }}">
             <div class="j-card-img">
-              @if ($job->image_url)
-                <img src="{{ $job->image_url }}" alt="{{ $job->company }}">
-              @else
-                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #065B98 0%, #1B7FDC 55%, #0DB8D3 100%);"></div>
-              @endif
+              <img
+                src="{{ $job->image_url }}"
+                alt="{{ $job->company }}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.src='{{ $job->defaultImageUrl() }}';"
+              >
               @if ($job->badge)
                 <span class="j-badge {{ $badgeClass }}">{{ $job->badge }}</span>
               @endif
@@ -641,7 +654,10 @@
       @if ($jobs->count() > 0)
         <div class="more-wrap" id="moreWrap" hidden>
           <button type="button" class="more-btn" id="moreBtn" aria-controls="cardsGrid">
-            Tampilkan lebih banyak <span class="more-left">(<span id="moreLeft">0</span> lagi)</span> <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+            Tampilkan lebih banyak <i class="fa-solid fa-chevron-down" style="font-size: 11px;"></i>
+          </button>
+          <button type="button" class="more-btn less" id="lessBtn" aria-controls="cardsGrid" hidden>
+            Tampilkan lebih sedikit <i class="fa-solid fa-chevron-up" style="font-size: 11px;"></i>
           </button>
         </div>
       @endif
@@ -649,23 +665,42 @@
       {{-- Peta lowongan 3D: pulau > provinsi > kota > pin lowongan (di bawah daftar loker) --}}
       @include('partials.island-map')
 
-      <div class="employer-banner" id="employer">
-        <div>
-          <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #9ce3f0; text-transform: uppercase;">
-            PORTAL REKRUTER & PERUSAHAAN
-          </span>
-          <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1.2;">
-            Pasang Lowongan Kerja & Temukan Kandidat Terbaik Bangsa
-          </h3>
-          <p style="font-family: 'Poppins', sans-serif; font-size: 13.5px; color: #d8eff7; margin-top: 8px; max-width: 600px;">
-            Akses langsung ke database 500.000+ pencari kerja aktif siap kerja, didukung sistem penyaringan berbasis AI untuk mempercepat proses rekrutmen hingga 3 kali lebih efisien.
-          </p>
-        </div>
-        <div>
-          <a href="{{ route('hr.entry') }}" style="display: block; text-align: center; text-decoration: none; background: #ffffff; color: #065B98; border: none; padding: 14px 28px; border-radius: 999px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 8px 20px rgba(25, 53, 70, 0.25); width: 100%;">
-            Pasang Iklan Lowongan Kerja ↗
-          </a>
-        </div>
+      <div class="employer-banner" id="careerCta">
+        @if (auth()->user()->isMember())
+          <div>
+            <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #9ce3f0; text-transform: uppercase;">
+              FITUR EKSKLUSIF MEMBER
+            </span>
+            <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1.2;">
+              Buat &amp; Perbarui CV ATS Anda Sebelum Melamar
+            </h3>
+            <p style="font-family: 'Poppins', sans-serif; font-size: 13.5px; color: #d8eff7; margin-top: 8px; max-width: 600px;">
+              Susun CV rapi dan ramah sistem penyaringan HR dalam hitungan menit, lalu gunakan langsung saat melamar ke perusahaan impian Anda.
+            </p>
+          </div>
+          <div>
+            <a href="{{ route('employee.cv.builder') }}" style="display: block; text-align: center; text-decoration: none; background: #ffffff; color: #065B98; border: none; padding: 14px 28px; border-radius: 999px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 8px 20px rgba(25, 53, 70, 0.25); width: 100%;">
+              Buka CV ATS Builder &rarr;
+            </a>
+          </div>
+        @else
+          <div>
+            <span style="font-family: 'Lato', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: #9ce3f0; text-transform: uppercase;">
+              AKSELERASI KARIER PENCARI KERJA
+            </span>
+            <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1.2;">
+              Buat CV ATS Profesional &amp; Lamar Lowongan Tanpa Batas
+            </h3>
+            <p style="font-family: 'Poppins', sans-serif; font-size: 13.5px; color: #d8eff7; margin-top: 8px; max-width: 600px;">
+              Tingkatkan peluang lolos seleksi HR dengan pembuat CV ATS otomatis dan akses lamaran tanpa batas kuota harian untuk seluruh lowongan terverifikasi.
+            </p>
+          </div>
+          <div>
+            <a href="{{ route('member.index') }}" style="display: block; text-align: center; text-decoration: none; background: #ffffff; color: #065B98; border: none; padding: 14px 28px; border-radius: 999px; font-family: 'Lato', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 8px 20px rgba(25, 53, 70, 0.25); width: 100%;">
+              Jadi Member Sekarang &rarr;
+            </a>
+          </div>
+        @endif
       </div>
 
       <div class="partner-strip" style="margin-top: 70px; background: #ffffff; border-radius: 20px; border: 1px solid #dfebf2; padding: 36px 20px; text-align: center;">
@@ -764,6 +799,75 @@
     </div>
   </div>
 
+  <script>
+    // Paginasi "Tampilkan lebih banyak" dipisah dari CDN eksternal agar tombol selalu muncul.
+    (function () {
+      const cardsGrid = document.getElementById("cardsGrid");
+      if (!cardsGrid) return;
+
+      const jobCards = cardsGrid.querySelectorAll(".j-card");
+      const ROWS = 2;
+      const MIN_ONE_COLUMN = 4;
+      const gridCols = getComputedStyle(cardsGrid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+      const perPage = gridCols === 1 ? MIN_ONE_COLUMN : gridCols * ROWS;
+
+      jobCards.forEach((card, i) => card.classList.toggle("is-extra", i >= perPage));
+      cardsGrid.classList.add("is-managed");
+
+      const moreWrap = document.getElementById("moreWrap");
+      const moreBtn = document.getElementById("moreBtn");
+      const lessBtn = document.getElementById("lessBtn");
+      const shownCount = document.getElementById("shownCount");
+
+      function syncCounts() {
+        const hidden = cardsGrid.querySelectorAll(".j-card.is-extra").length;
+        const shown = jobCards.length - hidden;
+        const canToggle = jobCards.length > perPage;
+
+        if (shownCount) shownCount.textContent = shown;
+        if (moreWrap) moreWrap.hidden = !canToggle;
+        if (!canToggle) return;
+
+        if (moreBtn) moreBtn.hidden = hidden === 0;
+        if (lessBtn) lessBtn.hidden = shown <= perPage;
+      }
+      syncCounts();
+
+      if (moreBtn) {
+        moreBtn.addEventListener("click", () => {
+          const next = Array.from(cardsGrid.querySelectorAll(".j-card.is-extra")).slice(0, perPage);
+          next.forEach(card => card.classList.remove("is-extra"));
+
+          if (typeof window.__animateMoreCards === "function") {
+            window.__animateMoreCards(next);
+          }
+
+          syncCounts();
+
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+        });
+      }
+
+      if (lessBtn) {
+        lessBtn.addEventListener("click", () => {
+          jobCards.forEach((card, i) => card.classList.toggle("is-extra", i >= perPage));
+
+          const heading = document.querySelector(".section-heading-row") || cardsGrid;
+          const top = heading.getBoundingClientRect().top + window.scrollY - 96;
+          window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+
+          syncCounts();
+
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+        });
+      }
+    })();
+  </script>
+
   <script type="module">
     import { animate, inView, hover, stagger } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
 
@@ -849,49 +953,18 @@
     const cardsGrid = document.getElementById("cardsGrid");
     const jobCards = document.querySelectorAll(".j-card");
 
-    // Daftar lowongan: tampil dua baris dulu (1 kolom: 4 kartu), sisanya lewat tombol.
-    const ROWS = 2;
-    const MIN_ONE_COLUMN = 4;
-    const gridCols = getComputedStyle(cardsGrid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
-    const perPage = gridCols === 1 ? MIN_ONE_COLUMN : gridCols * ROWS;
-
-    jobCards.forEach((card, i) => card.classList.toggle("is-extra", i >= perPage));
-    cardsGrid.classList.add("is-managed");
-
-    const moreWrap = document.getElementById("moreWrap");
-    const moreBtn = document.getElementById("moreBtn");
-    const moreLeft = document.getElementById("moreLeft");
-    const shownCount = document.getElementById("shownCount");
-
-    function syncCounts() {
-      const hidden = cardsGrid.querySelectorAll(".j-card.is-extra").length;
-      if (shownCount) shownCount.textContent = jobCards.length - hidden;
-      if (moreLeft) moreLeft.textContent = hidden;
-      if (moreWrap) moreWrap.hidden = hidden === 0;
-    }
-    syncCounts();
-
-    if (moreBtn) {
-      moreBtn.addEventListener("click", () => {
-        const next = Array.from(cardsGrid.querySelectorAll(".j-card.is-extra")).slice(0, perPage);
-
-        next.forEach(card => {
-          card.classList.remove("is-extra");
-          card.style.opacity = "0";
-          card.style.transform = "translateY(24px) scale(0.97)";
-        });
-
-        animate(
-          next,
-          { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
-          { duration: 0.55, delay: stagger(0.07), easing: [0.22, 1, 0.36, 1] }
-        );
-
-        syncCounts();
-        // Tinggi halaman berubah, jadi posisi pemicu animasi di bagian bawah dihitung ulang.
-        ScrollTrigger.refresh();
+    window.__animateMoreCards = (next) => {
+      next.forEach(card => {
+        card.style.opacity = "0";
+        card.style.transform = "translateY(24px) scale(0.97)";
       });
-    }
+
+      animate(
+        next,
+        { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
+        { duration: 0.55, delay: stagger(0.07), easing: [0.22, 1, 0.36, 1] }
+      );
+    };
 
     jobCards.forEach(card => {
       if (card.classList.contains("is-extra")) return;

@@ -64,6 +64,7 @@ class JobController extends Controller
                         ->orWhere('perk', 'like', $this->like($q));
                 });
             })
+            ->orderByRaw("CASE WHEN image_url IS NOT NULL AND image_url != '' THEN 0 ELSE 1 END ASC")
             ->orderByDesc('id')
             ->get();
 
