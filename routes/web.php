@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\CompanyVerificationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\JobModerationController;
+use App\Http\Controllers\Admin\MembershipAdminController;
+use App\Http\Controllers\Admin\PaymentAdminController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\ApplicationMessageController;
@@ -216,6 +219,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
     Route::post('/laporan/{jobReport}/tindak', [AdminReportController::class, 'act'])->name('reports.act');
     Route::post('/laporan/{jobReport}/tolak', [AdminReportController::class, 'dismiss'])->name('reports.dismiss');
+
+    Route::get('/audit-log', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
+
+    Route::get('/transaksi', [PaymentAdminController::class, 'index'])->name('payments.index');
+    Route::post('/transaksi/{payment}/sinkron', [PaymentAdminController::class, 'sync'])->name('payments.sync');
+    Route::get('/transaksi/ekspor', [PaymentAdminController::class, 'export'])->name('payments.export');
+
+    Route::get('/membership', [MembershipAdminController::class, 'index'])->name('memberships.index');
+    Route::post('/membership/{user}/aktifkan', [MembershipAdminController::class, 'grant'])->name('memberships.grant');
+    Route::delete('/membership/{user}/cabut', [MembershipAdminController::class, 'revoke'])->name('memberships.revoke');
 });
 
 // Notifikasi pembayaran dari server Midtrans: tanpa login, diverifikasi lewat tanda tangan.

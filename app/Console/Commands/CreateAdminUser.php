@@ -41,8 +41,8 @@ class CreateAdminUser extends Command
             'name' => (string) $this->option('name'),
             'email' => $email,
             'password' => $password,
-            'role' => 'admin',
         ]);
+        $user->role = 'admin';
         $user->email_verified_at = now();
         $user->save();
 

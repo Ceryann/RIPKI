@@ -43,21 +43,32 @@
                         <td class="px-4 py-3">
                             @if ($company->hasVerifiedCompany())
                                 <x-verified-badge :user="$company" />
-                                <p class="mt-1 text-xs text-slate-500">sejak {{ $company->company_verified_at->format('d/m/Y') }}</p>
+                                <p class="mt-1 text-xs text-slate-500">
+                                    sejak {{ $company->company_verified_at->format('d/m/Y') }}
+                                    @if ($company->verifiedBy) · oleh {{ $company->verifiedBy->name }} @endif
+                                </p>
+                                @if (filled($company->company_verification_note))
+                                    <p class="mt-1 max-w-xs text-xs text-slate-500">{{ $company->company_verification_note }}</p>
+                                @endif
                             @else
                                 <x-panel.badge>Belum terverifikasi</x-panel.badge>
+                                @if (filled($company->company_verification_note))
+                                    <p class="mt-1 max-w-xs text-xs text-slate-500">Catatan terakhir: {{ $company->company_verification_note }}</p>
+                                @endif
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right">
                             @if ($company->hasVerifiedCompany())
-                                <form method="POST" action="{{ route('admin.companies.revoke', $company) }}" onsubmit="return confirm('Cabut lencana Terverifikasi?')">
+                                <form method="POST" action="{{ route('admin.companies.revoke', $company) }}" class="flex justify-end gap-2" onsubmit="return confirm('Cabut lencana Terverifikasi?')">
                                     @csrf
                                     @method('DELETE')
+                                    <input name="reason" required maxlength="255" placeholder="Alasan pencabutan" aria-label="Alasan pencabutan verifikasi" class="w-44 rounded-md border border-slate-300 px-2 py-1.5 text-xs">
                                     <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-50">Cabut lencana</button>
                                 </form>
                             @else
-                                <form method="POST" action="{{ route('admin.companies.verify', $company) }}">
+                                <form method="POST" action="{{ route('admin.companies.verify', $company) }}" class="flex justify-end gap-2">
                                     @csrf
+                                    <input name="note" maxlength="255" placeholder="Catatan verifikasi (opsional)" aria-label="Catatan verifikasi perusahaan" class="w-44 rounded-md border border-slate-300 px-2 py-1.5 text-xs">
                                     <button type="submit" class="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">Tandai terverifikasi</button>
                                 </form>
                             @endif

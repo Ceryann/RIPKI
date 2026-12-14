@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\TwoFactorAuthenticator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ class GoogleAuthController extends Controller
     /**
      * Terima balasan Google, lalu login atau buat akun baru.
      */
-    public function callback(Request $request): RedirectResponse
+    public function callback(Request $request, TwoFactorAuthenticator $twoFactor): RedirectResponse
     {
         $role = $request->session()->pull('google_role', 'seeker');
 
@@ -59,6 +60,10 @@ class GoogleAuthController extends Controller
             ?? User::where('email', $googleUser->getEmail())->first();
 
         if ($user) {
+            if ($user->isAdmin()) {
+                return $fail('Akun admin tidak dapat masuk menggunakan Google. Silakan masuk dengan email dan kata sandi.');
+            }
+
             if ($user->isDisabled()) {
                 return $fail('Akun ini dinonaktifkan oleh admin RIPKI. Hubungi admin bila ini keliru.');
             }
@@ -79,8 +84,8 @@ class GoogleAuthController extends Controller
                 'name' => $googleUser->getName() ?: $googleUser->getEmail(),
                 'email' => $googleUser->getEmail(),
                 'google_id' => $googleUser->getId(),
-                'role' => $role,
             ]);
+            $user->role = $role;
         }
 
         if (! $user->email_verified_at) {
@@ -88,6 +93,17 @@ class GoogleAuthController extends Controller
         }
 
         $user->save();
+
+        if ($user->hasTwoFactorEnabled()) {
+            $twoFactor->startChallenge(
+                $request,
+                $user,
+                $user->role === 'employer' ? 'employer' : 'seeker',
+                true,
+            );
+
+            return redirect()->route('two-factor.challenge');
+        }
 
         Auth::login($user, true);
         $request->session()->regenerate();
