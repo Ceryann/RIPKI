@@ -519,7 +519,10 @@
       </div>
 
       <h1>{{ $job->title }}</h1>
-      <div class="hero-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
+      <div class="hero-company" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span><i class="fa-solid fa-building"></i> {{ $job->company }}</span>
+        <x-verified-badge :user="$job->employer" variant="hero" />
+      </div>
 
       <div class="hero-meta">
         <span><i class="fa-solid fa-location-dot"></i> {{ $job->location }}</span>
@@ -628,7 +631,13 @@
         <div class="salary-value">{{ $job->salary }}</div>
 
         <ul class="summary-list">
-          <li><span>Perusahaan</span><span>{{ $job->company }}</span></li>
+          <li>
+            <span>Perusahaan</span>
+            <span style="display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px;">
+              {{ $job->company }}
+              <x-verified-badge :user="$job->employer" />
+            </span>
+          </li>
           <li><span>Lokasi</span><span>{{ $job->location }}</span></li>
           @if ($job->address)
             <li><span>Alamat</span><span>{{ $job->address }}</span></li>
@@ -642,6 +651,13 @@
           @endif
           <li><span>Ditayangkan</span><span>{{ $job->created_at?->format('d M Y') }}</span></li>
         </ul>
+
+        @if ($job->employer?->hasVerifiedCompany())
+          <div style="margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; border: 1px solid rgba(5, 150, 105, 0.25); color: #065f46; font-size: 12px; line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
+            <i class="fa-solid fa-shield-halved" style="color: #059669; margin-top: 2px;"></i>
+            <span><strong>HRD Terverifikasi Admin.</strong> Identitas perusahaan ini telah dicek oleh tim Admin RIPKI.</span>
+          </div>
+        @endif
 
         @include('partials.employer-report', ['report' => $employerReport])
 
@@ -667,7 +683,10 @@
       <div class="related-grid">
         @foreach ($related as $item)
           <a href="{{ route('loker.show', $item) }}" class="related-card">
-            <div class="rc-company"><i class="fa-solid fa-building"></i> {{ $item->company }}</div>
+            <div class="rc-company" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+              <span><i class="fa-solid fa-building"></i> {{ $item->company }}</span>
+              <x-verified-badge :user="$item->employer" />
+            </div>
             <div class="rc-title">{{ $item->title }}</div>
             <div class="rc-meta">
               <span><i class="fa-solid fa-location-dot"></i> {{ $item->location }}</span>

@@ -37,7 +37,7 @@ class EmployeeController extends Controller
         $user = $request->user()->loadMissing('employeeProfile');
 
         $applications = $user->applications()
-            ->with('jobPost')
+            ->with('jobPost.employer:id,company_verified_at')
             ->latest()
             ->get();
 

@@ -70,9 +70,12 @@ class JobController extends Controller
         $loc = $request->query('loc');
         $loc = is_string($loc) && isset(self::LOCATIONS[$loc]) ? $loc : '';
 
+        $verifiedOnly = $request->boolean('verified');
+
         $jobs = JobPost::query()
             ->visible()
             ->with('employer:id,company_verified_at')
+            ->when($verifiedOnly, fn ($query) => $query->whereHas('employer', fn ($employer) => $employer->whereNotNull('company_verified_at')))
             ->when($cat !== 'all', fn ($query) => $query->where('category', 'like', $this->like($cat)))
             ->when($industry !== '', fn ($query) => $query->where('category', 'like', $this->like($industry)))
             ->when($loc === 'remote', fn ($query) => $query->where('category', 'like', $this->like('remote')))
@@ -109,6 +112,7 @@ class JobController extends Controller
             'q' => $q,
             'industry' => $industry,
             'loc' => $loc,
+            'verifiedOnly' => $verifiedOnly,
             'industries' => self::INDUSTRIES,
             'locations' => self::LOCATIONS,
             'mapJobs' => $mapJobs,

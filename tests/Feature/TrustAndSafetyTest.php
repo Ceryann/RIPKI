@@ -578,4 +578,64 @@ class TrustAndSafetyTest extends TestCase
             ->assertDontSee(route('employee.cv.builder'), false)
             ->assertDontSee(route('member.index'), false);
     }
+
+    public function test_admin_verified_hrd_badge_and_filter_appear_for_seekers_and_hrd(): void
+    {
+        $admin = $this->admin();
+        $verifiedHr = $this->employer(['name' => 'PT Terpercaya Nusantara']);
+        $unverifiedHr = $this->employer(['name' => 'PT Belum Verifikasi']);
+        $seeker = $this->seeker();
+
+        $verifiedJob = $this->makeJob($verifiedHr, 'Senior Backend Engineer');
+        $unverifiedJob = $this->makeJob($unverifiedHr, 'Staff Administrasi');
+
+        // Sebelum diverifikasi admin, HR belum punya lencana dan filter verified=1 kosong
+        $this->actingAs($verifiedHr)
+            ->get(route('hr.dashboard'))
+            ->assertOk()
+            ->assertSee('MENUNGGU VERIFIKASI ADMIN');
+
+        $this->actingAs($seeker)
+            ->get(route('loker', ['verified' => 1]))
+            ->assertOk()
+            ->assertViewHas('jobs', fn ($jobs) => $jobs->isEmpty());
+
+        // Admin memverifikasi HRD
+        $this->actingAs($admin)
+            ->post(route('admin.companies.verify', $verifiedHr), ['note' => 'Domain resmi valid'])
+            ->assertRedirect();
+
+        // HRD melihat status terverifikasi di dashboard HR
+        $this->actingAs($verifiedHr->fresh())
+            ->get(route('hr.dashboard'))
+            ->assertOk()
+            ->assertSee('HRD TERVERIFIKASI ADMIN');
+
+        // Pencari kerja melihat lencana HRD Terverifikasi di bursa lowongan, detail, dan filter verified=1
+        $this->actingAs($seeker)
+            ->get(route('loker', ['verified' => 1]))
+            ->assertOk()
+            ->assertViewHas('jobs', fn ($jobs) => $jobs->pluck('id')->all() === [$verifiedJob->id])
+            ->assertSee('HRD Terverifikasi');
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $verifiedJob))
+            ->assertOk()
+            ->assertSee('HRD Terverifikasi Admin.');
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $unverifiedJob))
+            ->assertOk()
+            ->assertDontSee('HRD Terverifikasi Admin.');
+
+        // Admin mencabut verifikasi -> lencana hilang di detail lowongan
+        $this->actingAs($admin)
+            ->delete(route('admin.companies.revoke', $verifiedHr), ['reason' => 'Perlu verifikasi ulang'])
+            ->assertRedirect();
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $verifiedJob))
+            ->assertOk()
+            ->assertDontSee('HRD Terverifikasi Admin.');
+    }
 }

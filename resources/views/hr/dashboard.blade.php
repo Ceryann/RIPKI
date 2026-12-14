@@ -506,7 +506,14 @@
     <div class="hr-hero-inner">
       <div>
         <div class="hr-badge">
-          <i class="fa-solid fa-building-shield"></i> DASHBOARD REKRUTER TERVERIFIKASI
+          @if (auth()->user()->hasVerifiedCompany())
+            <i class="fa-solid fa-circle-check" style="color: #6ee7b7;"></i> HRD TERVERIFIKASI ADMIN
+            @if (auth()->user()->company_verified_at)
+              &middot; SEJAK {{ strtoupper(auth()->user()->company_verified_at->format('d M Y')) }}
+            @endif
+          @else
+            <i class="fa-solid fa-building"></i> DASHBOARD HRD &middot; MENUNGGU VERIFIKASI ADMIN
+          @endif
         </div>
         <h1 id="heroWelcomeTitle">Halo, {{ auth()->user()->name ?: 'Perusahaan Mitra' }}</h1>
         <p>Kelola iklan lowongan pekerjaan, pantau pelamar potensial secara real-time, dan percepat proses hiring bersama ekosistem talenta RIPKI.</p>

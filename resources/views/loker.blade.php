@@ -591,10 +591,18 @@
           @foreach ($tabs as $key => [$label, $icon, $color])
             <a href="{{ route('loker', array_merge(request()->except(['cat']), ['cat' => $key])) }}#portal" class="p-tab {{ $cat === $key ? 'active' : '' }}" style="text-decoration: none;"><i class="fa-solid {{ $icon }}" @if ($color) style="color: {{ $color }};" @endif></i> {{ $label }}</a>
           @endforeach
+          <a href="{{ route('loker', $verifiedOnly ? request()->except(['verified']) : array_merge(request()->all(), ['verified' => 1])) }}#portal"
+             class="p-tab {{ $verifiedOnly ? 'active' : '' }}"
+             style="text-decoration: none; {{ $verifiedOnly ? '' : 'border-color: rgba(5, 150, 105, 0.35); color: #047857;' }}">
+            <i class="fa-solid fa-circle-check" style="color: {{ $verifiedOnly ? '#ffffff' : '#059669' }};"></i> HRD Terverifikasi
+          </a>
         </div>
 
         <form method="GET" action="{{ route('loker') }}#portal">
           <input type="hidden" name="cat" value="{{ $cat }}">
+          @if ($verifiedOnly)
+            <input type="hidden" name="verified" value="1">
+          @endif
           <div class="portal-inputs">
             <div class="p-field">
               <label>Posisi / Keahlian / Jabatan</label>
@@ -679,7 +687,10 @@
             </div>
             <div class="j-card-body">
               <div>
-                <div class="j-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
+                <div class="j-company" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                  <span><i class="fa-solid fa-building"></i> {{ $job->company }}</span>
+                  <x-verified-badge :user="$job->employer" />
+                </div>
                 <h4 class="j-title"><a href="{{ route('loker.show', $job) }}" class="card-link">{{ $job->title }}</a></h4>
                 <p class="j-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 110) }}</p>
                 <div class="j-meta">

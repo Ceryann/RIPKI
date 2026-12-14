@@ -566,7 +566,10 @@
                 <tr>
                   <td>
                     <div class="job-title-cell">{{ $application->jobPost?->title ?? 'Lowongan tidak tersedia' }}</div>
-                    <div class="job-company-cell">{{ $application->jobPost?->company ?? '-' }}</div>
+                    <div class="job-company-cell" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                      <span>{{ $application->jobPost?->company ?? '-' }}</span>
+                      <x-verified-badge :user="$application->jobPost?->employer" />
+                    </div>
                   </td>
                   <td>
                     <div>{{ $application->jobPost?->location ?? '-' }}</div>
