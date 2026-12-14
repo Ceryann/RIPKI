@@ -1,7 +1,7 @@
-# Graph Report - RIPKI  (2026-12-13)
+# Graph Report - RIPKI  (2026-12-14)
 
 ## Corpus Check
-- 223 files · ~133,286 words
+- 223 files · ~133,311 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6d5f1b0c`
+- Built from commit: `f9373d55`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
