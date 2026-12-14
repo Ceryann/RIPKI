@@ -53,8 +53,8 @@ class JobController extends Controller
      */
     public function index(Request $request): View|RedirectResponse
     {
-        // HR dan admin tidak memakai bursa pencari kerja, arahkan ke dashboard masing-masing
-        if (in_array($request->user()?->role, ['employer', 'admin'], true)) {
+        // HR tidak memakai bursa pencari kerja, arahkan ke dashboard HR.
+        if ($request->user()?->role === 'employer') {
             return redirect()->route($request->user()->homeRoute());
         }
 
@@ -125,8 +125,8 @@ class JobController extends Controller
      */
     public function show(Request $request, JobPost $jobPost): View|RedirectResponse
     {
-        // HR dan admin tidak memakai bursa pencari kerja, arahkan ke dashboard masing-masing
-        if (in_array($request->user()?->role, ['employer', 'admin'], true)) {
+        // HR tidak memakai bursa pencari kerja, arahkan ke dashboard HR.
+        if ($request->user()?->role === 'employer') {
             return redirect()->route($request->user()->homeRoute());
         }
 
