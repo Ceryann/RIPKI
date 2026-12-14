@@ -695,9 +695,6 @@
   <section class="hr-hero">
     <div class="hr-hero-inner">
       <div>
-        <div class="hr-badge">
-          <i class="fa-solid fa-bullhorn"></i> PUBLIKASI REKRUTMEN RESMI
-        </div>
         <h1>Pasang Lowongan Baru</h1>
         <p>Lengkapi detail jabatan, rentang kompensasi, dan alamat penempatan. Setelah tayang, lowongan Anda otomatis muncul di peta pulau pada bursa lowongan pencari kerja.</p>
       </div>

@@ -508,9 +508,6 @@
         @php
           $hrUser = auth()->user();
         @endphp
-        <div class="hr-badge">
-          <i class="fa-solid fa-building-shield"></i> DASHBOARD PERUSAHAAN &amp; HRD
-        </div>
         <h1 id="heroWelcomeTitle" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
           <span>Halo, {{ $hrUser->name ?: 'Perusahaan Mitra' }}</span>
           <x-verified-badge :user="$hrUser" variant="hero" />

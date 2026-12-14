@@ -70,19 +70,22 @@
     .portal-banner-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 20px;
-      border-radius: 999px;
-      background: rgba(13, 184, 211, 0.22);
-      border: 1px solid rgba(13, 184, 211, 0.6);
-      backdrop-filter: blur(6px);
+      gap: 14px;
       font-family: 'Lato', sans-serif;
       font-weight: 700;
       font-size: 11px;
-      letter-spacing: .12em;
+      letter-spacing: .22em;
       text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 24px;
+      color: rgba(230, 247, 252, 0.88);
+      margin-bottom: 18px;
+    }
+
+    .portal-banner-badge::before,
+    .portal-banner-badge::after {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.42);
     }
 
     .portal-gateway h2 {
@@ -566,7 +569,7 @@
 
   <div class="portal-gateway">
     <div class="portal-banner-badge">
-      <i class="fa-solid"></i> BURSA LOWONGAN KERJA RESMI INDONESIA
+      Bursa Lowongan Kerja Resmi Indonesia
     </div>
     <h2>Temukan Lowongan Pekerjaan Impian Anda Hari Ini</h2>
     <p>

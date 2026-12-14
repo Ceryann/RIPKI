@@ -409,9 +409,6 @@
   <section class="hr-hero">
     <div class="hr-hero-inner">
       <div>
-        <div class="hr-badge">
-          <i class="fa-solid fa-users"></i> DATABASE & SELEKSI KANDIDAT
-        </div>
         <h1>Total Pelamar Masuk</h1>
         <p>Buka CV pelamar, lalu perbarui tahap seleksinya. Pelamar bisa melihat apakah CV-nya sudah dibuka.</p>
       </div>

@@ -107,7 +107,6 @@
     <div class="hero-inner">
       <div class="hero-top">
         <div>
-          <div class="badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Pembuat CV Otomatis</div>
           <h1>Buat CV ATS Profesional dalam Hitungan Menit</h1>
           <p>Isi data penting Anda, RIPKI menyusunnya otomatis menjadi CV satu kolom yang mudah dibaca sistem ATS dan siap dipakai langsung melamar di Bursa Lowongan.</p>
         </div>

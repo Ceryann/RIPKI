@@ -1,3 +1,6 @@
+
+
+
 @extends('panel.layout')
 
 @section('title', 'Laporkan lowongan')

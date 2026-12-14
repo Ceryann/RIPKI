@@ -452,9 +452,6 @@
           @endif
         </div>
         <div>
-          <div class="emp-badge">
-            <i class="fa-solid fa-user-check"></i> Akun Pelamar ({{ $user->role }})
-          </div>
           <h1>Halo, {{ $user->name }}</h1>
           <p class="emp-hero-sub">
             @if ($user->employeeProfile?->bio)

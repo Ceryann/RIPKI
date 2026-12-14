@@ -351,7 +351,6 @@
         @endif
       </div>
       <div>
-        <div class="prof-badge"><i class="fa-regular fa-id-card"></i> Profil Pelamar</div>
         <h1>{{ $user->name }}</h1>
         <p class="prof-hero-sub">
           {{ $profile->bio ?: 'Tambahkan bio singkat agar profil Anda makin menonjol di hadapan rekruter.' }}
