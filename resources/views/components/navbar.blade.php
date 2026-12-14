@@ -15,9 +15,7 @@
 
     // 'nav_badge' = lencana kecil; 'id' dipertahankan supaya JS lama (navJobBadge) tetap jalan
     if ($isAdmin) {
-        $navLinks = [
-            ['route' => 'admin.dashboard', 'label' => 'Panel Admin', 'icon' => 'fa-shield-halved'],
-        ];
+        $navLinks = [];
     } elseif ($isEmployer) {
         $activeJobCount = $user->jobPosts()->count();
 
@@ -53,7 +51,7 @@
       </div>
       <div class="p2-brand-text">
         <span class="p2-brand-name">RIPKI</span>
-        <span class="p2-brand-sub">{{ $isAdmin ? 'PANEL ADMIN RIPKI' : ($isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA') }}</span>
+        <span class="p2-brand-sub">{{ $isEmployer ? 'PORTAL PERUSAHAAN & HR' : 'KARIER INDONESIA' }}</span>
       </div>
     </a>
 
@@ -105,17 +103,19 @@
           </div>
 
           {{-- Hanya tampil di layar kecil, saat menu tengah disembunyikan --}}
-          <div class="menu-mobile-only">
-            @foreach ($navLinks as $link)
-              @php $on = request()->routeIs($link['route']); @endphp
-              <a href="{{ route($link['route']) }}"
-                 class="profile-menu-item {{ $on ? 'active-item' : '' }}"
-                 @if ($on) aria-current="page" @endif>
-                <i class="{{ $iconClass($link['icon']) }}"></i> {{ $link['label'] }}
-              </a>
-            @endforeach
-            <div class="profile-menu-divider"></div>
-          </div>
+          @if (! empty($navLinks))
+            <div class="menu-mobile-only">
+              @foreach ($navLinks as $link)
+                @php $on = request()->routeIs($link['route']); @endphp
+                <a href="{{ route($link['route']) }}"
+                   class="profile-menu-item {{ $on ? 'active-item' : '' }}"
+                   @if ($on) aria-current="page" @endif>
+                  <i class="{{ $iconClass($link['icon']) }}"></i> {{ $link['label'] }}
+                </a>
+              @endforeach
+              <div class="profile-menu-divider"></div>
+            </div>
+          @endif
 
 @unless ($isEmployer || $isAdmin)
             <a href="{{ route('employee.profile.show') }}"

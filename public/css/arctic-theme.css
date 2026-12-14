@@ -1,0 +1,86 @@
+:root {
+  --ripki-midnight: #193546;
+  --ripki-ocean: #065B98;
+  --ripki-electric: #1B7FDC;
+  --ripki-aqua: #0DB8D3;
+  --ripki-canvas: #F4F7FA;
+  --ripki-surface: #FFFFFF;
+  --ripki-border: #D8E2EC;
+  --ripki-muted: #4A6274;
+}
+
+.arctic-panel-body {
+  background-color: var(--ripki-canvas);
+  color: var(--ripki-midnight);
+}
+
+.arctic-sidebar {
+  background-color: var(--ripki-midnight);
+  border-color: #0F2430;
+}
+
+.arctic-card {
+  background-color: var(--ripki-surface);
+  border: 1px solid var(--ripki-border);
+  border-radius: 8px;
+}
+
+.arctic-kpi {
+  background-color: var(--ripki-surface);
+  border: 1px solid var(--ripki-border);
+  border-left: 3px solid var(--ripki-ocean);
+  border-radius: 8px;
+}
+
+.arctic-kpi--aqua {
+  border-left-color: var(--ripki-aqua);
+}
+
+.arctic-kpi--midnight {
+  border-left-color: var(--ripki-midnight);
+}
+
+.arctic-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.arctic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.arctic-btn--primer {
+  background-color: var(--ripki-midnight);
+  color: #FFFFFF;
+}
+
+.arctic-btn--primer:hover {
+  background-color: var(--ripki-ocean);
+}
+
+.arctic-btn--electric {
+  background-color: var(--ripki-electric);
+  color: #FFFFFF;
+}
+
+.arctic-btn--electric:hover {
+  background-color: var(--ripki-ocean);
+}
+
+.arctic-btn--secondary {
+  background-color: var(--ripki-surface);
+  border: 1px solid #C5D3E0;
+  color: var(--ripki-midnight);
+}
+
+.arctic-btn--secondary:hover {
+  border-color: var(--ripki-ocean);
+  color: var(--ripki-ocean);
+}

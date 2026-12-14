@@ -78,14 +78,45 @@ class TrustAndSafetyTest extends TestCase
         }
     }
 
-    public function test_admin_logs_in_to_admin_dashboard_and_is_kept_out_of_job_board(): void
+    public function test_admin_logs_in_to_admin_dashboard_and_can_review_cross_portal_pages(): void
     {
         $admin = $this->admin();
+        $seeker = $this->seeker();
+        $employer = $this->employer();
+        $job = $this->makeJob($employer, 'Backend Reviewer Job');
 
         $this->post(route('login.attempt'), ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect(route('admin.dashboard'));
 
-        $this->actingAs($admin)->get(route('loker'))->assertRedirect(route('admin.dashboard'));
+        $this->actingAs($admin)
+            ->get(route('loker'))
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->get(route('loker.show', $job))
+            ->assertOk();
+
+        foreach ([
+            'employee.dashboard',
+            'employee.profile.show',
+            'employee.cv.builder',
+            'hr.dashboard',
+            'hr.pasang',
+            'hr.pelamar',
+            'hr.lamaran.index',
+            'member.index',
+        ] as $routeName) {
+            $this->actingAs($admin)->get(route($routeName))->assertOk();
+        }
+
+        $this->actingAs($seeker)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($seeker)->get(route('hr.dashboard'))->assertForbidden();
+        $this->actingAs($seeker)->get(route('hr.pasang'))->assertForbidden();
+
+        $this->actingAs($employer)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($employer)->get(route('employee.dashboard'))->assertForbidden();
+        $this->actingAs($employer)->get(route('employee.cv.builder'))->assertForbidden();
+        $this->actingAs($employer)->get(route('loker'))->assertRedirect(route('hr.dashboard'));
     }
 
     public function test_hidden_job_disappears_for_seekers_and_returns_when_unhidden(): void
@@ -568,13 +599,24 @@ class TrustAndSafetyTest extends TestCase
             ->assertSee(route('admin.companies.index', ['filter' => 'verified']), false)
             ->assertSee(route('admin.jobs.index', ['hidden' => '1']), false)
             ->assertSee(route('admin.reports.index'), false)
-            ->assertSee(route('two-factor.show'), false);
+            ->assertSee(route('two-factor.show'), false)
+            ->assertSee(route('loker'), false)
+            ->assertSee(route('employee.dashboard'), false)
+            ->assertSee(route('hr.dashboard'), false);
+
+        $this->actingAs($admin)
+            ->get(route('security.activity'))
+            ->assertOk()
+            ->assertDontSee('Mode Tinjauan Admin')
+            ->assertSee(route('admin.dashboard'), false)
+            ->assertSee(route('loker'), false)
+            ->assertSee(route('employee.dashboard'), false)
+            ->assertSee(route('hr.dashboard'), false);
 
         $this->actingAs($admin)
             ->get(route('two-factor.show'))
             ->assertOk()
             ->assertSee(route('admin.dashboard'), false)
-            ->assertDontSee(route('employee.dashboard'), false)
             ->assertDontSee(route('employee.cv.builder'), false)
             ->assertDontSee(route('member.index'), false);
     }

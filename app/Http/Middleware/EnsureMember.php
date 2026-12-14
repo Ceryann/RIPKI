@@ -13,7 +13,9 @@ class EnsureMember
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->isMember()) {
+        $user = $request->user();
+
+        if (! $user?->isAdmin() && ! $user?->isMember()) {
             return redirect()
                 ->route('member.index')
                 ->with('member_notice', 'Fitur Buat CV ATS khusus untuk member.');
