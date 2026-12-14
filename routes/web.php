@@ -33,6 +33,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
+Route::get('/loker-image/{filename}', [JobController::class, 'image'])->name('loker.image');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');

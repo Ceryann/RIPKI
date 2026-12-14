@@ -6,6 +6,8 @@ use App\Models\JobPost;
 use App\Services\EmployerResponsiveness;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -53,18 +55,52 @@ class HrJobController extends Controller
             'location' => ['required', 'string', 'max:255'],
             'salary' => ['required', 'string', 'max:255'],
             'badge' => ['nullable', 'string', 'max:100'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_url' => ['nullable', 'url:http,https', 'max:500'],
+            'apply_url' => ['nullable', 'url:http,https', 'max:500'],
         ], [
             'title.required' => 'Nama posisi wajib diisi.',
             'location.required' => 'Lokasi penempatan wajib diisi.',
             'salary.required' => 'Estimasi rentang gaji wajib diisi.',
+            'image.image' => 'File gambar sampul harus berupa gambar (JPG, PNG, atau WEBP).',
+            'image.mimes' => 'Format gambar sampul harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar sampul maksimal 2 MB.',
+            'image_url.url' => 'URL gambar harus berupa tautan yang valid (diawali https:// atau http://).',
+            'apply_url.url' => 'Link karier resmi harus berupa tautan yang valid (diawali https:// atau http://).',
         ]);
 
-        $jobPost->update([
+        $updates = [
             'title' => trim($data['title']),
             'location' => trim($data['location']),
             'salary' => trim($data['salary']),
             'badge' => filled($data['badge'] ?? null) ? trim($data['badge']) : $jobPost->badge,
-        ]);
+        ];
+
+        if ($request->exists('apply_url')) {
+            $updates['apply_url'] = filled($data['apply_url'] ?? null) ? trim($data['apply_url']) : null;
+        }
+
+        $oldRawImage = $jobPost->getRawOriginal('image_url');
+        if ($request->hasFile('image')) {
+            if (is_string($oldRawImage) && str_starts_with($oldRawImage, JobPost::IMAGE_DIR.'/')) {
+                Storage::disk(JobPost::IMAGE_DISK)->delete($oldRawImage);
+            }
+
+            $ext = strtolower($request->file('image')->getClientOriginalExtension() ?: 'jpg');
+            $updates['image_url'] = $request->file('image')->storeAs(
+                JobPost::IMAGE_DIR,
+                $request->user()->id.'-'.Str::ulid().'.'.$ext,
+                JobPost::IMAGE_DISK
+            );
+        } elseif ($request->exists('image_url') && filled($data['image_url'] ?? null)) {
+            if (is_string($oldRawImage) && str_starts_with($oldRawImage, JobPost::IMAGE_DIR.'/')) {
+                Storage::disk(JobPost::IMAGE_DISK)->delete($oldRawImage);
+            }
+
+            $updates['image_url'] = trim($data['image_url']);
+        }
+
+        $jobPost->update($updates);
 
         return back()->with('status', 'Lowongan '.$jobPost->title.' berhasil diperbarui.');
     }
@@ -145,6 +181,9 @@ class HrJobController extends Controller
             'longitude' => ['required', 'numeric', 'between:94.5,141.5'],
             'salary' => ['required', 'string', 'max:255'],
             'perk' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_url' => ['nullable', 'url:http,https', 'max:500'],
+            'apply_url' => ['nullable', 'url:http,https', 'max:500'],
             'description' => ['required', 'string', 'max:5000'],
             'requirements' => ['nullable', 'string', 'max:3000'],
         ], [
@@ -163,6 +202,11 @@ class HrJobController extends Controller
             'latitude.between' => 'Titik lokasi berada di luar wilayah Indonesia.',
             'longitude.between' => 'Titik lokasi berada di luar wilayah Indonesia.',
             'salary.required' => 'Estimasi rentang gaji wajib diisi.',
+            'image.image' => 'File gambar sampul harus berupa gambar (JPG, PNG, atau WEBP).',
+            'image.mimes' => 'Format gambar sampul harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar sampul maksimal 2 MB.',
+            'image_url.url' => 'URL gambar harus berupa tautan yang valid (diawali https:// atau http://).',
+            'apply_url.url' => 'Link karier resmi harus berupa tautan yang valid (diawali https:// atau http://).',
             'description.required' => 'Deskripsi pekerjaan wajib diisi.',
         ]);
 
@@ -208,6 +252,18 @@ class HrJobController extends Controller
             $jobType .= ' · '.$data['work_mode'];
         }
 
+        $imageUrl = null;
+        if ($request->hasFile('image')) {
+            $ext = strtolower($request->file('image')->getClientOriginalExtension() ?: 'jpg');
+            $imageUrl = $request->file('image')->storeAs(
+                JobPost::IMAGE_DIR,
+                $user->id.'-'.Str::ulid().'.'.$ext,
+                JobPost::IMAGE_DISK
+            );
+        } elseif (filled($data['image_url'] ?? null)) {
+            $imageUrl = trim($data['image_url']);
+        }
+
         $job = JobPost::create([
             'user_id' => $request->user()->id,
             'title' => trim($data['title']),
@@ -224,6 +280,8 @@ class HrJobController extends Controller
             'badge' => self::CAREER_LEVELS[$data['career_level']],
             'job_type' => $jobType,
             'perk' => filled($data['perk'] ?? null) ? trim($data['perk']) : null,
+            'image_url' => $imageUrl,
+            'apply_url' => filled($data['apply_url'] ?? null) ? trim($data['apply_url']) : null,
             'description' => $description,
         ]);
 

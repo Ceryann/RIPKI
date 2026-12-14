@@ -505,6 +505,40 @@
       border: 1.5px solid #cfe0ec;
     }
 
+    .preview-cover {
+      width: 100%;
+      height: 148px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #dff0f7;
+      margin-bottom: 14px;
+      border: 1px solid #d5e6f1;
+    }
+
+    .preview-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-link-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cfe0ec;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--arctic-royal);
+      word-break: break-all;
+    }
+
+    .preview-link-pill.show { display: inline-flex; }
+
     .status-pill {
       display: inline-block;
       padding: 4px 11px;
@@ -710,7 +744,7 @@
           </div>
         @endif
 
-        <form id="fullPostJobForm" method="POST" action="{{ route('hr.pasang.store') }}" novalidate>
+        <form id="fullPostJobForm" method="POST" action="{{ route('hr.pasang.store') }}" enctype="multipart/form-data" novalidate>
           @csrf
 
           <div class="form-field @error('title') has-error @enderror">
@@ -842,6 +876,29 @@
             </div>
           </div>
 
+          <h3 class="form-section-title">Gambar &amp; tautan lowongan</h3>
+          <p class="form-section-hint">Opsional. Gambar tampil di kartu Bursa Lowongan (bila kosong memakai ilustrasi bidang otomatis), dan tautan tampil sebagai tombol <strong>Buka Situs Karier Resmi</strong> di halaman detail lowongan.</p>
+
+          <div class="form-grid-2">
+            <div class="form-field @error('image') has-error @enderror">
+              <label for="jobImageInput">Unggah Gambar Sampul <small style="font-weight:400; color:var(--muted);">(JPG/PNG/WEBP, maks. 2 MB)</small></label>
+              <input type="file" id="jobImageInput" name="image" accept="image/jpeg,image/png,image/webp">
+              @error('image') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-field @error('image_url') has-error @enderror">
+              <label for="jobImageUrlInput">Atau URL Gambar <small style="font-weight:400; color:var(--muted);">(opsional)</small></label>
+              <input type="url" id="jobImageUrlInput" name="image_url" value="{{ old('image_url') }}" maxlength="500" placeholder="https://contoh.com/poster-lowongan.jpg">
+              @error('image_url') <div class="field-error">{{ $message }}</div> @enderror
+            </div>
+          </div>
+
+          <div class="form-field @error('apply_url') has-error @enderror">
+            <label for="applyUrlInput">Link Situs Karier / Pendaftaran Resmi <small style="font-weight:400; color:var(--muted);">(opsional)</small></label>
+            <input type="url" id="applyUrlInput" name="apply_url" value="{{ old('apply_url') }}" maxlength="500" placeholder="https://karir.perusahaan.co.id/lowongan/posisi-ini">
+            @error('apply_url') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
           <div class="form-field @error('description') has-error @enderror">
             <label for="jobDescInput">Deskripsi Pekerjaan & Tanggung Jawab *</label>
             <textarea id="jobDescInput" name="description" maxlength="5000" placeholder="Jelaskan peran utama, lingkup proyek, dan kolaborasi tim pada posisi ini...">{{ old('description') }}</textarea>
@@ -870,6 +927,10 @@
           </div>
 
           <div class="preview-job-card">
+            <div class="preview-cover">
+              <img id="prevImg" src="{{ old('image_url') ?: asset('assets/job-defaults/default.svg') }}" alt="Pratinjau gambar lowongan">
+            </div>
+
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span class="status-pill aktif" id="prevBadge">Onsite</span>
               <span style="font-size: 11px; color: #557082;">Baru saja</span>
@@ -888,6 +949,11 @@
 
             <div class="preview-desc" id="prevDesc">
               Ringkasan deskripsi pekerjaan akan muncul di sini sesuai dengan rincian yang Anda ketik pada formulir.
+            </div>
+
+            <div class="preview-link-pill" id="prevApplyUrl">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span id="prevApplyUrlText"></span>
             </div>
           </div>
         </div>
@@ -970,6 +1036,47 @@
     const addressInput = $('addressInput');
     const salaryInput = $('jobSalaryInput');
     const descInput = $('jobDescInput');
+    const imageFileInput = $('jobImageInput');
+    const imageUrlInput = $('jobImageUrlInput');
+    const applyUrlInput = $('applyUrlInput');
+    const prevImg = $('prevImg');
+    const DEFAULT_JOB_IMG = @js(asset('assets/job-defaults/default.svg'));
+    let activeObjectUrl = null;
+
+    if (prevImg) {
+      prevImg.addEventListener('error', () => {
+        if (prevImg.src !== DEFAULT_JOB_IMG) prevImg.src = DEFAULT_JOB_IMG;
+      });
+    }
+
+    function syncPreviewMedia() {
+      if (prevImg) {
+        if (imageFileInput && imageFileInput.files && imageFileInput.files[0]) {
+          if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+          activeObjectUrl = URL.createObjectURL(imageFileInput.files[0]);
+          prevImg.src = activeObjectUrl;
+        } else {
+          const url = imageUrlInput ? imageUrlInput.value.trim() : '';
+          prevImg.src = /^https?:\/\//i.test(url) ? url : DEFAULT_JOB_IMG;
+        }
+      }
+
+      const applyUrl = applyUrlInput ? applyUrlInput.value.trim() : '';
+      const pill = $('prevApplyUrl');
+      const pillText = $('prevApplyUrlText');
+      if (pill && pillText) {
+        if (applyUrl) {
+          pillText.textContent = applyUrl;
+          pill.classList.add('show');
+        } else {
+          pill.classList.remove('show');
+        }
+      }
+    }
+
+    if (imageFileInput) imageFileInput.addEventListener('change', syncPreviewMedia);
+    if (imageUrlInput) imageUrlInput.addEventListener('input', syncPreviewMedia);
+    if (applyUrlInput) applyUrlInput.addEventListener('input', syncPreviewMedia);
 
     $('prevCompany').textContent = COMPANY_NAME;
 
@@ -1071,6 +1178,7 @@
       syncProvinces(provinceName);
       syncCities(cityName);
       updateLivePreview();
+    syncPreviewMedia();
     }
 
     function clearPin() {
@@ -1088,6 +1196,7 @@
       clearPin();
       setGeoMsg('Pilih kota atau langsung klik / cari lokasi di peta.');
       updateLivePreview();
+    syncPreviewMedia();
     });
 
     provinceInput.addEventListener('change', () => {
@@ -1095,10 +1204,12 @@
       clearPin();
       setGeoMsg('Pilih kota atau langsung klik / cari lokasi di peta.');
       updateLivePreview();
+    syncPreviewMedia();
     });
 
     cityInput.addEventListener('change', () => {
       updateLivePreview();
+    syncPreviewMedia();
       const cities = REGIONS[islandInput.value] && REGIONS[islandInput.value].provinces[provinceInput.value];
       const c = cities && cities[cityInput.value];
       if (c && pickerMap) {
@@ -1166,6 +1277,7 @@
           if (cleanAddr) {
             addressInput.value = cleanAddr;
             updateLivePreview();
+    syncPreviewMedia();
           }
           setGeoMsg('Lokasi dipilih di ' + (nearest ? nearest.city + ', ' + nearest.province : 'peta') + '. Anda bisa melengkapi nama gedung/lantai pada alamat.');
           return;
@@ -1187,6 +1299,7 @@
       if (presetAddress) {
         addressInput.value = presetAddress.slice(0, 255);
         updateLivePreview();
+    syncPreviewMedia();
         setGeoMsg('Lokasi dipilih di ' + (nearest ? nearest.city + ', ' + nearest.province : 'peta') + '. Geser pin bila perlu menyesuaikan titik tepat.');
       } else {
         reverseGeocode(lat, lng, nearest);
@@ -1394,6 +1507,7 @@
       if (OLD.province) syncCities(OLD.city);
     }
     updateLivePreview();
+    syncPreviewMedia();
 
     // Cegah kirim ganda saat tombol ditekan berulang
     $('fullPostJobForm').addEventListener('submit', () => {

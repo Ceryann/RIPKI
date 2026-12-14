@@ -255,7 +255,7 @@
     .hr-job-card {
       background: #ffffff;
       border-radius: 20px;
-      padding: 22px;
+      overflow: hidden;
       border: 1px solid var(--border);
       box-shadow: 0 6px 20px -4px rgba(25, 53, 70, 0.06);
       display: flex;
@@ -263,6 +263,68 @@
       justify-content: space-between;
       will-change: transform, opacity;
       transition: border-color 0.2s;
+    }
+
+    .hr-job-cover {
+      position: relative;
+      height: 152px;
+      background: #dff0f7;
+      overflow: hidden;
+    }
+
+    .hr-job-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hr-job-cover .status-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(25, 53, 70, 0.14);
+    }
+
+    .hr-job-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .hr-job-excerpt {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-top: 6px;
+    }
+
+    .hr-job-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--arctic-royal);
+      text-decoration: none;
+      background: #eef6fb;
+      border: 1px solid #d5e6f1;
+      padding: 5px 10px;
+      border-radius: 8px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hr-job-link:hover {
+      border-color: #0DB8D3;
+      background: #e4f4fc;
     }
 
     .hr-job-card:hover {
@@ -506,46 +568,76 @@
                data-title="{{ mb_strtolower($job->title) }}"
                data-location="{{ mb_strtolower($job->location) }}"
                data-badge="{{ $job->badge ?: 'Aktif' }}">
-            <div>
-              <div class="hr-job-top">
-                <span class="status-pill {{ $job->badge === 'Prioritas' ? 'urgent' : 'aktif' }}">{{ $job->badge ?: 'Aktif' }}</span>
-                <span style="font-size: 11px; color: #557082;">ID #{{ $job->id }}</span>
-              </div>
-              <h3>{{ $job->title }}</h3>
-              <div class="hr-job-meta">
-                <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> {{ $job->location }}</span>
-                @if ($job->job_type)
-                  <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> {{ $job->job_type }}</span>
-                @endif
-                <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> {{ $job->salary }}</span>
-              </div>
+            <div class="hr-job-cover">
+              <img
+                src="{{ $job->image_url }}"
+                alt="{{ $job->title }}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                onerror="this.onerror=null;this.src='{{ $job->defaultImageUrl() }}';"
+              >
+              <span class="status-pill {{ $job->badge === 'Prioritas' ? 'urgent' : 'aktif' }}">{{ $job->badge ?: 'Aktif' }}</span>
             </div>
-            <div class="hr-job-footer">
+            <div class="hr-job-body">
               <div>
-                <a href="{{ route('hr.pelamar', ['job' => $job->id]) }}" class="applicants-count" style="text-decoration: none;">
-                  <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> {{ $job->applications_count }} Pelamar
-                </a>
-                @if (! auth()->user()->isMember() && $job->applications_count >= config('membership.hr_max_applicants_per_job'))
-                  <div style="font-size: 11px; color: #b91c1c; font-weight: 600; margin-top: 4px;">
-                    Kuota penuh ({{ config('membership.hr_max_applicants_per_job') }}/{{ config('membership.hr_max_applicants_per_job') }}) &middot; Disembunyikan dari bursa.
-                    <a href="{{ route('member.index') }}" style="color: #065B98; text-decoration: underline;">Upgrade</a>
-                  </div>
+                <div class="hr-job-top">
+                  <span style="font-size: 11px; color: #557082; font-weight: 600;"><i class="fa-solid fa-building" style="color: #0DB8D3;"></i> {{ $job->company }}</span>
+                  <span style="font-size: 11px; color: #557082;">ID #{{ $job->id }}</span>
+                </div>
+                <h3>{{ $job->title }}</h3>
+                @if ($job->description)
+                  <p class="hr-job-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 95) }}</p>
+                @endif
+                <div class="hr-job-meta">
+                  <span><i class="fa-solid fa-location-dot" style="color: #0DB8D3;"></i> {{ $job->location }}</span>
+                  @if ($job->job_type)
+                    <span><i class="fa-solid fa-layer-group" style="color: #1B7FDC;"></i> {{ $job->job_type }}</span>
+                  @endif
+                  <span><i class="fa-solid fa-wallet" style="color: #065B98;"></i> {{ $job->salary }}</span>
+                  @if ($job->perk)
+                    <span><i class="fa-solid fa-circle-check" style="color: #0DB8D3;"></i> {{ $job->perk }}</span>
+                  @endif
+                </div>
+                @if ($job->apply_url)
+                  <a href="{{ $job->apply_url }}" target="_blank" rel="noopener noreferrer" class="hr-job-link">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>Situs Karier Resmi</span>
+                  </a>
                 @endif
               </div>
-              <div class="card-action-group">
-                <button type="button"
-                        class="btn-card-action"
-                        onclick="openEditModal(this)"
-                        data-action="{{ route('hr.lowongan.update', $job) }}"
-                        data-title="{{ $job->title }}"
-                        data-location="{{ $job->location }}"
-                        data-salary="{{ $job->salary }}"
-                        data-badge="{{ $job->badge ?: 'Aktif' }}">Edit</button>
-                <form method="POST" action="{{ route('hr.lowongan.destroy', $job) }}" onsubmit="return confirm('Tutup dan hapus lowongan ini beserta lamaran terkait?');">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit" class="btn-card-action danger">Tutup Loker</button>
-                </form>
+              <div class="hr-job-footer">
+                <div>
+                  <a href="{{ route('hr.pelamar', ['job' => $job->id]) }}" class="applicants-count" style="text-decoration: none;">
+                    <i class="fa-solid fa-user-check" style="color: #0DB8D3;"></i> {{ $job->applications_count }} Pelamar
+                  </a>
+                  @if (! auth()->user()->isMember() && $job->applications_count >= config('membership.hr_max_applicants_per_job'))
+                    <div style="font-size: 11px; color: #b91c1c; font-weight: 600; margin-top: 4px;">
+                      Kuota penuh ({{ config('membership.hr_max_applicants_per_job') }}/{{ config('membership.hr_max_applicants_per_job') }}) &middot; Disembunyikan dari bursa.
+                      <a href="{{ route('member.index') }}" style="color: #065B98; text-decoration: underline;">Upgrade</a>
+                    </div>
+                  @endif
+                </div>
+                <div class="card-action-group">
+                  @php
+                    $rawImageUrl = $job->getRawOriginal('image_url');
+                    $externalImageUrl = is_string($rawImageUrl) && str_starts_with($rawImageUrl, 'http') ? $rawImageUrl : '';
+                  @endphp
+                  <button type="button"
+                          class="btn-card-action"
+                          onclick="openEditModal(this)"
+                          data-action="{{ route('hr.lowongan.update', $job) }}"
+                          data-title="{{ $job->title }}"
+                          data-location="{{ $job->location }}"
+                          data-salary="{{ $job->salary }}"
+                          data-badge="{{ $job->badge ?: 'Aktif' }}"
+                          data-apply-url="{{ $job->apply_url ?? '' }}"
+                          data-image-url="{{ $externalImageUrl }}">Edit</button>
+                  <form method="POST" action="{{ route('hr.lowongan.destroy', $job) }}" onsubmit="return confirm('Tutup dan hapus lowongan ini beserta lamaran terkait?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-card-action danger">Tutup Loker</button>
+                  </form>
+                </div>
               </div>
             </div>
           </div>
@@ -577,7 +669,7 @@
       </span>
       <h3 style="font-family: 'Lato', sans-serif; font-size: 21px; font-weight: 900; color: #193546; margin-bottom: 16px;">Edit Lowongan Pekerjaan</h3>
 
-      <form id="editJobForm" method="POST" action="">
+      <form id="editJobForm" method="POST" action="" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
         <div class="form-field">
@@ -595,6 +687,18 @@
         <div class="form-field">
           <label for="editJobBadge">Label / Jenjang</label>
           <input type="text" id="editJobBadge" name="badge" placeholder="Contoh: Profesional, Fresh Graduate, Prioritas">
+        </div>
+        <div class="form-field">
+          <label for="editJobApplyUrl">Link Situs Karier Resmi (opsional)</label>
+          <input type="url" id="editJobApplyUrl" name="apply_url" placeholder="https://karir.perusahaan.co.id/posisi-ini">
+        </div>
+        <div class="form-field">
+          <label for="editJobImage">Ganti Gambar Sampul (opsional, JPG/PNG/WEBP maks. 2 MB)</label>
+          <input type="file" id="editJobImage" name="image" accept="image/jpeg,image/png,image/webp">
+        </div>
+        <div class="form-field">
+          <label for="editJobImageUrl">Atau URL Gambar Baru (opsional)</label>
+          <input type="url" id="editJobImageUrl" name="image_url" placeholder="https://contoh.com/poster-lowongan.jpg">
         </div>
         <button type="submit" class="btn-post-nav" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px; margin-top: 6px;">
           Simpan Perubahan &rarr;
@@ -695,6 +799,9 @@
       document.getElementById('editJobLocation').value = btn.dataset.location || '';
       document.getElementById('editJobSalary').value = btn.dataset.salary || '';
       document.getElementById('editJobBadge').value = btn.dataset.badge || '';
+      document.getElementById('editJobApplyUrl').value = btn.dataset.applyUrl || '';
+      document.getElementById('editJobImageUrl').value = btn.dataset.imageUrl || '';
+      document.getElementById('editJobImage').value = '';
       document.getElementById('editJobModal').style.display = 'flex';
     };
 
