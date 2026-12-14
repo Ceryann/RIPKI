@@ -1,16 +1,16 @@
 # Graph Report - RIPKI  (2026-12-14)
 
 ## Corpus Check
-- 240 files · ~151,715 words
+- 240 files · ~153,113 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1627 nodes · 1864 edges · 219 communities (147 shown, 72 thin omitted)
+- 1627 nodes · 1867 edges · 219 communities (147 shown, 72 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 80 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `681c3e1e`
+- Built from commit: `5702b0c7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
