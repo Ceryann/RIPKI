@@ -565,8 +565,6 @@
 
   .m3d-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  .m3d-credit { font-size: 11px; color: #8aa0ad; margin-top: 10px; line-height: 1.5; }
-  .m3d-credit a { color: #546d7a; }
 
   @media (max-width: 992px) {
     .m3d-head h3 { font-size: 21px; }
@@ -628,13 +626,6 @@
       <div class="m3d-body" id="m3dBody" data-lenis-prevent></div>
     </aside>
   </div>
-
-  <p class="m3d-credit">
-    Peta dasar &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> lewat
-    <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>. Batas provinsi dari
-    <a href="https://github.com/Alf-Anas/batas-administrasi-indonesia" target="_blank" rel="noopener">Alf-Anas/batas-administrasi-indonesia</a>
-    (disederhanakan). Pin berwarna emas berarti lokasi perkiraan di sekitar pusat kota.
-  </p>
 </section>
 
 <script>

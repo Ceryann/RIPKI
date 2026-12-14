@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Application;
 use App\Models\CvProfile;
+use App\Models\EmployeeProfile;
 use App\Models\JobPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,12 +19,14 @@ class CvBuilderTest extends TestCase
     {
         $this->get(route('employee.cv.builder'))->assertRedirect(route('login'));
         $this->post(route('employee.cv.save'), [])->assertRedirect(route('login'));
+        $this->post(route('employee.cv.import-profile'))->assertRedirect(route('login'));
         $this->post(route('employee.cv.pdf'), [])->assertRedirect(route('login'));
 
         $employer = User::factory()->create(['role' => 'employer']);
 
         $this->actingAs($employer)->get(route('employee.cv.builder'))->assertForbidden();
         $this->actingAs($employer)->post(route('employee.cv.save'), [])->assertForbidden();
+        $this->actingAs($employer)->post(route('employee.cv.import-profile'))->assertForbidden();
         $this->actingAs($employer)->post(route('employee.cv.pdf'), [])->assertForbidden();
     }
 
@@ -240,5 +243,84 @@ class CvBuilderTest extends TestCase
         $this->actingAs($seeker)
             ->get(route('employee.applications.cv', $application))
             ->assertOk();
+    }
+
+    public function test_seeker_can_import_employee_profile_data_into_cv_builder_form(): void
+    {
+        $seeker = User::factory()->member()->create([
+            'name' => 'Dina Pratama',
+            'email' => 'dina@example.com',
+            'role' => 'seeker',
+        ]);
+
+        // Belum ada data profil -> tolak dengan pesan error
+        $this->actingAs($seeker)
+            ->post(route('employee.cv.import-profile'))
+            ->assertRedirect(route('employee.cv.builder'))
+            ->assertSessionHas('cv_import_error');
+
+        // Simpan CV sebelumnya untuk memastikan field khusus CV (phone, city) tetap dipertahankan
+        CvProfile::create([
+            'user_id' => $seeker->id,
+            'data' => [
+                'lang' => 'id',
+                'name' => 'Dina Lama',
+                'email' => 'dina@example.com',
+                'phone' => '081234567890',
+                'city' => 'Yogyakarta',
+                'linkedin' => 'linkedin.com/in/dinapratama',
+                'languages' => 'Indonesia, Inggris',
+            ],
+        ]);
+
+        EmployeeProfile::create([
+            'user_id' => $seeker->id,
+            'bio' => 'Product Designer',
+            'about' => 'Desainer produk digital dengan pengalaman 3 tahun di aplikasi mobile.',
+            'experiences' => [
+                [
+                    'role' => 'UI/UX Designer',
+                    'company' => 'PT Kreasi Nusantara',
+                    'period' => 'Jan 2023 - Sekarang',
+                    'description' => 'Merancang alur onboarding dan meningkatkan retensi 25%.',
+                ],
+            ],
+            'educations' => [
+                [
+                    'school' => 'Universitas Gadjah Mada',
+                    'degree' => 'S1 Desain Komunikasi Visual',
+                    'period' => '2018 - 2022',
+                    'description' => 'Cumlaude',
+                ],
+            ],
+            'skills' => ['Figma', 'User Research', 'Design System'],
+            'certifications' => [
+                [
+                    'id' => '01JTESTCERT000000000000001',
+                    'name' => 'Google UX Design',
+                    'issuer' => 'Coursera',
+                    'issue_date' => '2024',
+                ],
+            ],
+        ]);
+
+        $response = $this->actingAs($seeker)
+            ->followingRedirects()
+            ->post(route('employee.cv.import-profile'));
+
+        $response->assertOk()
+            ->assertSee('Data dari Profil berhasil diimpor')
+            ->assertSee('Dina Pratama')
+            ->assertSee('Product Designer')
+            ->assertSee('Desainer produk digital dengan pengalaman 3 tahun di aplikasi mobile.')
+            ->assertSee('081234567890')
+            ->assertSee('Yogyakarta')
+            ->assertSee('Figma, User Research, Design System')
+            ->assertSee('Google UX Design - Coursera (2024)')
+            ->assertSee('PT Kreasi Nusantara')
+            ->assertSee('Universitas Gadjah Mada');
+
+        // Data tersimpan di DB belum berubah sampai user menekan Simpan Data
+        $this->assertSame('Dina Lama', $seeker->cvProfile()->first()->data['name']);
     }
 }

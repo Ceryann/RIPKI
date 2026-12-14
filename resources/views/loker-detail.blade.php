@@ -779,5 +779,7 @@
     cvSourceRadios.forEach((radio) => radio.addEventListener('change', syncCvSource));
     syncCvSource();
   </script>
+
+  <x-footer />
 </body>
 </html>

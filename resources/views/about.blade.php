@@ -520,71 +520,6 @@
       line-height: 1.5;
     }
 
-/* ================= FOOTER ================= */
-    .site-footer {
-      margin-top: 0;
-      background: linear-gradient(
-        180deg,
-        #F4F9FC 30%,
-        #F4F9FC 40%,   
-        #1B7FDC 50%,   
-        #065B98 80%,   
-        #193546 100%   
-      );
-      color: #E2F5FB;
-      padding: 245px 24px 60px; /* Atas 195px mendorong teks turun ke kotak merah, bawah 60px memberi napas di bawah */
-      border-top: none;
-    }
-
-    .footer-container {
-      max-width: 1140px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 40px;
-    }
-
-    .footer-col h4 {
-      font-size: 14px;
-      font-weight: 800;
-      color: #ffffff;
-      text-transform: uppercase;
-      letter-spacing: .08em;
-      margin-bottom: 16px;
-      text-shadow: 0 2px 10px rgba(25, 53, 70, 0.2);
-    }
-
-    .footer-links {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .footer-links a {
-      font-size: 13.5px;
-      color: #E2F5FB;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      transition: color 0.2s, transform 0.2s;
-    }
-
-    .footer-links a:hover {
-      color: #ffffff;
-      transform: translateX(3px);
-    }
-
-    .footer-copyright {
-      font-size: 13px;
-      color: #D2ECF7;
-      line-height: 1.6;
-      text-align: right;
-      max-width: 460px;
-    }
-
     @media (max-width: 1024px) {
       .vm-cards-grid {
         grid-template-columns: 1fr;
@@ -594,18 +529,6 @@
       }
       .logo-philo-grid {
         grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .footer-container {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 28px;
-      }
-      .footer-copyright {
-        text-align: left;
-        max-width: 100%;
       }
     }
 
@@ -811,24 +734,7 @@
     </div>
   </section>
 
-  <!-- ================= FOOTER ================= -->
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div class="footer-col">
-        <h4>Kontak & Bantuan</h4>
-        <ul class="footer-links">
-          <li><a href="mailto:halo@ripki.id"><i class="fa-solid fa-envelope"></i> halo@ripki.id</a></li>
-          <li><a href="tel:+622180897475"><i class="fa-solid fa-phone"></i> +62 (021) 8089-RIPKI</a></li>
-          <li><a href="#"><i class="fa-solid fa-location-dot"></i> Gedung Bursa Karier Indonesia, Jakarta</a></li>
-          <li><a href="{{ route('privacy') }}"><i class="fa-solid fa-shield-halved"></i> Kebijakan Privasi</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-copyright">
-        &copy; 2026 RIPKI (Recruitment, Internship & Professional Karier Indonesia). Hak Cipta Dilindungi Undang-Undang.
-      </div>
-    </div>
-  </footer>
+  <x-footer />
 
   <script>
     // Tab Switcher for Section 5 (Brand Philosophy)

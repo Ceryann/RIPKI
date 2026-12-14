@@ -705,5 +705,7 @@
     if (searchJobInput) searchJobInput.addEventListener('input', filterHrJobs);
     if (filterBadge) filterBadge.addEventListener('change', filterHrJobs);
   </script>
+
+  <x-footer />
 </body>
 </html>

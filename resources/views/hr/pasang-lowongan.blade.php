@@ -218,28 +218,182 @@
 
     .picker-bar .btn-secondary { padding: 9px 16px; font-size: 12.5px; }
 
-    #coordText {
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    #pickerMap {
-      width: 100%;
-      height: 300px;
-      border-radius: 14px;
-      border: 1.5px solid #cfe0ec;
+    .map-shell {
+      position: relative;
+      border-radius: 16px;
       overflow: hidden;
+      border: 1.5px solid #cfe0ec;
       background: #dff0f7;
     }
 
-    .form-field.has-error #pickerMap { border-color: #dc2626; }
+    .form-field.has-error .map-shell { border-color: #dc2626; }
+
+    #pickerMap {
+      width: 100%;
+      height: 360px;
+    }
+
+    .map-search-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 54px;
+      max-width: 420px;
+      z-index: 12;
+    }
+
+    .map-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px 6px 14px;
+      box-shadow: 0 4px 16px rgba(25, 53, 70, 0.18);
+      border: 1px solid rgba(25, 53, 70, 0.08);
+    }
+
+    .map-search-box i {
+      color: var(--arctic-royal);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .map-search-box input {
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 4px 2px !important;
+      font-size: 13px !important;
+      width: 100%;
+      color: var(--arctic-slate);
+    }
+
+    .map-search-clear {
+      border: none;
+      background: #ebf3f8;
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .map-search-clear.show { display: inline-flex; }
+
+    .map-suggestions {
+      margin-top: 6px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(25, 53, 70, 0.2);
+      border: 1px solid #d7e6f0;
+      overflow: hidden;
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .map-suggestions.open { display: block; }
+
+    .map-suggestion-item {
+      width: 100%;
+      border: none;
+      background: #ffffff;
+      text-align: left;
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid #eef5f9;
+      font-family: inherit;
+    }
+
+    .map-suggestion-item:last-child { border-bottom: none; }
+    .map-suggestion-item:hover { background: #f2f9fd; }
+
+    .map-suggestion-item i {
+      color: var(--arctic-ocean);
+      margin-top: 3px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .map-suggestion-main {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--arctic-slate);
+      line-height: 1.35;
+    }
+
+    .map-suggestion-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .map-locate-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 34px;
+      z-index: 10;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(25, 53, 70, 0.12);
+      background: #ffffff;
+      color: var(--arctic-royal);
+      box-shadow: 0 3px 12px rgba(25, 53, 70, 0.2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .map-locate-btn:hover {
+      background: var(--arctic-royal);
+      color: #ffffff;
+    }
+
+    .map-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    #coordText {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      background: #eef6fb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
 
     #geoMsg {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 8px;
       min-height: 16px;
+      flex: 1;
+    }
+
+    .region-auto-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 4px 0 10px;
     }
 
     .field-error {
@@ -610,13 +764,46 @@
           </div>
 
           <h3 class="form-section-title">Lokasi penempatan</h3>
-          <p class="form-section-hint">Pilih pulau, provinsi, dan kota, lalu tulis alamat lengkapnya. Data ini dipakai untuk menempatkan lowongan Anda di peta pulau.</p>
+          <p class="form-section-hint">Cari nama gedung, jalan, atau kota langsung di peta — atau klik dan geser pin seperti di Google Maps. Wilayah &amp; alamat akan terisi otomatis.</p>
 
+          <div class="form-field @if ($errors->has('latitude') || $errors->has('longitude')) has-error @endif">
+            <label for="mapSearchInput">Pilih Lokasi di Peta *</label>
+            <div class="map-shell">
+              <div class="map-search-overlay">
+                <div class="map-search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="mapSearchInput" autocomplete="off" placeholder="Cari tempat, nama jalan, gedung, atau kota...">
+                  <button type="button" class="map-search-clear" id="mapSearchClear" aria-label="Hapus pencarian"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="map-suggestions" id="mapSuggestions" role="listbox"></div>
+              </div>
+              <div id="pickerMap"></div>
+              <button type="button" class="map-locate-btn" id="myLocationBtn" title="Gunakan lokasi saya saat ini" aria-label="Gunakan lokasi saya saat ini">
+                <i class="fa-solid fa-location-crosshairs"></i>
+              </button>
+            </div>
+            <div class="map-meta-row">
+              <div id="geoMsg">Ketik nama tempat di kolom pencarian peta, klik peta, atau geser pin ke lokasi kantor.</div>
+              <span id="coordText">Belum ada titik</span>
+            </div>
+            <input type="hidden" name="latitude" id="latInput" value="{{ old('latitude') }}">
+            <input type="hidden" name="longitude" id="lngInput" value="{{ old('longitude') }}">
+            @error('latitude') <div class="field-error">{{ $message }}</div> @enderror
+            @error('longitude') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
+          <div class="form-field @error('address') has-error @enderror">
+            <label for="addressInput">Alamat Lengkap Kantor / Penempatan *</label>
+            <textarea id="addressInput" name="address" class="short" maxlength="255" placeholder="Terisi otomatis dari peta — Anda bisa melengkapi nama gedung, lantai, atau patokan.">{{ old('address') }}</textarea>
+            @error('address') <div class="field-error">{{ $message }}</div> @enderror
+          </div>
+
+          <p class="region-auto-note"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--arctic-cyan);"></i> Wilayah di bawah otomatis mengikuti pin peta (tetap bisa disesuaikan secara manual):</p>
           <div class="form-grid-3">
             <div class="form-field @error('island') has-error @enderror">
               <label for="islandInput">Pulau *</label>
               <select id="islandInput" name="island">
-                <option value="">Pilih pulau</option>
+                <option value="">Otomatis dari peta</option>
                 @foreach ($regions as $key => $island)
                   <option value="{{ $key }}" @selected(old('island') === $key)>{{ $island['label'] }}</option>
                 @endforeach
@@ -627,7 +814,7 @@
             <div class="form-field @error('province') has-error @enderror">
               <label for="provinceInput">Provinsi *</label>
               <select id="provinceInput" name="province" disabled>
-                <option value="">Pilih pulau dulu</option>
+                <option value="">Otomatis dari peta</option>
               </select>
               @error('province') <div class="field-error">{{ $message }}</div> @enderror
             </div>
@@ -635,30 +822,10 @@
             <div class="form-field @error('city') has-error @enderror">
               <label for="cityInput">Kota *</label>
               <select id="cityInput" name="city" disabled>
-                <option value="">Pilih provinsi dulu</option>
+                <option value="">Otomatis dari peta</option>
               </select>
               @error('city') <div class="field-error">{{ $message }}</div> @enderror
             </div>
-          </div>
-
-          <div class="form-field @error('address') has-error @enderror">
-            <label for="addressInput">Alamat Lengkap Kantor / Penempatan *</label>
-            <textarea id="addressInput" name="address" class="short" maxlength="255" placeholder="Contoh: Gedung Graha Niaga Lt. 5, Jl. Jenderal Sudirman Kav. 58, Jakarta Selatan">{{ old('address') }}</textarea>
-            @error('address') <div class="field-error">{{ $message }}</div> @enderror
-          </div>
-
-          <div class="form-field @if ($errors->has('latitude') || $errors->has('longitude')) has-error @endif">
-            <label>Titik Lokasi Pada Peta *</label>
-            <div class="picker-bar">
-              <button type="button" class="btn-secondary" id="geocodeBtn"><i class="fa-solid fa-magnifying-glass-location"></i> Cari alamat di peta</button>
-              <span id="coordText">Belum ada titik</span>
-            </div>
-            <div id="pickerMap"></div>
-            <div id="geoMsg">Pilih kota dulu, lalu geser pin atau klik peta tepat di lokasi kantor. Titik ini dipakai untuk menaruh lowongan Anda di peta pencari kerja.</div>
-            <input type="hidden" name="latitude" id="latInput" value="{{ old('latitude') }}">
-            <input type="hidden" name="longitude" id="lngInput" value="{{ old('longitude') }}">
-            @error('latitude') <div class="field-error">{{ $message }}</div> @enderror
-            @error('longitude') <div class="field-error">{{ $message }}</div> @enderror
           </div>
 
           <div class="form-grid-2">
@@ -861,16 +1028,83 @@
       prevBadge.className = 'status-pill ' + (mode === 'Remote' ? 'urgent' : 'aktif');
     }
 
-    islandInput.addEventListener('change', () => { syncProvinces(null); updateLivePreview(); });
-    provinceInput.addEventListener('change', () => { syncCities(null); updateLivePreview(); });
+    // Daftar datar semua kota dari config/regions.php untuk pencocokan cepat & deteksi wilayah terdekat
+    const ALL_CITIES = [];
+    Object.entries(REGIONS).forEach(([islandKey, islandObj]) => {
+      Object.entries(islandObj.provinces || {}).forEach(([provinceName, citiesObj]) => {
+        Object.entries(citiesObj || {}).forEach(([cityName, coords]) => {
+          ALL_CITIES.push({
+            island: islandKey,
+            islandLabel: islandObj.label,
+            province: provinceName,
+            city: cityName,
+            lat: coords[0],
+            lng: coords[1],
+          });
+        });
+      });
+    });
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function findNearestRegion(lat, lng) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const item of ALL_CITIES) {
+        const d = haversineKm(lat, lng, item.lat, item.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = item;
+        }
+      }
+      return best ? { ...best, distanceKm: bestDist } : null;
+    }
+
+    function applyRegionSelection(islandKey, provinceName, cityName) {
+      islandInput.value = islandKey;
+      syncProvinces(provinceName);
+      syncCities(cityName);
+      updateLivePreview();
+    }
+
+    function clearPin() {
+      latInput.value = '';
+      lngInput.value = '';
+      $('coordText').textContent = 'Belum ada titik';
+      if (pickerMarker) {
+        pickerMarker.remove();
+        pickerMarker = null;
+      }
+    }
+
+    islandInput.addEventListener('change', () => {
+      syncProvinces(null);
+      clearPin();
+      setGeoMsg('Pilih kota atau langsung klik / cari lokasi di peta.');
+      updateLivePreview();
+    });
+
+    provinceInput.addEventListener('change', () => {
+      syncCities(null);
+      clearPin();
+      setGeoMsg('Pilih kota atau langsung klik / cari lokasi di peta.');
+      updateLivePreview();
+    });
+
     cityInput.addEventListener('change', () => {
       updateLivePreview();
       const cities = REGIONS[islandInput.value] && REGIONS[islandInput.value].provinces[provinceInput.value];
       const c = cities && cities[cityInput.value];
       if (c && pickerMap) {
         setPin(c[0], c[1], false);
-        pickerMap.flyTo({ center: [c[1], c[0]], zoom: 12.5, duration: 900 });
-        setGeoMsg('Pin diletakkan di pusat ' + cityInput.value + '. Geser pin ke lokasi kantor yang tepat atau klik "Cari alamat di peta".');
+        pickerMap.flyTo({ center: [c[1], c[0]], zoom: 13, duration: 850 });
+        setGeoMsg('Pin diarahkan ke pusat ' + cityInput.value + '. Klik atau geser pin ke titik kantor yang tepat.');
       }
     });
 
@@ -880,15 +1114,22 @@
     });
 
 
-    // ---- Pemilih titik lokasi (MapLibre + OpenFreeMap) ----
+    // ---- Pemilih titik lokasi bergaya Google Maps (MapLibre + OpenFreeMap + Nominatim) ----
     const latInput = $('latInput');
     const lngInput = $('lngInput');
+    const mapSearchInput = $('mapSearchInput');
+    const mapSearchClear = $('mapSearchClear');
+    const mapSuggestions = $('mapSuggestions');
+    const myLocationBtn = $('myLocationBtn');
     let pickerMap = null;
     let pickerMarker = null;
+    let reverseAbort = null;
+    let searchAbort = null;
+    let searchTimer = null;
 
     function setGeoMsg(text) { $('geoMsg').textContent = text; }
 
-    function setPin(lat, lng, fly) {
+    function setPin(lat, lng, fly, zoomTarget) {
       latInput.value = lat.toFixed(7);
       lngInput.value = lng.toFixed(7);
       $('coordText').textContent = lat.toFixed(5) + ', ' + lng.toFixed(5);
@@ -897,14 +1138,227 @@
         pickerMarker = new maplibregl.Marker({ draggable: true, color: '#065B98' }).setLngLat([lng, lat]).addTo(pickerMap);
         pickerMarker.on('dragend', () => {
           const p = pickerMarker.getLngLat();
-          setPin(p.lat, p.lng, false);
+          pickPointFromMap(p.lat, p.lng, false);
         });
       } else {
         pickerMarker.setLngLat([lng, lat]);
       }
 
-      if (fly) pickerMap.flyTo({ center: [lng, lat], zoom: Math.max(pickerMap.getZoom(), 16), duration: 900 });
+      if (fly && pickerMap) {
+        pickerMap.flyTo({ center: [lng, lat], zoom: zoomTarget || Math.max(pickerMap.getZoom(), 16), duration: 850 });
+      }
     }
+
+    async function reverseGeocode(lat, lng, nearest) {
+      if (reverseAbort) reverseAbort.abort();
+      reverseAbort = new AbortController();
+      setGeoMsg('Mengambil alamat dari titik peta...');
+
+      try {
+        const res = await fetch(
+          'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=id&lat=' +
+            encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng),
+          { headers: { 'Accept': 'application/json' }, signal: reverseAbort.signal }
+        );
+        const data = await res.json();
+        if (data && data.display_name) {
+          const cleanAddr = data.display_name.replace(/,\s*Indonesia$/i, '').trim().slice(0, 255);
+          if (cleanAddr) {
+            addressInput.value = cleanAddr;
+            updateLivePreview();
+          }
+          setGeoMsg('Lokasi dipilih di ' + (nearest ? nearest.city + ', ' + nearest.province : 'peta') + '. Anda bisa melengkapi nama gedung/lantai pada alamat.');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      setGeoMsg('Titik dipilih di ' + (nearest ? nearest.city + ', ' + nearest.province : 'peta') + '. Lengkapi alamat kantor pada kolom di bawah.');
+    }
+
+    function pickPointFromMap(lat, lng, fly, zoomTarget, presetAddress) {
+      setPin(lat, lng, fly, zoomTarget);
+      const nearest = findNearestRegion(lat, lng);
+      if (nearest) {
+        applyRegionSelection(nearest.island, nearest.province, nearest.city);
+      }
+
+      if (presetAddress) {
+        addressInput.value = presetAddress.slice(0, 255);
+        updateLivePreview();
+        setGeoMsg('Lokasi dipilih di ' + (nearest ? nearest.city + ', ' + nearest.province : 'peta') + '. Geser pin bila perlu menyesuaikan titik tepat.');
+      } else {
+        reverseGeocode(lat, lng, nearest);
+      }
+    }
+
+    function closeSuggestions() {
+      mapSuggestions.classList.remove('open');
+      mapSuggestions.textContent = '';
+    }
+
+    function renderSuggestions(items) {
+      mapSuggestions.textContent = '';
+      if (!items.length) {
+        closeSuggestions();
+        return;
+      }
+
+      items.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'map-suggestion-item';
+
+        const icon = document.createElement('i');
+        icon.className = item.isCity ? 'fa-solid fa-city' : 'fa-solid fa-location-dot';
+        btn.appendChild(icon);
+
+        const wrap = document.createElement('div');
+        const main = document.createElement('div');
+        main.className = 'map-suggestion-main';
+        main.textContent = item.title;
+        wrap.appendChild(main);
+
+        if (item.subtitle) {
+          const sub = document.createElement('div');
+          sub.className = 'map-suggestion-sub';
+          sub.textContent = item.subtitle;
+          wrap.appendChild(sub);
+        }
+
+        btn.appendChild(wrap);
+        btn.addEventListener('click', () => {
+          mapSearchInput.value = item.title;
+          mapSearchClear.classList.add('show');
+          closeSuggestions();
+          pickPointFromMap(item.lat, item.lng, true, item.isCity ? 13 : 16.5, item.address || null);
+        });
+        mapSuggestions.appendChild(btn);
+      });
+
+      mapSuggestions.classList.add('open');
+    }
+
+    async function runMapSearch(query, autoPickFirst) {
+      const q = query.trim();
+      if (q.length < 2) {
+        closeSuggestions();
+        return;
+      }
+
+      const lower = q.toLowerCase();
+      const localMatches = ALL_CITIES
+        .filter((c) => c.city.toLowerCase().includes(lower) || c.province.toLowerCase().includes(lower))
+        .slice(0, 3)
+        .map((c) => ({
+          title: c.city,
+          subtitle: c.province + ' · ' + c.islandLabel,
+          lat: c.lat,
+          lng: c.lng,
+          isCity: true,
+          address: null,
+        }));
+
+      if (localMatches.length && !autoPickFirst) {
+        renderSuggestions(localMatches);
+      }
+
+      if (searchAbort) searchAbort.abort();
+      searchAbort = new AbortController();
+
+      try {
+        const res = await fetch(
+          'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=id&addressdetails=1&accept-language=id&q=' +
+            encodeURIComponent(q),
+          { headers: { 'Accept': 'application/json' }, signal: searchAbort.signal }
+        );
+        const found = await res.json();
+        const remoteMatches = (Array.isArray(found) ? found : []).map((f) => {
+          const clean = String(f.display_name || '').replace(/,\s*Indonesia$/i, '').trim();
+          const parts = clean.split(',').map((s) => s.trim()).filter(Boolean);
+          return {
+            title: parts[0] || clean,
+            subtitle: parts.slice(1, 4).join(', '),
+            lat: parseFloat(f.lat),
+            lng: parseFloat(f.lon),
+            isCity: false,
+            address: clean,
+          };
+        });
+
+        const combined = [...remoteMatches, ...localMatches].slice(0, 6);
+        if (autoPickFirst && combined.length) {
+          const top = combined[0];
+          mapSearchInput.value = top.title;
+          closeSuggestions();
+          pickPointFromMap(top.lat, top.lng, true, top.isCity ? 13 : 16.5, top.address || null);
+          return;
+        }
+
+        if (!combined.length && autoPickFirst) {
+          setGeoMsg('Tempat tidak ditemukan. Coba nama jalan atau kota yang lebih umum, lalu geser pin di peta.');
+        }
+
+        renderSuggestions(combined);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (autoPickFirst && localMatches.length) {
+          const top = localMatches[0];
+          closeSuggestions();
+          pickPointFromMap(top.lat, top.lng, true, 13, null);
+        }
+      }
+    }
+
+    mapSearchInput.addEventListener('input', () => {
+      const val = mapSearchInput.value;
+      mapSearchClear.classList.toggle('show', val.length > 0);
+      clearTimeout(searchTimer);
+      if (val.trim().length < 2) {
+        closeSuggestions();
+        return;
+      }
+      searchTimer = setTimeout(() => runMapSearch(val, false), 320);
+    });
+
+    mapSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        runMapSearch(mapSearchInput.value, true);
+      } else if (e.key === 'Escape') {
+        closeSuggestions();
+      }
+    });
+
+    mapSearchClear.addEventListener('click', () => {
+      mapSearchInput.value = '';
+      mapSearchClear.classList.remove('show');
+      closeSuggestions();
+      mapSearchInput.focus();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.map-search-overlay')) closeSuggestions();
+    });
+
+    myLocationBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        setGeoMsg('Browser tidak mendukung deteksi lokasi otomatis. Cari atau klik langsung di peta.');
+        return;
+      }
+      setGeoMsg('Mendeteksi lokasi Anda saat ini...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pickPointFromMap(pos.coords.latitude, pos.coords.longitude, true, 16.5, null);
+        },
+        () => {
+          setGeoMsg('Izin lokasi ditolak atau tidak tersedia. Cari tempat atau klik langsung di peta.');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
 
     function initPicker() {
       try {
@@ -912,14 +1366,8 @@
           container: 'pickerMap',
           style: 'https://tiles.openfreemap.org/styles/liberty',
           center: [118, -2.5],
-          zoom: 3.8,
-          attributionControl: { compact: true },
-          cooperativeGestures: true,
-          locale: {
-            'CooperativeGesturesHandler.WindowsHelpText': 'Gunakan Ctrl + gulir untuk memperbesar peta',
-            'CooperativeGesturesHandler.MacHelpText': 'Gunakan ⌘ + gulir untuk memperbesar peta',
-            'CooperativeGesturesHandler.MobileHelpText': 'Gunakan dua jari untuk menggeser peta'
-          }
+          zoom: 4.2,
+          attributionControl: { compact: true }
         });
       } catch (err) {
         setGeoMsg('Peta tidak dapat dimuat di perangkat ini. Muat ulang halaman atau coba browser lain.');
@@ -927,7 +1375,7 @@
       }
 
       pickerMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-      pickerMap.on('click', (e) => setPin(e.lngLat.lat, e.lngLat.lng, false));
+      pickerMap.on('click', (e) => pickPointFromMap(e.lngLat.lat, e.lngLat.lng, false));
 
       pickerMap.on('load', () => {
         // Pulihkan titik setelah validasi server gagal
@@ -937,28 +1385,6 @@
         }
       });
     }
-
-    $('geocodeBtn').addEventListener('click', async () => {
-      if (!pickerMap) return;
-      if (!addressInput.value.trim()) { setGeoMsg('Isi alamat lengkap dulu, lalu klik Cari alamat di peta.'); return; }
-
-      const query = [addressInput.value.trim(), cityInput.value, provinceInput.value, 'Indonesia'].filter(Boolean).join(', ');
-      setGeoMsg('Mencari alamat...');
-      try {
-        const res = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&q=' + encodeURIComponent(query), {
-          headers: { 'Accept': 'application/json' }
-        });
-        const found = await res.json();
-        if (!found.length) {
-          setGeoMsg('Alamat tidak ditemukan. Geser pin atau klik peta secara manual di lokasi kantor.');
-          return;
-        }
-        setPin(parseFloat(found[0].lat), parseFloat(found[0].lon), true);
-        setGeoMsg('Alamat ditemukan. Periksa posisinya dan geser pin bila perlu.');
-      } catch (err) {
-        setGeoMsg('Pencarian alamat gagal. Geser pin atau klik peta secara manual di lokasi kantor.');
-      }
-    });
 
     initPicker();
 
@@ -981,5 +1407,7 @@
       if (modal) modal.style.display = 'none';
     };
   </script>
+
+  <x-footer />
 </body>
 </html>

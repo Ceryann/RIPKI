@@ -564,5 +564,7 @@
     document.querySelectorAll('.js-open-cv').forEach((link) => link.addEventListener('click', () => { cvOpened = true; }));
     window.addEventListener('focus', () => { if (cvOpened) { location.reload(); } });
   </script>
+
+  <x-footer />
 </body>
 </html>

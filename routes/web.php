@@ -145,6 +145,7 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::middleware('member')->group(function () {
         Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
         Route::post('/employee/cv-builder', [CvBuilderController::class, 'save'])->name('employee.cv.save');
+        Route::post('/employee/cv-builder/import-profile', [CvBuilderController::class, 'importFromProfile'])->name('employee.cv.import-profile');
         Route::post('/employee/cv-builder/pdf', [CvBuilderController::class, 'pdf'])->name('employee.cv.pdf');
     });
 });

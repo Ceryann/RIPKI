@@ -33,7 +33,7 @@
     <title>@yield('title', 'RIPKI') - RIPKI</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-800 antialiased">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
             <a href="{{ route('home') }}" class="text-lg font-bold text-indigo-700">RIPKI</a>
@@ -57,7 +57,7 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-6">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         @if (session('status'))
             <div class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ session('status') }}</div>
         @endif
@@ -73,5 +73,7 @@
 
         @yield('content')
     </main>
+
+    <x-footer />
 </body>
 </html>
