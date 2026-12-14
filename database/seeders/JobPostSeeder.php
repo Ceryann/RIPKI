@@ -98,14 +98,15 @@ class JobPostSeeder extends Seeder
     public function run(): void
     {
         // Akun HR penampung semua lowongan seed (ganti/hapus kalau tidak perlu).
-        $employer = User::firstOrCreate(
-            ['email' => 'seed-hr@ripki.test'],
-            [
+        $employer = User::firstOrNew(['email' => 'seed-hr@ripki.test']);
+
+        if (! $employer->exists) {
+            $employer->forceFill([
                 'name' => 'RIPKI Data Seeder',
                 'password' => 'RipkiSeed2026!',
                 'role' => 'employer',
-            ],
-        );
+            ])->save();
+        }
 
         foreach ($this->jobs() as $job) {
             JobPost::updateOrCreate(

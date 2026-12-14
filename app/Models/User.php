@@ -7,12 +7,13 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'role', 'google_id'])]
+#[Fillable(['name', 'email', 'password', 'google_id'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -94,6 +95,14 @@ class User extends Authenticatable
     public function remainingRecoveryCodes(): int
     {
         return count($this->two_factor_recovery_codes ?? []);
+    }
+
+    /**
+     * Admin yang memverifikasi perusahaan ini (untuk employer).
+     */
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'company_verified_by');
     }
 
     /**

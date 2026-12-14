@@ -7,6 +7,9 @@ use App\Models\JobReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
+use Laravel\Socialite\Facades\Socialite;
+use Mockery;
 use Tests\TestCase;
 
 class TrustAndSafetyTest extends TestCase
@@ -174,7 +177,7 @@ class TrustAndSafetyTest extends TestCase
         $this->actingAs($admin)->post(route('admin.companies.verify', $employer))->assertRedirect();
         $this->assertTrue($employer->fresh()->hasVerifiedCompany());
 
-        $this->actingAs($admin)->delete(route('admin.companies.revoke', $employer))->assertRedirect();
+        $this->actingAs($admin)->delete(route('admin.companies.revoke', $employer), ['reason' => 'Dokumen perlu pembaruan'])->assertRedirect();
         $this->assertFalse($employer->fresh()->hasVerifiedCompany());
 
         $this->actingAs($admin)->post(route('admin.companies.verify', $this->seeker()))->assertNotFound();
@@ -220,7 +223,7 @@ class TrustAndSafetyTest extends TestCase
         $alreadyHidden = $this->makeJob($employer, 'Sudah disembunyikan');
         $alreadyHidden->forceFill(['hidden_at' => now(), 'hidden_reason' => 'Alasan lain'])->save();
 
-        $this->actingAs($admin)->post(route('admin.users.disable', $employer))->assertRedirect();
+        $this->actingAs($admin)->post(route('admin.users.disable', $employer), ['reason' => 'Pelanggaran kebijakan'])->assertRedirect();
 
         $this->assertTrue($employer->fresh()->isDisabled());
         $this->assertTrue($job->fresh()->isHidden());
@@ -329,5 +332,250 @@ class TrustAndSafetyTest extends TestCase
             ->assertSuccessful();
 
         $this->assertDatabaseHas('users', ['email' => 'boss@example.test', 'role' => 'admin']);
+    }
+
+    public function test_auto_hidden_job_appears_in_hidden_filter_and_returns_when_admin_dismisses_report(): void
+    {
+        $admin = $this->admin();
+        $job = $this->makeJob(title: 'Lowongan Terlapor Banyak');
+        $reports = collect(range(1, 3))->map(fn () => JobReport::create([
+            'job_post_id' => $job->id,
+            'user_id' => $this->seeker()->id,
+            'reason' => 'pungutan',
+            'status' => JobReport::STATUS_NEW,
+        ]));
+
+        $this->assertTrue($job->fresh()->isHidden());
+
+        $this->actingAs($admin)
+            ->get(route('admin.jobs.index', ['hidden' => '1']))
+            ->assertOk()
+            ->assertSee('Lowongan Terlapor Banyak');
+
+        $dismissed = $reports->first();
+        $this->actingAs($admin)
+            ->post(route('admin.reports.dismiss', $dismissed), ['admin_note' => 'Laporan tidak terbukti.'])
+            ->assertRedirect();
+
+        $dismissed->refresh();
+        $this->assertSame(JobReport::STATUS_DISMISSED, $dismissed->status);
+        $this->assertNotNull($dismissed->dismissed_at);
+        $this->assertFalse($job->fresh()->isHidden());
+
+        $this->actingAs($this->seeker())
+            ->get(route('loker.show', $job))
+            ->assertOk();
+    }
+
+    public function test_auto_hidden_job_returns_when_admin_unhides_it(): void
+    {
+        $admin = $this->admin();
+        $job = $this->makeJob(title: 'Lowongan Auto Hide');
+
+        foreach (range(1, 3) as $index) {
+            JobReport::create([
+                'job_post_id' => $job->id,
+                'user_id' => $this->seeker()->id,
+                'reason' => 'penipuan',
+                'status' => JobReport::STATUS_NEW,
+            ]);
+        }
+
+        $this->assertTrue($job->fresh()->isHidden());
+
+        $this->actingAs($admin)
+            ->post(route('admin.jobs.unhide', $job))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertFalse($job->fresh()->isHidden());
+        $this->assertSame(0, $job->openReports()->count());
+        $this->assertSame(
+            3,
+            $job->reports()
+                ->where('status', JobReport::STATUS_DISMISSED)
+                ->where('handled_by', $admin->id)
+                ->whereNotNull('dismissed_at')
+                ->whereNotNull('handled_at')
+                ->count(),
+        );
+
+        $this->actingAs($this->seeker())
+            ->get(route('loker.show', $job))
+            ->assertOk();
+    }
+
+    public function test_admin_cannot_unhide_job_belonging_to_disabled_employer(): void
+    {
+        $admin = $this->admin();
+        $employer = $this->employer();
+        $job = $this->makeJob($employer);
+
+        $this->actingAs($admin)
+            ->post(route('admin.users.disable', $employer), ['reason' => 'Akun ditangguhkan sementara'])
+            ->assertRedirect();
+
+        $this->assertTrue($job->fresh()->isHidden());
+
+        $this->actingAs($admin)
+            ->post(route('admin.jobs.unhide', $job))
+            ->assertSessionHasErrors('job');
+
+        $this->assertTrue($job->fresh()->isHidden());
+    }
+
+    public function test_admin_cannot_login_or_link_account_via_google_oauth(): void
+    {
+        $admin = $this->admin();
+        $this->fakeGoogleOAuthUser('google-admin-123', $admin->name, $admin->email);
+
+        $this->get(route('google.callback'))
+            ->assertRedirect(route('login', ['role' => 'seeker']))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertNull($admin->fresh()->google_id);
+    }
+
+    public function test_non_admin_with_two_factor_requires_challenge_on_google_oauth(): void
+    {
+        $seeker = User::factory()->create([
+            'role' => 'seeker',
+            'two_factor_secret' => 'JBSWY3DPEHPK3PXP',
+            'two_factor_confirmed_at' => now(),
+        ]);
+
+        $this->fakeGoogleOAuthUser('google-seeker-456', $seeker->name, $seeker->email);
+
+        $this->get(route('google.callback'))
+            ->assertRedirect(route('two-factor.challenge'));
+
+        $this->assertGuest();
+    }
+
+    /**
+     * Siapkan mock balasan Google OAuth untuk pengujian callback.
+     */
+    private function fakeGoogleOAuthUser(string $id, string $name, string $email): void
+    {
+        $googleUser = new class($id, $name, $email)
+        {
+            /** @var array<string, bool> */
+            public array $user = ['email_verified' => true];
+
+            public function __construct(
+                private readonly string $id,
+                private readonly string $name,
+                private readonly string $email,
+            ) {}
+
+            public function getId(): string
+            {
+                return $this->id;
+            }
+
+            public function getName(): string
+            {
+                return $this->name;
+            }
+
+            public function getEmail(): string
+            {
+                return $this->email;
+            }
+        };
+
+        $provider = Mockery::mock();
+        $provider->shouldReceive('user')->once()->andReturn($googleUser);
+
+        if (is_subclass_of(Socialite::class, Facade::class)) {
+            Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
+
+            return;
+        }
+
+        Mockery::mock('alias:'.Socialite::class)
+            ->shouldReceive('driver')
+            ->with('google')
+            ->once()
+            ->andReturn($provider);
+    }
+
+    public function test_admin_login_on_employer_tab_shows_admin_specific_error(): void
+    {
+        $admin = $this->admin();
+
+        $response = $this->post(route('login.attempt'), [
+            'email' => $admin->email,
+            'password' => 'password',
+            'role' => 'employer',
+        ]);
+
+        $response->assertSessionHasErrors('role');
+        $message = (string) session('errors')->first('role');
+        $this->assertStringContainsString('Admin', $message);
+        $this->assertStringNotContainsString('terdaftar sebagai Pencari Kerja', $message);
+        $this->assertGuest();
+    }
+
+    public function test_user_registration_works_while_role_is_not_mass_assignable(): void
+    {
+        $massAssigned = new User([
+            'name' => 'Percobaan Mass Assignment',
+            'email' => 'mass@example.test',
+            'password' => 'PasswordKuat123!',
+            'role' => 'admin',
+        ]);
+        $this->assertNull($massAssigned->role);
+
+        $this->post(route('register'), [
+            'name' => 'Pelamar Baru',
+            'email' => 'pelamar.baru@example.test',
+            'password' => 'PasswordKuat123!',
+            'role' => 'seeker',
+            'privacy_consent' => '1',
+        ])->assertRedirect(route('employee.dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'pelamar.baru@example.test',
+            'role' => 'seeker',
+        ]);
+
+        $this->post(route('logout'));
+
+        $this->post(route('register'), [
+            'name' => 'PT Rekrutmen Baru',
+            'email' => 'hr.baru@example.test',
+            'password' => 'PasswordKuat123!',
+            'role' => 'employer',
+            'privacy_consent' => '1',
+        ])->assertRedirect(route('hr.dashboard'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'hr.baru@example.test',
+            'role' => 'employer',
+        ]);
+    }
+
+    public function test_admin_navigation_and_dashboard_cards_link_to_admin_routes(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee(route('admin.users.index', ['role' => 'seeker']), false)
+            ->assertSee(route('admin.companies.index', ['filter' => 'verified']), false)
+            ->assertSee(route('admin.jobs.index', ['hidden' => '1']), false)
+            ->assertSee(route('admin.reports.index'), false)
+            ->assertSee(route('two-factor.show'), false);
+
+        $this->actingAs($admin)
+            ->get(route('two-factor.show'))
+            ->assertOk()
+            ->assertSee(route('admin.dashboard'), false)
+            ->assertDontSee(route('employee.dashboard'), false)
+            ->assertDontSee(route('employee.cv.builder'), false)
+            ->assertDontSee(route('member.index'), false);
     }
 }

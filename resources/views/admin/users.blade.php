@@ -19,6 +19,14 @@
                 <option value="admin" @selected($role === 'admin')>Admin</option>
             </select>
         </div>
+        <div>
+            <label for="status" class="mb-1 block text-sm font-medium">Status</label>
+            <select id="status" name="status" class="rounded-md border border-slate-300 px-3 py-2 text-sm">
+                <option value="">Semua</option>
+                <option value="aktif" @selected($status === 'aktif')>Aktif</option>
+                <option value="nonaktif" @selected($status === 'nonaktif')>Dinonaktifkan</option>
+            </select>
+        </div>
         <button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Cari</button>
     </form>
 
@@ -44,6 +52,9 @@
                         <td class="px-4 py-3">
                             @if ($account->isDisabled())
                                 <x-panel.badge tone="red">Dinonaktifkan</x-panel.badge>
+                                @if (filled($account->disabled_reason))
+                                    <p class="mt-1 max-w-xs text-xs text-slate-500">{{ $account->disabled_reason }}</p>
+                                @endif
                             @else
                                 <x-panel.badge tone="green">Aktif</x-panel.badge>
                             @endif
@@ -51,13 +62,15 @@
                         <td class="px-4 py-3 text-slate-500">{{ $account->created_at?->format('d/m/Y') }}</td>
                         <td class="px-4 py-3 text-right">
                             @if ($account->isDisabled())
-                                <form method="POST" action="{{ route('admin.users.enable', $account) }}">
+                                <form method="POST" action="{{ route('admin.users.enable', $account) }}" class="flex justify-end gap-2">
                                     @csrf
+                                    <input name="reason" maxlength="255" placeholder="Catatan (opsional)" aria-label="Catatan pengaktifan akun" class="w-40 rounded-md border border-slate-300 px-2 py-1.5 text-xs">
                                     <button type="submit" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium hover:bg-slate-50">Aktifkan</button>
                                 </form>
                             @elseif (! $account->isAdmin())
-                                <form method="POST" action="{{ route('admin.users.disable', $account) }}" onsubmit="return confirm('Nonaktifkan akun ini? Semua sesinya dikeluarkan{{ $account->role === 'employer' ? ' dan lowongannya disembunyikan' : '' }}.')">
+                                <form method="POST" action="{{ route('admin.users.disable', $account) }}" class="flex justify-end gap-2" onsubmit="return confirm('Nonaktifkan akun ini? Semua sesinya dikeluarkan{{ $account->role === 'employer' ? ' dan lowongannya disembunyikan' : '' }}.')">
                                     @csrf
+                                    <input name="reason" required maxlength="255" placeholder="Alasan nonaktifkan" aria-label="Alasan penonaktifan akun" class="w-40 rounded-md border border-slate-300 px-2 py-1.5 text-xs">
                                     <button type="submit" class="rounded-md border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">Nonaktifkan</button>
                                 </form>
                             @endif

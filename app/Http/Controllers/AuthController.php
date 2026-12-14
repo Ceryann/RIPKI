@@ -57,17 +57,25 @@ class AuthController extends Controller
         $selectedRole = $request->input('role');
 
         if (is_string($selectedRole) && $selectedRole !== '') {
-            $isSelectedEmployer = $selectedRole === 'employer';
-            $isUserEmployer = $user->role === 'employer';
+            if ($user->isAdmin()) {
+                if ($selectedRole === 'employer') {
+                    return back()
+                        ->withErrors(['role' => 'Akun ini adalah akun Admin RIPKI. Silakan masuk melalui formulir login default (bukan tab Penyedia Kerja / HR).'])
+                        ->onlyInput('email', 'role', 'mode');
+                }
+            } else {
+                $isSelectedEmployer = $selectedRole === 'employer';
+                $isUserEmployer = $user->role === 'employer';
 
-            if ($isSelectedEmployer !== $isUserEmployer) {
-                $message = $isUserEmployer
-                    ? 'Akun ini terdaftar sebagai Penyedia Kerja (HR). Silakan masuk melalui tab Penyedia Kerja (HR).'
-                    : 'Akun ini terdaftar sebagai Pencari Kerja. Silakan masuk melalui tab Pencari Kerja.';
+                if ($isSelectedEmployer !== $isUserEmployer) {
+                    $message = $isUserEmployer
+                        ? 'Akun ini terdaftar sebagai Penyedia Kerja (HR). Silakan masuk melalui tab Penyedia Kerja (HR).'
+                        : 'Akun ini terdaftar sebagai Pencari Kerja. Silakan masuk melalui tab Pencari Kerja.';
 
-                return back()
-                    ->withErrors(['role' => $message])
-                    ->onlyInput('email', 'role', 'mode');
+                    return back()
+                        ->withErrors(['role' => $message])
+                        ->onlyInput('email', 'role', 'mode');
+                }
             }
         }
 
@@ -103,7 +111,9 @@ class AuthController extends Controller
             'privacy_consent.accepted' => 'Anda harus menyetujui Kebijakan Privasi untuk mendaftar.',
         ]);
 
-        $user = User::create(Arr::only($data, ['name', 'email', 'password', 'role']));
+        $user = new User(Arr::only($data, ['name', 'email', 'password']));
+        $user->role = $data['role'];
+        $user->save();
 
         Auth::login($user);
         $request->session()->regenerate();

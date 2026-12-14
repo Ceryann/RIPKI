@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\JobPost;
+use App\Models\JobReport;
 use Illuminate\Console\Command;
 
 class ReviewJobReports extends Command
@@ -23,7 +24,12 @@ class ReviewJobReports extends Command
                 return self::FAILURE;
             }
 
-            $total = $job->openReports()->update(['dismissed_at' => now()]);
+            $now = now();
+            $total = $job->openReports()->update([
+                'dismissed_at' => $now,
+                'status' => JobReport::STATUS_DISMISSED,
+                'handled_at' => $now,
+            ]);
             $this->info("{$total} laporan pada lowongan #{$job->id} diabaikan.");
 
             return self::SUCCESS;
