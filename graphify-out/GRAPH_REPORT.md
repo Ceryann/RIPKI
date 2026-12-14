@@ -1,7 +1,7 @@
 # Graph Report - RIPKI  (2026-12-14)
 
 ## Corpus Check
-- 240 files · ~151,777 words
+- 240 files · ~151,715 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8abc38d7`
+- Built from commit: `681c3e1e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -391,7 +391,7 @@ Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ## Knowledge Gaps
-- **435 isolated node(s):** `$schema`, `name`, `type`, `description`, `keywords` (+430 more)
+- **435 isolated node(s):** `agents`, `cloud`, `guidelines`, `mcp`, `nightwatch` (+430 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -399,14 +399,14 @@ Nodes (3): extra, laravel, dont-discover
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `JobReport` connect `Community 0` to `Community 3`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **Why does `ReplyTemplate` connect `Community 49` to `Community 64`, `Community 6`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Why does `AdminAuditLog` connect `Community 3` to `Community 11`?**
-  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `ReplyTemplate` connect `Community 49` to `Community 64`, `Community 6`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `JobReport` (e.g. with `.test_admin_pages_render()` and `.test_seeker_can_report_a_job_only_once()`) actually correct?**
   _`JobReport` has 13 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `$schema`, `name`, `type` to the rest of the system?**
+- **What connects `agents`, `cloud`, `guidelines` to the rest of the system?**
   _435 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.07 - nodes in this community are weakly interconnected._
