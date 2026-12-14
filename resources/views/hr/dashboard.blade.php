@@ -283,9 +283,19 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 12px rgba(25, 53, 70, 0.14);
+      background: #065B98;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(25, 53, 70, 0.28);
+    }
+
+    .hr-job-cover .status-pill.aktif {
+      background: #065B98;
+      color: #ffffff;
+    }
+
+    .hr-job-cover .status-pill.urgent {
+      background: #1B7FDC;
+      color: #ffffff;
     }
 
     .hr-job-body {
