@@ -20,6 +20,10 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const VERIFICATION_DISK = 'local';
+
+    public const VERIFICATION_DIR = 'company-verifications';
+
     /**
      * Get the attributes that should be cast.
      *
@@ -37,6 +41,7 @@ class User extends Authenticatable
             'member_since' => 'datetime',
             'disabled_at' => 'datetime',
             'company_verified_at' => 'datetime',
+            'company_verification_requested_at' => 'datetime',
         ];
     }
 
@@ -71,6 +76,22 @@ class User extends Authenticatable
     public function hasVerifiedCompany(): bool
     {
         return $this->company_verified_at !== null;
+    }
+
+    /**
+     * Apakah HRD sudah mengajukan verifikasi dan sedang menunggu peninjauan Admin.
+     */
+    public function hasPendingCompanyVerification(): bool
+    {
+        return ! $this->hasVerifiedCompany() && $this->company_verification_status === 'pending';
+    }
+
+    /**
+     * Apakah pengajuan verifikasi HRD ditolak Admin dan bisa diajukan ulang.
+     */
+    public function hasRejectedCompanyVerification(): bool
+    {
+        return ! $this->hasVerifiedCompany() && $this->company_verification_status === 'rejected';
     }
 
     /**

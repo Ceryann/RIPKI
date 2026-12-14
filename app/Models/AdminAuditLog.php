@@ -27,6 +27,7 @@ class AdminAuditLog extends Model
      */
     public const ACTION_LABELS = [
         'company.verified' => 'Verifikasi perusahaan',
+        'company.rejected' => 'Tolak pengajuan verifikasi perusahaan',
         'company.revoked' => 'Cabut verifikasi perusahaan',
         'user.disabled' => 'Nonaktifkan pengguna',
         'user.enabled' => 'Aktifkan pengguna',
@@ -68,7 +69,7 @@ class AdminAuditLog extends Model
     {
         return match ($this->action) {
             'company.verified', 'user.enabled', 'job.unhidden', 'membership.granted' => 'green',
-            'company.revoked', 'user.disabled', 'job.deleted', 'report.acted', 'membership.revoked' => 'red',
+            'company.revoked', 'company.rejected', 'user.disabled', 'job.deleted', 'report.acted', 'membership.revoked' => 'red',
             'job.hidden', 'payment.synced' => 'amber',
             default => 'slate',
         };

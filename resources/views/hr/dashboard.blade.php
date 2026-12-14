@@ -505,35 +505,22 @@
   <section class="hr-hero" id="ringkasan">
     <div class="hr-hero-inner">
       <div>
+        @php
+          $hrUser = auth()->user();
+        @endphp
         <div class="hr-badge">
-          @if (auth()->user()->hasVerifiedCompany())
-            <i class="fa-solid fa-circle-check" style="color: #6ee7b7;"></i> HRD TERVERIFIKASI ADMIN
-            @if (auth()->user()->company_verified_at)
-              &middot; SEJAK {{ strtoupper(auth()->user()->company_verified_at->format('d M Y')) }}
-            @endif
-          @else
-            <i class="fa-solid fa-building"></i> DASHBOARD HRD &middot; MENUNGGU VERIFIKASI ADMIN
-          @endif
+          <i class="fa-solid fa-building-shield"></i> DASHBOARD PERUSAHAAN &amp; HRD
         </div>
-        <h1 id="heroWelcomeTitle">Halo, {{ auth()->user()->name ?: 'Perusahaan Mitra' }}</h1>
+        <h1 id="heroWelcomeTitle" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <span>Halo, {{ $hrUser->name ?: 'Perusahaan Mitra' }}</span>
+          <x-verified-badge :user="$hrUser" variant="hero" />
+        </h1>
         <p>Kelola iklan lowongan pekerjaan, pantau pelamar potensial secara real-time, dan percepat proses hiring bersama ekosistem talenta RIPKI.</p>
       </div>
     </div>
   </section>
 
   <main class="hr-container">
-
-    @if (session('password_status') || session('status'))
-      <div role="status" style="margin-bottom: 20px; padding: 14px 18px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
-        <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
-        <span>{{ session('password_status') ?? session('status') }}</span>
-      </div>
-    @elseif ($errors->any())
-      <div role="alert" style="margin-bottom: 20px; padding: 14px 18px; border-radius: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px; position: relative; z-index: 20;">
-        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i>
-        <span>{{ $errors->first() }}</span>
-      </div>
-    @endif
 
     <div class="stats-grid" id="statsGrid">
       <a href="#lowongan-saya" class="stat-card" aria-label="Lihat lowongan aktif">
@@ -553,6 +540,60 @@
         <i class="fa-solid fa-arrow-right stat-arrow"></i>
       </a>
     </div>
+
+    @if (session('password_status') || session('status'))
+      <div role="status" style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-circle-check" style="color: #059669;"></i>
+        <span>{{ session('password_status') ?? session('status') }}</span>
+      </div>
+    @elseif ($errors->any())
+      <div role="alert" style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i>
+        <span>{{ $errors->first() }}</span>
+      </div>
+    @endif
+
+    @if ($errors->verification->any())
+      <div role="alert" style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px;">
+        <i class="fa-solid fa-circle-exclamation" style="color: #dc2626;"></i>
+        <span>{{ $errors->verification->first() }}</span>
+      </div>
+    @endif
+
+    @unless ($hrUser->hasVerifiedCompany())
+      <div style="margin-top: 22px; padding: 16px 20px; border-radius: 18px; background: #ffffff; border: 1.5px solid {{ $hrUser->hasPendingCompanyVerification() ? '#93c5fd' : ($hrUser->hasRejectedCompanyVerification() ? '#fca5a5' : '#9ed9ea') }}; box-shadow: 0 8px 22px -8px rgba(25, 53, 70, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px;">
+          <div style="width: 42px; height: 42px; border-radius: 12px; background: {{ $hrUser->hasPendingCompanyVerification() ? '#eff6ff' : ($hrUser->hasRejectedCompanyVerification() ? '#fef2f2' : '#ecfdf5') }}; color: {{ $hrUser->hasPendingCompanyVerification() ? '#1d4ed8' : ($hrUser->hasRejectedCompanyVerification() ? '#b91c1c' : '#059669') }}; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+            <i class="fa-solid {{ $hrUser->hasPendingCompanyVerification() ? 'fa-hourglass-half' : ($hrUser->hasRejectedCompanyVerification() ? 'fa-circle-exclamation' : 'fa-shield-halved') }}"></i>
+          </div>
+          <div>
+            @if ($hrUser->hasPendingCompanyVerification())
+              <div style="font-family: 'Lato', sans-serif; font-size: 14.5px; font-weight: 800; color: #193546;">Pengajuan Verifikasi HRD Sedang Ditinjau Admin</div>
+              <p style="font-size: 12.5px; color: #557082; margin-top: 3px; line-height: 1.5;">
+                Diajukan {{ $hrUser->company_verification_requested_at?->diffForHumans() ?? 'baru saja' }}
+                @if ($hrUser->company_website) &middot; {{ $hrUser->company_website }} @endif
+                @if ($hrUser->company_phone) &middot; {{ $hrUser->company_phone }} @endif.
+                Anda tetap dapat memperbarui data pengajuan bila diperlukan.
+              </p>
+            @elseif ($hrUser->hasRejectedCompanyVerification())
+              <div style="font-family: 'Lato', sans-serif; font-size: 14.5px; font-weight: 800; color: #991b1b;">Pengajuan Verifikasi HRD Perlu Diperbaiki</div>
+              <p style="font-size: 12.5px; color: #557082; margin-top: 3px; line-height: 1.5;">
+                Catatan Admin: <strong>{{ $hrUser->company_verification_note ?: 'Silakan lengkapi data perusahaan yang valid.' }}</strong>
+              </p>
+            @else
+              <div style="font-family: 'Lato', sans-serif; font-size: 14.5px; font-weight: 800; color: #193546;">Dapatkan Lencana HRD Terverifikasi Admin</div>
+              <p style="font-size: 12.5px; color: #557082; margin-top: 3px; line-height: 1.5;">
+                Tingkatkan kepercayaan pencari kerja. Ajukan verifikasi perusahaan agar seluruh lowongan Anda menampilkan lencana hijau <strong>HRD Terverifikasi</strong> di Bursa Lowongan.
+              </p>
+            @endif
+          </div>
+        </div>
+        <button type="button" class="btn-post-nav" onclick="openVerifyModal()" style="white-space: nowrap;">
+          <i class="fa-solid fa-shield-halved"></i>
+          {{ $hrUser->hasPendingCompanyVerification() ? 'Perbarui Pengajuan' : ($hrUser->hasRejectedCompanyVerification() ? 'Ajukan Ulang Verifikasi' : 'Ajukan Verifikasi HRD') }}
+        </button>
+      </div>
+    @endunless
 
     <section class="section-block" id="lowongan-saya">
       <div class="block-header">
@@ -598,7 +639,11 @@
             <div class="hr-job-body">
               <div>
                 <div class="hr-job-top">
-                  <span style="font-size: 11px; color: #557082; font-weight: 600;"><i class="fa-solid fa-building" style="color: #0DB8D3;"></i> {{ $job->company }}</span>
+                  <span style="font-size: 11px; color: #557082; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+                    <i class="fa-solid fa-building" style="color: #0DB8D3;"></i>
+                    <span>{{ $job->company }}</span>
+                    <x-verified-badge :user="$hrUser" />
+                  </span>
                   <span style="font-size: 11px; color: #557082;">ID #{{ $job->id }}</span>
                 </div>
                 <h3>{{ $job->title }}</h3>
@@ -677,6 +722,59 @@
     </section>
 
   </main>
+
+  <div class="modal-overlay" id="verifyCompanyModal" @if ($errors->verification->any()) style="display: flex;" @endif>
+    <div class="modal-box" style="max-width: 520px; max-height: calc(100vh - 40px); overflow-y: auto;">
+      <button type="button" class="modal-close" onclick="closeVerifyModal()"><i class="fa-solid fa-xmark"></i></button>
+      <span style="display: inline-block; padding: 5px 12px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 11px; font-weight: 700; margin-bottom: 10px;">
+        <i class="fa-solid fa-shield-halved" style="color: #059669;"></i> PENGAJUAN VERIFIKASI HRD
+      </span>
+      <h3 style="font-family: 'Lato', sans-serif; font-size: 21px; font-weight: 900; color: #193546; margin-bottom: 6px;">Ajukan Verifikasi Perusahaan</h3>
+      <p style="font-size: 12.5px; color: #557082; margin-bottom: 16px; line-height: 1.55;">
+        Admin RIPKI akan meninjau keaslian perusahaan Anda melalui situs resmi, nomor kantor, atau dokumen legalitas yang Anda lampirkan.
+      </p>
+
+      <form method="POST" action="{{ route('hr.verification.submit') }}" enctype="multipart/form-data">
+        @csrf
+        <div class="form-field">
+          <label for="verifyWebsite">Situs Web Resmi Perusahaan *</label>
+          <input type="url" id="verifyWebsite" name="company_website" required maxlength="255"
+                 value="{{ old('company_website', $hrUser->company_website) }}"
+                 placeholder="https://perusahaananda.co.id">
+        </div>
+        <div class="form-field">
+          <label for="verifyPhone">Nomor Telepon Kantor / PIC HRD *</label>
+          <input type="tel" id="verifyPhone" name="company_phone" required maxlength="40"
+                 value="{{ old('company_phone', $hrUser->company_phone) }}"
+                 placeholder="Contoh: (021) 555-1234 atau 0812-XXXX-XXXX">
+        </div>
+        <div class="form-field">
+          <label for="verifyLegal">Nomor NIB / NPWP Perusahaan (opsional)</label>
+          <input type="text" id="verifyLegal" name="company_legal_number" maxlength="100"
+                 value="{{ old('company_legal_number', $hrUser->company_legal_number) }}"
+                 placeholder="Contoh: NIB 1234567890123">
+        </div>
+        <div class="form-field">
+          <label for="verifyDoc">Dokumen Pendukung — NIB / SIUP / Surat Tugas HRD (opsional, PDF/JPG/PNG maks. 5 MB)</label>
+          <input type="file" id="verifyDoc" name="company_verification_document" accept=".pdf,image/jpeg,image/png,image/webp">
+          @if ($hrUser->company_verification_document_name)
+            <div style="font-size: 11.5px; color: #047857; margin-top: 4px;">
+              Dokumen terunggah sebelumnya: <strong>{{ $hrUser->company_verification_document_name }}</strong>
+            </div>
+          @endif
+        </div>
+        <div class="form-field">
+          <label for="verifyNote">Catatan Tambahan untuk Admin (opsional)</label>
+          <input type="text" id="verifyNote" name="company_verification_submitted_note" maxlength="500"
+                 value="{{ old('company_verification_submitted_note', $hrUser->company_verification_submitted_note) }}"
+                 placeholder="Contoh: Email resmi HRD atau akun LinkedIn perusahaan">
+        </div>
+        <button type="submit" class="btn-post-nav" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px; margin-top: 6px;">
+          Kirim Pengajuan Verifikasi &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="editJobModal">
     <div class="modal-box">
@@ -824,6 +922,16 @@
 
     window.closeEditModal = function() {
       document.getElementById('editJobModal').style.display = 'none';
+    };
+
+    window.openVerifyModal = function() {
+      const modal = document.getElementById('verifyCompanyModal');
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeVerifyModal = function() {
+      const modal = document.getElementById('verifyCompanyModal');
+      if (modal) modal.style.display = 'none';
     };
 
     if (searchJobInput) searchJobInput.addEventListener('input', filterHrJobs);

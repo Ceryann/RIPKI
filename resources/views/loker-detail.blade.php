@@ -652,13 +652,6 @@
           <li><span>Ditayangkan</span><span>{{ $job->created_at?->format('d M Y') }}</span></li>
         </ul>
 
-        @if ($job->employer?->hasVerifiedCompany())
-          <div style="margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; border: 1px solid rgba(5, 150, 105, 0.25); color: #065f46; font-size: 12px; line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
-            <i class="fa-solid fa-shield-halved" style="color: #059669; margin-top: 2px;"></i>
-            <span><strong>HRD Terverifikasi Admin.</strong> Identitas perusahaan ini telah dicek oleh tim Admin RIPKI.</span>
-          </div>
-        @endif
-
         @include('partials.employer-report', ['report' => $employerReport])
 
         @if ($alreadyApplied)
