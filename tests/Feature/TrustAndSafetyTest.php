@@ -6,8 +6,10 @@ use App\Models\JobPost;
 use App\Models\JobReport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Socialite\Facades\Socialite;
 use Mockery;
 use Tests\TestCase;
@@ -619,5 +621,128 @@ class TrustAndSafetyTest extends TestCase
             ->assertSee(route('admin.dashboard'), false)
             ->assertDontSee(route('employee.cv.builder'), false)
             ->assertDontSee(route('member.index'), false);
+    }
+
+    public function test_admin_verified_hrd_badge_and_filter_appear_for_seekers_and_hrd(): void
+    {
+        $admin = $this->admin();
+        $verifiedHr = $this->employer(['name' => 'PT Terpercaya Nusantara']);
+        $unverifiedHr = $this->employer(['name' => 'PT Belum Verifikasi']);
+        $seeker = $this->seeker();
+
+        $verifiedJob = $this->makeJob($verifiedHr, 'Senior Backend Engineer');
+        $unverifiedJob = $this->makeJob($unverifiedHr, 'Staff Administrasi');
+
+        // Sebelum diverifikasi admin, HR belum punya lencana dan filter verified=1 kosong
+        $this->actingAs($verifiedHr)
+            ->get(route('hr.dashboard'))
+            ->assertOk()
+            ->assertDontSee('ripki-verified-icon');
+
+        $this->actingAs($seeker)
+            ->get(route('loker', ['verified' => 1]))
+            ->assertOk()
+            ->assertViewHas('jobs', fn ($jobs) => $jobs->isEmpty());
+
+        // Admin memverifikasi HRD
+        $this->actingAs($admin)
+            ->post(route('admin.companies.verify', $verifiedHr), ['note' => 'Domain resmi valid'])
+            ->assertRedirect();
+
+        // HRD melihat ikon centang terverifikasi di sebelah nama perusahaan pada dashboard HR
+        $this->actingAs($verifiedHr->fresh())
+            ->get(route('hr.dashboard'))
+            ->assertOk()
+            ->assertSee('ripki-verified-icon--hero');
+
+        // Pencari kerja melihat ikon centang terverifikasi di bursa lowongan, detail, dan filter verified=1
+        $this->actingAs($seeker)
+            ->get(route('loker', ['verified' => 1]))
+            ->assertOk()
+            ->assertViewHas('jobs', fn ($jobs) => $jobs->pluck('id')->all() === [$verifiedJob->id])
+            ->assertSee('aria-label="Perusahaan Terverifikasi"', false);
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $verifiedJob))
+            ->assertOk()
+            ->assertSee('class="ripki-verified-icon ripki-verified-icon--hero"', false);
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $unverifiedJob))
+            ->assertOk()
+            ->assertDontSee('class="ripki-verified-icon ripki-verified-icon--hero"', false);
+
+        // Admin mencabut verifikasi -> ikon centang hilang di detail lowongan
+        $this->actingAs($admin)
+            ->delete(route('admin.companies.revoke', $verifiedHr), ['reason' => 'Perlu verifikasi ulang'])
+            ->assertRedirect();
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $verifiedJob))
+            ->assertOk()
+            ->assertDontSee('class="ripki-verified-icon ripki-verified-icon--hero"', false);
+    }
+
+    public function test_hrd_can_submit_verification_request_and_admin_can_review_reject_or_approve(): void
+    {
+        Storage::fake(User::VERIFICATION_DISK);
+
+        $admin = $this->admin();
+        $hr = $this->employer(['name' => 'PT Maju Bersama']);
+
+        $doc = UploadedFile::fake()->create('nib-perusahaan.pdf', 120, 'application/pdf');
+
+        // HRD mengajukan verifikasi perusahaan
+        $this->actingAs($hr)
+            ->post(route('hr.verification.submit'), [
+                'company_website' => 'https://majubersama.co.id',
+                'company_phone' => '021-5559988',
+                'company_legal_number' => 'NIB-9988776655',
+                'company_verification_submitted_note' => 'Email resmi HRD sesuai domain',
+                'company_verification_document' => $doc,
+            ])
+            ->assertRedirect(route('hr.dashboard'))
+            ->assertSessionHas('status');
+
+        $hr->refresh();
+        $this->assertTrue($hr->hasPendingCompanyVerification());
+        $this->assertSame('https://majubersama.co.id', $hr->company_website);
+        $this->assertNotNull($hr->company_verification_document_path);
+        Storage::disk(User::VERIFICATION_DISK)->assertExists($hr->company_verification_document_path);
+
+        // Admin melihat pengajuan di filter pending dan bisa mengakses dokumen pendukung
+        $this->actingAs($admin)
+            ->get(route('admin.companies.index', ['filter' => 'pending']))
+            ->assertOk()
+            ->assertSee($hr->name)
+            ->assertSee('https://majubersama.co.id')
+            ->assertSee('NIB-9988776655');
+
+        $this->actingAs($admin)
+            ->get(route('admin.companies.document', $hr))
+            ->assertOk();
+
+        // Admin menolak dengan alasan -> status menjadi rejected & tampil di dashboard HR
+        $this->actingAs($admin)
+            ->post(route('admin.companies.reject', $hr), ['reason' => 'Dokumen NIB buram, mohon unggah ulang'])
+            ->assertRedirect();
+
+        $hr->refresh();
+        $this->assertTrue($hr->hasRejectedCompanyVerification());
+        $this->assertSame('Dokumen NIB buram, mohon unggah ulang', $hr->company_verification_note);
+
+        $this->actingAs($hr)
+            ->get(route('hr.dashboard'))
+            ->assertOk()
+            ->assertSee('Dokumen NIB buram, mohon unggah ulang');
+
+        // Admin menyetujui -> status approved dan hasVerifiedCompany() = true
+        $this->actingAs($admin)
+            ->post(route('admin.companies.verify', $hr), ['note' => 'Terverifikasi'])
+            ->assertRedirect();
+
+        $hr->refresh();
+        $this->assertTrue($hr->hasVerifiedCompany());
+        $this->assertSame('approved', $hr->company_verification_status);
     }
 }

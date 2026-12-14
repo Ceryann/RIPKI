@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CvProfile;
+use App\Models\EmployeeProfile;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdf;
 use Illuminate\Http\RedirectResponse;
@@ -20,10 +22,12 @@ class CvBuilderController extends Controller
     {
         $user = $request->user();
         $saved = $user->cvProfile()->first();
+        $employeeProfile = $user->employeeProfile()->first();
 
         return view('employee.cv-builder', [
             'user' => $user,
             'hasSavedCv' => $saved !== null,
+            'hasProfileData' => $this->hasImportableProfileData($employeeProfile),
             'savedAt' => $saved?->updated_at,
             'data' => $saved?->data ?? [
                 'name' => $user->name,
@@ -31,6 +35,36 @@ class CvBuilderController extends Controller
                 'lang' => 'id',
             ],
         ]);
+    }
+
+    /**
+     * Impor data dari halaman Profil Pelamar ke formulir CV ATS tanpa menimpa data tersimpan sebelum user klik Simpan.
+     */
+    public function importFromProfile(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $employeeProfile = $user->employeeProfile()->first();
+
+        if (! $this->hasImportableProfileData($employeeProfile)) {
+            return redirect()
+                ->route('employee.cv.builder')
+                ->with('cv_import_error', 'Belum ada data di Profil Anda. Lengkapi halaman Profil terlebih dahulu.');
+        }
+
+        $saved = $user->cvProfile()->first();
+        $base = $saved?->data ?? [
+            'name' => $user->name,
+            'email' => $user->email,
+            'lang' => 'id',
+        ];
+
+        $imported = $this->extractFromEmployeeProfile($user, $employeeProfile);
+        $merged = array_merge($base, $imported);
+
+        return redirect()
+            ->route('employee.cv.builder')
+            ->withInput($merged)
+            ->with('cv_import_status', 'Data dari Profil berhasil diimpor ke formulir. Periksa kembali lalu klik Simpan Data.');
     }
 
     /**
@@ -69,6 +103,144 @@ class CvBuilderController extends Controller
     {
         return Pdf::loadView('employee.cv-pdf', ['cv' => self::forPdf($data)])
             ->setPaper('a4');
+    }
+
+    /**
+     * Cek apakah profil pelamar memiliki minimal satu data yang bisa diimpor ke CV.
+     */
+    private function hasImportableProfileData(?EmployeeProfile $profile): bool
+    {
+        if (! $profile) {
+            return false;
+        }
+
+        return filled($profile->bio)
+            || filled($profile->about)
+            || ! empty($profile->experiences)
+            || ! empty($profile->educations)
+            || ! empty($profile->skills)
+            || ! empty($profile->certifications);
+    }
+
+    /**
+     * Petakan data EmployeeProfile menjadi format field formulir CV ATS.
+     *
+     * @return array<string, mixed>
+     */
+    private function extractFromEmployeeProfile(User $user, EmployeeProfile $profile): array
+    {
+        $mapped = [
+            'name' => Str::limit(trim($user->name), 100, ''),
+            'email' => $user->email,
+        ];
+
+        if (filled($profile->bio)) {
+            $mapped['headline'] = Str::limit(trim((string) $profile->bio), 100, '');
+        }
+
+        if (filled($profile->about)) {
+            $mapped['summary'] = Str::limit(trim((string) $profile->about), 800, '');
+        }
+
+        if (! empty($profile->experiences)) {
+            $mapped['experiences'] = collect($profile->experiences)
+                ->filter(fn ($row) => is_array($row) && (filled($row['role'] ?? null) || filled($row['company'] ?? null)))
+                ->take(10)
+                ->map(function (array $row): array {
+                    [$start, $end] = $this->splitPeriod($row['period'] ?? null);
+
+                    return [
+                        'title' => Str::limit(trim((string) ($row['role'] ?? '')), 120, ''),
+                        'company' => Str::limit(trim((string) ($row['company'] ?? '')), 120, ''),
+                        'location' => '',
+                        'start' => $start,
+                        'end' => $end,
+                        'bullets' => Str::limit(trim((string) ($row['description'] ?? '')), 1500, ''),
+                    ];
+                })
+                ->values()
+                ->all();
+        }
+
+        if (! empty($profile->educations)) {
+            $mapped['educations'] = collect($profile->educations)
+                ->filter(fn ($row) => is_array($row) && (filled($row['school'] ?? null) || filled($row['degree'] ?? null)))
+                ->take(6)
+                ->map(function (array $row): array {
+                    [$start, $end] = $this->splitPeriod($row['period'] ?? null);
+
+                    return [
+                        'school' => Str::limit(trim((string) ($row['school'] ?? '')), 150, ''),
+                        'degree' => Str::limit(trim((string) ($row['degree'] ?? '')), 150, ''),
+                        'start' => $start,
+                        'end' => $end,
+                        'gpa' => '',
+                    ];
+                })
+                ->values()
+                ->all();
+        }
+
+        if (! empty($profile->skills)) {
+            $skills = collect($profile->skills)
+                ->map(fn ($item) => trim((string) $item))
+                ->filter()
+                ->implode(', ');
+
+            if ($skills !== '') {
+                $mapped['skills'] = Str::limit($skills, 600, '');
+            }
+        }
+
+        if (! empty($profile->certifications)) {
+            $certLines = collect($profile->certifications)
+                ->filter(fn ($cert) => is_array($cert) && filled($cert['name'] ?? null))
+                ->map(function (array $cert): string {
+                    $line = trim((string) $cert['name']);
+
+                    if (filled($cert['issuer'] ?? null)) {
+                        $line .= ' - '.trim((string) $cert['issuer']);
+                    }
+
+                    if (filled($cert['issue_date'] ?? null)) {
+                        $line .= ' ('.trim((string) $cert['issue_date']).')';
+                    }
+
+                    return $line;
+                })
+                ->implode("\n");
+
+            if ($certLines !== '') {
+                $mapped['certifications'] = Str::limit($certLines, 600, '');
+            }
+        }
+
+        return $mapped;
+    }
+
+    /**
+     * Pisahkan string periode profil (mis. "Jan 2023 - Sekarang") menjadi [mulai, selesai].
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function splitPeriod(?string $period): array
+    {
+        $raw = trim((string) $period);
+        if ($raw === '') {
+            return ['', ''];
+        }
+
+        $parts = preg_split('/\s*(?:–|—|-|\bs\.?d\.?\b|\bs\/d\b)\s*/iu', $raw, 2) ?: [$raw];
+        $start = Str::limit(trim($parts[0]), 30, '');
+        $end = isset($parts[1]) ? trim($parts[1]) : '';
+
+        if (in_array(mb_strtolower($end), ['sekarang', 'present', 'saat ini', 'now', 'current'], true)) {
+            $end = '';
+        } else {
+            $end = Str::limit($end, 30, '');
+        }
+
+        return [$start, $end];
     }
 
     /**

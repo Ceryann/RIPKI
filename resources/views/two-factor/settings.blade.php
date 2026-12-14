@@ -266,7 +266,6 @@
 
   <section class="sec-hero">
     <div class="sec-hero-inner">
-      <div class="sec-badge"><i class="fa-solid fa-shield-halved"></i> Keamanan Akun</div>
       @if ($showPasswordSection)
         <h1>Keamanan Akun</h1>
         <p>Kelola kata sandi dan autentikasi dua faktor (Google Authenticator) untuk akun {{ $user->email }} dalam satu halaman.</p>
@@ -565,5 +564,7 @@
       }
     })();
   </script>
+
+  <x-footer />
 </body>
 </html>

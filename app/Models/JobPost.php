@@ -47,6 +47,11 @@ class JobPost extends Model
      */
     public const HIDDEN_REASON_ACCOUNT_DISABLED = 'Akun penyedia kerja dinonaktifkan';
 
+    /** Disk & folder untuk gambar sampul lowongan yang diunggah HR. */
+    public const IMAGE_DISK = 'local';
+
+    public const IMAGE_DIR = 'job-images';
+
     /**
      * Daftarkan hook model untuk resolusi wilayah otomatis dan pembersihan CV saat lowongan dihapus.
      */
@@ -67,11 +72,16 @@ class JobPost extends Model
         });
 
         // Baris lamaran dihapus oleh cascade database (tanpa event model), jadi file CV-nya
-        // dibersihkan di sini sebelum lowongan dihapus.
+        // dan gambar sampul lowongan dibersihkan di sini sebelum lowongan dihapus.
         static::deleting(function (JobPost $jobPost): void {
             $jobPost->applications()->pluck('cv_path')->each(
                 fn (?string $path) => $path ? Storage::disk(Application::CV_DISK)->delete($path) : null
             );
+
+            $rawImage = $jobPost->getRawOriginal('image_url');
+            if (is_string($rawImage) && str_starts_with($rawImage, self::IMAGE_DIR.'/')) {
+                Storage::disk(self::IMAGE_DISK)->delete($rawImage);
+            }
         });
     }
 
@@ -100,13 +110,21 @@ class JobPost extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn (?string $value, array $attributes): string => filled($value)
-            ? $value
-            : app(JobImageResolver::class)->resolve(
+        return Attribute::get(function (?string $value, array $attributes): string {
+            if (filled($value)) {
+                if (str_starts_with($value, self::IMAGE_DIR.'/')) {
+                    return route('loker.image', ['filename' => basename($value)]);
+                }
+
+                return $value;
+            }
+
+            return app(JobImageResolver::class)->resolve(
                 $attributes['title'] ?? null,
                 $attributes['company'] ?? null,
                 $attributes['category'] ?? null,
-            ));
+            );
+        });
     }
 
     /**

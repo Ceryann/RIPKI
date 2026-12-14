@@ -7,6 +7,8 @@ use App\Models\JobPost;
 use App\Models\User;
 use Database\Seeders\JobPostSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class IslandMapAndHrJobTest extends TestCase
@@ -325,5 +327,77 @@ class IslandMapAndHrJobTest extends TestCase
         $this->assertSame(['jawa', 'sumatera'], $islands);
         $this->assertSame(21, JobPost::query()->whereNotNull('island')->whereNotNull('province')->whereNotNull('city')->count());
         $this->assertSame(4, JobPost::query()->whereNull('island')->count());
+    }
+
+    public function test_employer_can_publish_job_with_cover_image_and_apply_url_and_syncs_with_loker(): void
+    {
+        Storage::fake(JobPost::IMAGE_DISK);
+
+        $employer = User::factory()->create([
+            'name' => 'PT Karya Nusantara',
+            'role' => 'employer',
+        ]);
+        $seeker = User::factory()->create(['role' => 'seeker']);
+
+        $basePayload = [
+            'title' => 'Product Manager',
+            'job_type' => 'Full-Time',
+            'work_mode' => 'Hybrid',
+            'career_level' => 'profesional',
+            'industry' => 'tech',
+            'island' => 'jawa',
+            'province' => 'DKI Jakarta',
+            'city' => 'Jakarta Selatan',
+            'address' => 'Jl. Jenderal Sudirman Kav. 52, Jakarta Selatan',
+            'latitude' => -6.225,
+            'longitude' => 106.8095,
+            'salary' => 'Rp 18.000.000 - 25.000.000',
+            'description' => 'Memimpin roadmap produk digital perusahaan.',
+        ];
+
+        // URL tidak valid ditolak
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), $basePayload + [
+                'apply_url' => 'javascript:alert(1)',
+                'image_url' => 'not-a-url',
+            ])
+            ->assertSessionHasErrors(['apply_url', 'image_url']);
+
+        // Unggah gambar + link karier resmi
+        $imageFile = UploadedFile::fake()->image('poster.jpg', 800, 450);
+
+        $this->actingAs($employer)
+            ->post(route('hr.pasang.store'), $basePayload + [
+                'image' => $imageFile,
+                'apply_url' => 'https://karir.karyanusantara.co.id/product-manager',
+            ])
+            ->assertRedirect(route('hr.pasang'))
+            ->assertSessionHas('post_success');
+
+        $job = JobPost::firstOrFail();
+        $rawPath = $job->getRawOriginal('image_url');
+        $this->assertIsString($rawPath);
+        $this->assertStringStartsWith(JobPost::IMAGE_DIR.'/', $rawPath);
+        Storage::disk(JobPost::IMAGE_DISK)->assertExists($rawPath);
+        $this->assertSame('https://karir.karyanusantara.co.id/product-manager', $job->apply_url);
+
+        // Endpoint gambar sampul bisa diakses
+        $this->get($job->image_url)->assertOk();
+
+        // Sinkron tampil di Bursa Lowongan & Detail Lowongan
+        $this->actingAs($seeker)
+            ->get(route('loker'))
+            ->assertOk()
+            ->assertSee($job->image_url, false);
+
+        $this->actingAs($seeker)
+            ->get(route('loker.show', $job))
+            ->assertOk()
+            ->assertSee('https://karir.karyanusantara.co.id/product-manager', false)
+            ->assertSee('Buka Situs Karier Resmi');
+
+        // Menghapus lowongan ikut membersihkan file gambar sampul
+        $job->delete();
+        Storage::disk(JobPost::IMAGE_DISK)->assertMissing($rawPath);
     }
 }

@@ -9,7 +9,9 @@ use App\Services\EmployerResponsiveness;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JobController extends Controller
 {
@@ -29,6 +31,22 @@ class JobController extends Controller
         'medan' => 'Medan',
         'remote' => 'Remote (Seluruh Indonesia)',
     ];
+
+    /**
+     * Tampilkan gambar sampul lowongan yang diunggah oleh HR.
+     */
+    public function image(string $filename): StreamedResponse
+    {
+        abort_unless((bool) preg_match('/^[A-Za-z0-9\-]+\.(jpg|jpeg|png|webp)$/', $filename), 404);
+
+        $path = JobPost::IMAGE_DIR.'/'.$filename;
+        abort_unless(Storage::disk(JobPost::IMAGE_DISK)->exists($path), 404);
+
+        return Storage::disk(JobPost::IMAGE_DISK)->response($path, null, [
+            'Cache-Control' => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 
     /**
      * Halaman bursa lowongan dengan filter di sisi server.
@@ -52,9 +70,12 @@ class JobController extends Controller
         $loc = $request->query('loc');
         $loc = is_string($loc) && isset(self::LOCATIONS[$loc]) ? $loc : '';
 
+        $verifiedOnly = $request->boolean('verified');
+
         $jobs = JobPost::query()
             ->visible()
             ->with('employer:id,company_verified_at')
+            ->when($verifiedOnly, fn ($query) => $query->whereHas('employer', fn ($employer) => $employer->whereNotNull('company_verified_at')))
             ->when($cat !== 'all', fn ($query) => $query->where('category', 'like', $this->like($cat)))
             ->when($industry !== '', fn ($query) => $query->where('category', 'like', $this->like($industry)))
             ->when($loc === 'remote', fn ($query) => $query->where('category', 'like', $this->like('remote')))
@@ -91,6 +112,7 @@ class JobController extends Controller
             'q' => $q,
             'industry' => $industry,
             'loc' => $loc,
+            'verifiedOnly' => $verifiedOnly,
             'industries' => self::INDUSTRIES,
             'locations' => self::LOCATIONS,
             'mapJobs' => $mapJobs,

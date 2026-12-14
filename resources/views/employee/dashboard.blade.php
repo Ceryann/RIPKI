@@ -452,9 +452,6 @@
           @endif
         </div>
         <div>
-          <div class="emp-badge">
-            <i class="fa-solid fa-user-check"></i> Akun Pelamar ({{ $user->role }})
-          </div>
           <h1>Halo, {{ $user->name }}</h1>
           <p class="emp-hero-sub">
             @if ($user->employeeProfile?->bio)
@@ -566,7 +563,10 @@
                 <tr>
                   <td>
                     <div class="job-title-cell">{{ $application->jobPost?->title ?? 'Lowongan tidak tersedia' }}</div>
-                    <div class="job-company-cell">{{ $application->jobPost?->company ?? '-' }}</div>
+                    <div class="job-company-cell" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                      <span>{{ $application->jobPost?->company ?? '-' }}</span>
+                      <x-verified-badge :user="$application->jobPost?->employer" />
+                    </div>
                   </td>
                   <td>
                     <div>{{ $application->jobPost?->location ?? '-' }}</div>
@@ -599,5 +599,6 @@
     </section>
   </main>
 
+  <x-footer />
 </body>
 </html>

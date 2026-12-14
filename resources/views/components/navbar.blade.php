@@ -17,8 +17,6 @@
     if ($isAdmin) {
         $navLinks = [];
     } elseif ($isEmployer) {
-        $activeJobCount = $user->jobPosts()->count();
-
         $navLinks = [
             ['route' => 'hr.dashboard', 'label' => 'Dashboard', 'icon' => 'fa-gauge-high'],
             ['route' => 'hr.pasang', 'label' => 'Pasang Lowongan', 'icon' => 'fa-circle-plus'],
@@ -77,10 +75,6 @@
         @if ($isAdmin)
           <a href="{{ route('admin.dashboard') }}" class="nav-cta-btn">
             <i class="fa-solid fa-gauge-high"></i> <span>Dashboard Admin</span>
-          </a>
-        @elseif ($isEmployer)
-          <a href="{{ route('hr.pasang') }}" class="nav-cta-btn">
-            <i class="fa-solid fa-circle-plus"></i> <span>Pasang Lowongan</span>
           </a>
         @endif
 

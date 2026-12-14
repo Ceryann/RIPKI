@@ -25,7 +25,7 @@
     .hero p { font-size:14px; color:#e2f5fb; margin-top:8px; max-width:680px; }
     .saved-pill { display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:999px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); font-size:12px; font-weight:600; color:#fff; }
 
-    .wrap { padding:0 24px 120px; }
+    .wrap { padding:0 24px 0; }
     .layout { display:grid; grid-template-columns:1.45fr 1fr; gap:24px; margin-top:-45px; position:relative; z-index:10; align-items:start; }
     .card { background:#fff; border:1px solid var(--border); border-radius:22px; padding:26px; margin-bottom:20px; box-shadow:0 10px 28px -8px rgba(25,53,70,.08); }
     .card h2 { font-family:'Lato',sans-serif; font-size:18px; font-weight:800; color:var(--royal); display:flex; align-items:center; gap:10px; margin-bottom:4px; }
@@ -68,7 +68,7 @@
     .tips ul { list-style:none; display:flex; flex-direction:column; gap:9px; font-size:12px; color:#dff9fd; line-height:1.5; }
     .tips li i { color:var(--cyan); margin-right:6px; }
 
-    .actionbar { position:fixed; left:0; right:0; bottom:0; z-index:90; background:rgba(255,255,255,.96); backdrop-filter:blur(12px); border-top:1px solid var(--border); padding:12px 24px calc(12px + env(safe-area-inset-bottom)); }
+    .actionbar { position:sticky; bottom:0; z-index:90; margin-top:20px; background:rgba(255,255,255,.96); backdrop-filter:blur(12px); border:1px solid var(--border); border-bottom:none; border-radius:18px 18px 0 0; box-shadow:0 -8px 24px -12px rgba(25,53,70,.14); padding:12px 24px calc(12px + env(safe-area-inset-bottom)); }
     .actionbar-inner { max-width:1240px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
     .actionbar-note { font-size:12px; color:var(--muted); }
     .actionbar-btns { display:flex; gap:10px; flex-wrap:wrap; margin-left:auto; }
@@ -83,6 +83,14 @@
     .alert { padding:12px 15px; border-radius:12px; font-size:12.5px; font-weight:600; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .alert-success { background:rgba(16,135,91,.1); border:1px solid rgba(16,135,91,.35); color:#0e724d; }
     .alert-error { background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.3); color:#b91c1c; }
+
+    .import-banner { background:#fff; border:1px solid #cde6f5; border-radius:18px; padding:16px 20px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; box-shadow:0 8px 20px -10px rgba(6,91,152,.12); }
+    .import-banner-info { display:flex; align-items:center; gap:12px; flex:1; min-width:220px; }
+    .import-banner-icon { width:40px; height:40px; border-radius:12px; background:rgba(13,184,211,.12); color:var(--royal); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+    .import-banner-title { font-family:'Lato',sans-serif; font-size:14px; font-weight:800; color:var(--royal); }
+    .import-banner-desc { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.45; }
+    .btn-import { padding:10px 18px; border-radius:999px; border:1.5px solid var(--royal); background:#fff; color:var(--royal); font-family:'Lato',sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; text-decoration:none; white-space:nowrap; transition:background .15s, color .15s; }
+    .btn-import:hover { background:var(--royal); color:#fff; }
 
     @media (max-width:992px) {
       .layout { grid-template-columns:1fr; } .side { position:static; }
@@ -99,7 +107,6 @@
     <div class="hero-inner">
       <div class="hero-top">
         <div>
-          <div class="badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Pembuat CV Otomatis</div>
           <h1>Buat CV ATS Profesional dalam Hitungan Menit</h1>
           <p>Isi data penting Anda, RIPKI menyusunnya otomatis menjadi CV satu kolom yang mudah dibaca sistem ATS dan siap dipakai langsung melamar di Bursa Lowongan.</p>
         </div>
@@ -124,11 +131,47 @@
               <a href="{{ route('loker') }}" style="color:#0e724d; font-weight:700; text-decoration:underline;">Gunakan di Bursa Lowongan &rarr;</a>
             </div>
           @endif
+          @if (session('cv_import_status'))
+            <div class="alert alert-success">
+              <span><i class="fa-solid fa-file-import"></i> {{ session('cv_import_status') }}</span>
+            </div>
+          @endif
+          @if (session('cv_import_error'))
+            <div class="alert alert-error">
+              <span><i class="fa-solid fa-circle-exclamation"></i> {{ session('cv_import_error') }}</span>
+              <a href="{{ route('employee.profile.show') }}" style="color:#b91c1c; font-weight:700; text-decoration:underline;">Buka Profil &rarr;</a>
+            </div>
+          @endif
           @if ($errors->any())
             <div class="alert alert-error">
               <span><i class="fa-solid fa-circle-exclamation"></i> {{ $errors->first() }}</span>
             </div>
           @endif
+
+          <div class="import-banner">
+            <div class="import-banner-info">
+              <div class="import-banner-icon"><i class="fa-solid fa-user-check"></i></div>
+              <div>
+                <div class="import-banner-title">Impor Data dari Profil Pelamar</div>
+                <div class="import-banner-desc">
+                  @if ($hasProfileData)
+                    Salin otomatis nama, posisi, ringkasan, pengalaman, pendidikan, keahlian, dan sertifikasi dari Profil Anda ke formulir ini.
+                  @else
+                    Anda belum mengisi data di halaman Profil. Lengkapi Profil sekali, lalu impor kapan saja ke CV ATS.
+                  @endif
+                </div>
+              </div>
+            </div>
+            @if ($hasProfileData)
+              <button type="submit" class="btn-import" formaction="{{ route('employee.cv.import-profile') }}" formtarget="_self" formnovalidate>
+                <i class="fa-solid fa-file-import"></i> Impor dari Profil
+              </button>
+            @else
+              <a href="{{ route('employee.profile.show') }}" class="btn-import">
+                <i class="fa-regular fa-user"></i> Lengkapi Profil
+              </a>
+            @endif
+          </div>
 
           <section class="card">
             <h2><i class="fa-regular fa-id-card"></i> Data Diri</h2>
@@ -437,5 +480,7 @@
     form.addEventListener('change', updatePreview);
     updatePreview();
   </script>
+
+  <x-footer :flush="true" />
 </body>
 </html>

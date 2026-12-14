@@ -144,5 +144,7 @@
       <p>Kebijakan ini dapat diperbarui. Tanggal pembaruan terakhir tercantum di bagian atas halaman, dan perubahan penting akan diumumkan di layanan.</p>
     </section>
   </main>
+
+  <x-footer />
 </body>
 </html>

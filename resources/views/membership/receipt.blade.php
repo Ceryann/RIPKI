@@ -20,5 +20,7 @@
       <a href="#" class="m-link" onclick="window.print(); return false;">Cetak struk</a>
     </section>
   </main>
+
+  <x-footer />
 </body>
 </html>

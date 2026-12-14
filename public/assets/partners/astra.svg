@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="60" viewBox="0 0 210 60" role="img" aria-label="Astra International">
+  <g fill="none" fill-rule="evenodd">
+    <!-- Geometric Astra mark -->
+    <g transform="translate(10, 10)">
+      <rect x="0" y="0" width="40" height="40" rx="9" fill="#00529B"/>
+      <path d="M20 8L31 32h-6.2l-2-4.8h-5.6L15.2 32H9L20 8zm0 9.6l-2 5.2h4l-2-5.2z" fill="#FFFFFF"/>
+    </g>
+    <!-- Wordmark -->
+    <text x="60" y="33" font-family="'Lato', 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="900" fill="#00529B" letter-spacing="2">ASTRA</text>
+    <text x="61" y="47" font-family="'Lato', 'Segoe UI', Arial, sans-serif" font-size="10" font-weight="700" fill="#4A607A" letter-spacing="2.3">INTERNATIONAL</text>
+  </g>
+</svg>

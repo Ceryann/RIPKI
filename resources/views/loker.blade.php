@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <title>Bursa Lowongan Kerja Resmi - RIPKI Indonesia</title>
+  <title>Bursa Lowongan Kerja Resmi - RIPKI </title>
   <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
   <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/favicon-192.png') }}">
   <link rel="apple-touch-icon" href="{{ asset('assets/apple-touch-icon.png') }}">
@@ -70,19 +70,22 @@
     .portal-banner-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 20px;
-      border-radius: 999px;
-      background: rgba(13, 184, 211, 0.22);
-      border: 1px solid rgba(13, 184, 211, 0.6);
-      backdrop-filter: blur(6px);
+      gap: 14px;
       font-family: 'Lato', sans-serif;
       font-weight: 700;
       font-size: 11px;
-      letter-spacing: .12em;
+      letter-spacing: .22em;
       text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 24px;
+      color: rgba(230, 247, 252, 0.88);
+      margin-bottom: 18px;
+    }
+
+    .portal-banner-badge::before,
+    .portal-banner-badge::after {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.42);
     }
 
     .portal-gateway h2 {
@@ -489,10 +492,8 @@
     /* ================= STRIP LOGO MITRA ================= */
     .partner-strip {
       margin-top: 70px;
-      background: #ffffff;
-      border-radius: 20px;
-      border: 1px solid #dfebf2;
-      padding: 36px 24px 40px;
+      padding: 36px 0 16px;
+      border-top: 1px solid #dfebf2;
       text-align: center;
     }
 
@@ -508,46 +509,24 @@
     .partner-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 16px;
-      margin-top: 26px;
-      align-items: stretch;
+      gap: 24px 28px;
+      margin-top: 28px;
+      align-items: center;
     }
 
     .partner-logo {
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 76px;
-      padding: 14px 18px;
-      border: 1px solid #e6f0f5;
-      border-radius: 14px;
-      background: #F6FAFC;
-      transition: border-color .25s, box-shadow .25s, transform .25s, background .25s;
-    }
-
-    .partner-logo:hover {
-      background: #ffffff;
-      border-color: #9ed9ea;
-      box-shadow: 0 10px 22px -10px rgba(6, 91, 152, .22);
-      transform: translateY(-3px);
+      padding: 6px 4px;
     }
 
     .partner-logo img {
       max-width: 100%;
-      max-height: 40px;
+      max-height: 44px;
       width: auto;
       height: auto;
       object-fit: contain;
-      /* Abu-abu dulu supaya rapi dan seragam; warna asli muncul saat disorot. */
-      filter: grayscale(1);
-      opacity: .75;
-      transition: filter .25s, opacity .25s;
-    }
-
-    .partner-logo:hover img,
-    .partner-logo:focus-within img {
-      filter: none;
-      opacity: 1;
     }
 
     /* Cadangan teks bila file logo belum ada / gagal dimuat */
@@ -577,14 +556,8 @@
     }
 
     @media (max-width: 520px) {
-      .partner-strip { padding: 28px 16px 30px; }
-      .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-      .partner-logo { height: 68px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .partner-logo, .partner-logo img { transition: none; }
-      .partner-logo:hover { transform: none; }
+      .partner-strip { padding: 28px 0 12px; }
+      .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
     }
   </style>
   <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
@@ -596,7 +569,7 @@
 
   <div class="portal-gateway">
     <div class="portal-banner-badge">
-      <i class="fa-solid fa-briefcase"></i> BURSA LOWONGAN KERJA RESMI INDONESIA
+      Bursa Lowongan Kerja Resmi Indonesia
     </div>
     <h2>Temukan Lowongan Pekerjaan Impian Anda Hari Ini</h2>
     <p>
@@ -621,10 +594,18 @@
           @foreach ($tabs as $key => [$label, $icon, $color])
             <a href="{{ route('loker', array_merge(request()->except(['cat']), ['cat' => $key])) }}#portal" class="p-tab {{ $cat === $key ? 'active' : '' }}" style="text-decoration: none;"><i class="fa-solid {{ $icon }}" @if ($color) style="color: {{ $color }};" @endif></i> {{ $label }}</a>
           @endforeach
+          <a href="{{ route('loker', $verifiedOnly ? request()->except(['verified']) : array_merge(request()->all(), ['verified' => 1])) }}#portal"
+             class="p-tab {{ $verifiedOnly ? 'active' : '' }}"
+             style="text-decoration: none; {{ $verifiedOnly ? '' : 'border-color: rgba(5, 150, 105, 0.35); color: #047857;' }}">
+            <i class="fa-solid fa-circle-check" style="color: {{ $verifiedOnly ? '#ffffff' : '#059669' }};"></i> HRD Terverifikasi
+          </a>
         </div>
 
         <form method="GET" action="{{ route('loker') }}#portal">
           <input type="hidden" name="cat" value="{{ $cat }}">
+          @if ($verifiedOnly)
+            <input type="hidden" name="verified" value="1">
+          @endif
           <div class="portal-inputs">
             <div class="p-field">
               <label>Posisi / Keahlian / Jabatan</label>
@@ -658,7 +639,7 @@
       <div class="section-heading-row" style="margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
         <div>
           <span style="font-size: 11px; font-weight: 700; color: #0DB8D3; text-transform: uppercase; letter-spacing: .08em;">
-            ✦ LOWONGAN PEKERJAAN TERVERIFIKASI
+             LOWONGAN PEKERJAAN TERVERIFIKASI
           </span>
           <h3 style="font-family: 'Lato', sans-serif; font-size: 26px; font-weight: 800; color: #065B98; margin-top: 4px;">
             Daftar Lowongan Paling Banyak Dibutuhkan
@@ -709,7 +690,10 @@
             </div>
             <div class="j-card-body">
               <div>
-                <div class="j-company"><i class="fa-solid fa-building"></i> {{ $job->company }}</div>
+                <div class="j-company" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                  <span><i class="fa-solid fa-building"></i> {{ $job->company }}</span>
+                  <x-verified-badge :user="$job->employer" />
+                </div>
                 <h4 class="j-title"><a href="{{ route('loker.show', $job) }}" class="card-link">{{ $job->title }}</a></h4>
                 <p class="j-excerpt">{{ \Illuminate\Support\Str::limit($job->description, 110) }}</p>
                 <div class="j-meta">
@@ -827,6 +811,8 @@
 
     </div>
   </section>
+
+  <x-footer />
 
   <div id="applyModal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(25, 53, 70, 0.72); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
     <div style="background: #ffffff; border-radius: 20px; max-width: 520px; width: 100%; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 32px; box-shadow: 0 20px 60px rgba(25, 53, 70, 0.35); position: relative;">

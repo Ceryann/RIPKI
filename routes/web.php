@@ -20,6 +20,7 @@ use App\Http\Controllers\HrApplicationController;
 use App\Http\Controllers\HrInterviewController;
 use App\Http\Controllers\HrJobController;
 use App\Http\Controllers\HrPasswordController;
+use App\Http\Controllers\HrVerificationController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\JobReportController;
 use App\Http\Controllers\LoginActivityController;
@@ -36,6 +37,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::view('/kebijakan-privasi', 'privacy')->name('privacy');
+Route::get('/loker-image/{filename}', [JobController::class, 'image'])->name('loker.image');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.attempt');
@@ -148,6 +150,7 @@ Route::middleware(['auth', 'role:seeker,employee'])->group(function () {
     Route::middleware('member')->group(function () {
         Route::get('/employee/cv-builder', [CvBuilderController::class, 'show'])->name('employee.cv.builder');
         Route::post('/employee/cv-builder', [CvBuilderController::class, 'save'])->name('employee.cv.save');
+        Route::post('/employee/cv-builder/import-profile', [CvBuilderController::class, 'importFromProfile'])->name('employee.cv.import-profile');
         Route::post('/employee/cv-builder/pdf', [CvBuilderController::class, 'pdf'])->name('employee.cv.pdf');
     });
 });
@@ -165,6 +168,7 @@ Route::get('/hr', function (Request $request) {
 // Portal HR: hanya untuk user dengan peran employer
 Route::middleware(['auth', 'role:employer'])->prefix('hr')->name('hr.')->group(function () {
     Route::get('/dashboard', [HrJobController::class, 'dashboard'])->name('dashboard');
+    Route::post('/verifikasi-perusahaan', [HrVerificationController::class, 'store'])->middleware('throttle:5,1')->name('verification.submit');
     Route::patch('/lowongan-aktif/{jobPost}', [HrJobController::class, 'update'])->whereNumber('jobPost')->name('lowongan.update');
     Route::delete('/lowongan-aktif/{jobPost}', [HrJobController::class, 'destroy'])->whereNumber('jobPost')->name('lowongan.destroy');
     Route::get('/pelamar', [HrApplicantController::class, 'index'])->name('pelamar');
@@ -212,7 +216,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/perusahaan', [CompanyVerificationController::class, 'index'])->name('companies.index');
     Route::post('/perusahaan/{user}/verifikasi', [CompanyVerificationController::class, 'verify'])->name('companies.verify');
+    Route::post('/perusahaan/{user}/tolak', [CompanyVerificationController::class, 'reject'])->name('companies.reject');
     Route::delete('/perusahaan/{user}/verifikasi', [CompanyVerificationController::class, 'revoke'])->name('companies.revoke');
+    Route::get('/perusahaan/{user}/dokumen', [CompanyVerificationController::class, 'document'])->name('companies.document');
 
     Route::get('/laporan', [AdminReportController::class, 'index'])->name('reports.index');
     Route::post('/laporan/{jobReport}/tindak', [AdminReportController::class, 'act'])->name('reports.act');

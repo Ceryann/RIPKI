@@ -95,23 +95,72 @@ class JobPostSeeder extends Seeder
 
     private const AMMAN_IMAGE = 'https://www.amman.co.id/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6MzA5NSwicHVyIjoiYmxvYl9pZCJ9fQ==--1f43f40b9573dca8f2f4855b08b0be798947a6d3/company_profile_video.webp';
 
+    /**
+     * Perusahaan nasional/multinasional ternama yang akun HR-nya otomatis ditandai
+     * Terverifikasi Admin saat seeding agar pencari kerja langsung melihat lencana.
+     *
+     * @var array<string, array{email: string, website: string}>
+     */
+    private const VERIFIED_COMPANIES = [
+        'PT Freeport Indonesia' => ['email' => 'hr-freeport@ripki.test', 'website' => self::FREEPORT_URL],
+        'PT Japfa Comfeed Indonesia Tbk' => ['email' => 'hr-japfa@ripki.test', 'website' => self::JAPFA_URL],
+        'Bank Mandiri' => ['email' => 'hr-mandiri@ripki.test', 'website' => self::BANK_MANDIRI_URL],
+        'Bank Mandiri Taspen' => ['email' => 'hr-mandiritaspen@ripki.test', 'website' => self::BANK_MANDIRI_TASPEN_URL],
+        'Bank Rakyat Indonesia (BRI)' => ['email' => 'hr-bri@ripki.test', 'website' => self::BRI_URL],
+        'Bank Central Asia (BCA)' => ['email' => 'hr-bca@ripki.test', 'website' => self::BCA_URL],
+        'PT Kereta Api Indonesia (Persero)' => ['email' => 'hr-kai@ripki.test', 'website' => self::KAI_URL],
+        'PT Indofood CBP Sukses Makmur Tbk' => ['email' => 'hr-indofood@ripki.test', 'website' => self::INDOFOOD_URL],
+        'Garudafood' => ['email' => 'hr-garudafood@ripki.test', 'website' => self::GARUDAFOOD_URL],
+        'PT Amman Mineral Nusa Tenggara' => ['email' => 'hr-amman@ripki.test', 'website' => self::AMMAN_URL],
+        'Transjakarta' => ['email' => 'hr-transjakarta@ripki.test', 'website' => self::TRANSJAKARTA_URL],
+        'Dexa Group' => ['email' => 'hr-dexa@ripki.test', 'website' => self::DEXA_URL],
+        'Lippo Indonesia' => ['email' => 'hr-lippo@ripki.test', 'website' => self::LIPPO_URL],
+    ];
+
     public function run(): void
     {
-        // Akun HR penampung semua lowongan seed (ganti/hapus kalau tidak perlu).
-        $employer = User::firstOrNew(['email' => 'seed-hr@ripki.test']);
+        // Akun HR penampung lowongan seed umum (belum terverifikasi).
+        $defaultEmployer = User::firstOrNew(['email' => 'seed-hr@ripki.test']);
 
-        if (! $employer->exists) {
-            $employer->forceFill([
+        if (! $defaultEmployer->exists) {
+            $defaultEmployer->forceFill([
                 'name' => 'RIPKI Data Seeder',
                 'password' => 'RipkiSeed2026!',
                 'role' => 'employer',
             ])->save();
         }
 
+        $verifiedEmployers = [];
+        foreach (self::VERIFIED_COMPANIES as $companyName => $meta) {
+            $companyUser = User::firstOrNew(['email' => $meta['email']]);
+
+            if (! $companyUser->exists) {
+                $companyUser->forceFill([
+                    'name' => $companyName,
+                    'password' => 'RipkiSeed2026!',
+                    'role' => 'employer',
+                ]);
+            }
+
+            if (! $companyUser->hasVerifiedCompany()) {
+                $companyUser->forceFill([
+                    'company_verified_at' => now(),
+                    'company_verification_status' => 'approved',
+                    'company_website' => $meta['website'],
+                    'company_verification_note' => 'Perusahaan nasional/multinasional terverifikasi resmi.',
+                ]);
+            }
+
+            $companyUser->save();
+            $verifiedEmployers[$companyName] = $companyUser;
+        }
+
         foreach ($this->jobs() as $job) {
+            $owner = $verifiedEmployers[$job['company']] ?? $defaultEmployer;
+
             JobPost::updateOrCreate(
                 ['title' => $job['title'], 'company' => $job['company']],
-                $job + ['user_id' => $employer->id],
+                $job + ['user_id' => $owner->id],
             );
         }
     }

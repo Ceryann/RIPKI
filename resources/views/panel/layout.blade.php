@@ -179,5 +179,7 @@
             @yield('content')
         </main>
     @endif
+
+    <x-footer />
 </body>
 </html>
