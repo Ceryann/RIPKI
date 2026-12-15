@@ -520,6 +520,114 @@
       line-height: 1.5;
     }
 
+    /* ================= SECTION 6: KEPERCAYAAN & KEBIJAKAN PRIVASI ================= */
+    .trust-section {
+      padding: 96px 24px;
+      background: var(--white);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .trust-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 64px;
+      align-items: start;
+    }
+
+    .trust-lead .section-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--arctic-vibrant);
+      margin-bottom: 12px;
+    }
+
+    .trust-lead h2 {
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--arctic-dark);
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .trust-lead p {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .trust-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--arctic-deep);
+      text-decoration: none;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid rgba(6, 91, 152, 0.35);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .trust-link i {
+      font-size: 13px;
+      transition: transform 0.2s ease;
+    }
+
+    .trust-link:hover {
+      color: var(--arctic-vibrant);
+      border-bottom-color: var(--arctic-vibrant);
+    }
+
+    .trust-link:hover i {
+      transform: translateX(4px);
+    }
+
+    .trust-pillars {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .trust-pillar-item {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 18px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: start;
+    }
+
+    .trust-pillar-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--arctic-light-blue);
+      color: var(--arctic-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .trust-pillar-item h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--arctic-dark);
+      margin-bottom: 4px;
+    }
+
+    .trust-pillar-item p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 1024px) {
       .vm-cards-grid {
         grid-template-columns: 1fr;
@@ -530,6 +638,10 @@
       .logo-philo-grid {
         grid-template-columns: 1fr;
       }
+      .trust-container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
     }
 
     @media (max-width: 640px) {
@@ -538,6 +650,13 @@
       }
       .stats-2x2 {
         grid-template-columns: 1fr;
+      }
+      .trust-section {
+        padding: 64px 20px;
+      }
+      .trust-pillar-item {
+        padding: 18px 0;
+        gap: 14px;
       }
     }
   </style>
@@ -734,7 +853,55 @@
     </div>
   </section>
 
-  <x-footer />
+  <!-- ================= 6. KEPERCAYAAN & KEBIJAKAN PRIVASI ================= -->
+  <section class="trust-section" aria-labelledby="trust-heading">
+    <div class="trust-container">
+      <div class="trust-lead">
+        <span class="section-badge">Kepercayaan &amp; Tata Kelola</span>
+        <h2 id="trust-heading">Privasi Anda adalah Fondasi Kepercayaan Kami</h2>
+        <p>
+          RIPKI mengelola data pencari kerja dan perusahaan secara transparan, terukur, dan hanya sebatas kebutuhan rekrutmen yang sah.
+        </p>
+        <a href="{{ route('privacy') }}" class="trust-link">
+          Baca Kebijakan Privasi lengkap <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="trust-pillars">
+        <div class="trust-pillar-item">
+          <div class="trust-pillar-icon" aria-hidden="true">
+            <i class="fa-solid fa-file-shield"></i>
+          </div>
+          <div>
+            <h3>Perlindungan Data Pelamar</h3>
+            <p>Nama, kontak, dan dokumen CV hanya dibagikan kepada perusahaan tujuan yang Anda lamar—tidak pernah diperjualbelikan kepada pihak ketiga.</p>
+          </div>
+        </div>
+
+        <div class="trust-pillar-item">
+          <div class="trust-pillar-icon" aria-hidden="true">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div>
+            <h3>Keamanan Akun Berlapis</h3>
+            <p>Dilengkapi enkripsi kata sandi, verifikasi OTP untuk perubahan sandi, pemantauan sesi aktif, serta dukungan autentikasi dua langkah (2FA).</p>
+          </div>
+        </div>
+
+        <div class="trust-pillar-item">
+          <div class="trust-pillar-icon" aria-hidden="true">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+          <div>
+            <h3>Transparansi &amp; Kendali Penuh</h3>
+            <p>Anda memegang kendali atas informasi profil dan akun Anda, termasuk hak untuk memperbarui data atau menghapus akun kapan saja.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <x-footer :flush="true" />
 
   <script>
     // Tab Switcher for Section 5 (Brand Philosophy)

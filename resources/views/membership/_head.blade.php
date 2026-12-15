@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Poppins', sans-serif; background: #F4F9FC; color: #193546; min-height: 100vh; }
-  .m-wrap { max-width: 520px; margin: 0 auto; padding: 130px 16px 60px; }
+  body { font-family: 'Poppins', sans-serif; background: #F4F9FC; color: #193546; min-height: 100vh; display: flex; flex-direction: column; }
+  .m-wrap { width: 100%; max-width: 520px; margin: 0 auto; padding: 130px 16px 60px; flex: 1 0 auto; }
   .m-card { background: #fff; border: 1px solid #dce9f2; border-radius: 20px; padding: 28px; box-shadow: 0 16px 40px rgba(25, 53, 70, .08); }
   .m-card h1 { font-family: 'Lato', sans-serif; font-size: 24px; font-weight: 900; color: #065B98; margin-bottom: 8px; }
   .m-muted { color: #557082; font-size: 13px; line-height: 1.6; }

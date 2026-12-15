@@ -36,11 +36,13 @@
       background-color: var(--bg-light);
       color: var(--text-dark);
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= HERO SECTION ================= */
+    /* ================= HERO / PROFILE HEADER ================= */
     .emp-hero {
       background:
         radial-gradient(circle at 82% 24%, rgba(13, 184, 211, 0.45) 0%, rgba(27, 127, 220, 0.22) 38%, transparent 70%),
@@ -62,100 +64,162 @@
     .emp-hero-user {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
+      min-width: 0;
     }
 
     .avatar-lg {
-      width: 70px;
-      height: 70px;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.32);
       display: grid;
       place-items: center;
       font-family: 'Lato', sans-serif;
-      font-size: 25px;
-      font-weight: 900;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       flex-shrink: 0;
-      box-shadow: 0 8px 24px rgba(25, 53, 70, 0.2);
+      overflow: hidden;
     }
 
-    .emp-badge {
+    .emp-profile-info {
+      min-width: 0;
+    }
+
+    .emp-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .emp-role-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
+      gap: 5px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(13, 184, 211, 0.22);
-      border: 1px solid rgba(13, 184, 211, 0.6);
-      font-family: 'Lato', sans-serif;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #e6f7fc;
+    }
+
+    .emp-role-pill.is-member {
+      background: rgba(13, 184, 211, 0.2);
+      border-color: rgba(156, 227, 240, 0.48);
       color: #dff9fd;
-      margin-bottom: 10px;
     }
 
     .emp-hero h1 {
       font-family: 'Lato', sans-serif;
-      font-size: clamp(24px, 3.4vw, 36px);
-      font-weight: 900;
-      line-height: 1.18;
-      text-shadow: 0 4px 16px rgba(25, 53, 70, 0.25);
+      font-size: clamp(21px, 2.5vw, 27px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
     }
 
-    .emp-hero-sub {
+    .emp-hero-bio {
       font-size: 13.5px;
-      color: #e2f5fb;
-      margin-top: 6px;
+      color: rgba(255, 255, 255, 0.92);
+      margin-top: 4px;
+      max-width: 560px;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .emp-hero-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: rgba(226, 245, 251, 0.82);
+    }
+
+    .emp-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .emp-meta-item i {
+      font-size: 11.5px;
+      opacity: 0.8;
+    }
+
+    .emp-profile-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.18s;
+    }
+
+    .emp-profile-link:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .hero-cta-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .hero-cta {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       background: #ffffff;
       color: #065B98;
       text-decoration: none;
       font-family: 'Lato', sans-serif;
       font-weight: 800;
-      font-size: 13.5px;
-      padding: 13px 24px;
+      font-size: 13px;
+      padding: 10px 20px;
       border-radius: 999px;
-      box-shadow: 0 10px 24px rgba(25, 53, 70, 0.24);
-      transition: transform .18s, box-shadow .18s;
+      box-shadow: 0 6px 18px rgba(16, 43, 61, 0.18);
+      transition: transform .18s, box-shadow .18s, background .18s;
     }
 
     .hero-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(25, 53, 70, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(16, 43, 61, 0.24);
     }
 
     .hero-cta.secondary {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow: none;
     }
 
     .hero-cta.secondary:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.2);
       box-shadow: none;
     }
 
     /* ================= MAIN CONTAINER & STATS ================= */
     .emp-container {
+      width: 100%;
       max-width: 1240px;
       margin: 0 auto;
-      padding: 0 24px 90px;
+      padding: 0 24px 72px;
+      flex: 1 0 auto;
     }
 
     .stats-grid {
@@ -444,21 +508,30 @@
   <section class="emp-hero">
     <div class="emp-hero-inner">
       <div class="emp-hero-user">
-        <div class="avatar-lg" style="overflow: hidden;">
+        <div class="avatar-lg">
           @if ($user->employeeProfile?->photo_path)
             <img src="{{ route('employee.profile.photo') }}" alt="{{ $user->name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
           @else
             {{ strtoupper(mb_substr($user->name, 0, 2)) }}
           @endif
         </div>
-        <div>
-          <h1>Halo, {{ $user->name }}</h1>
-          <p class="emp-hero-sub">
-            @if ($user->employeeProfile?->bio)
-              {{ $user->employeeProfile->bio }} &bull;
+        <div class="emp-profile-info">
+          <div class="emp-name-row">
+            <h1>{{ $user->name }}</h1>
+            @if ($user->isMember())
+              <span class="emp-role-pill is-member"><i class="fa-solid fa-crown"></i> Member</span>
             @endif
-            {{ $user->email }} &bull; Bergabung sejak {{ $user->created_at?->format('d M Y') }}
-          </p>
+          </div>
+          @if (filled($user->employeeProfile?->bio))
+            <p class="emp-hero-bio">{{ \Illuminate\Support\Str::limit(trim($user->employeeProfile->bio), 120) }}</p>
+          @endif
+          <div class="emp-hero-meta">
+            <span class="emp-meta-item"><i class="fa-regular fa-envelope"></i> {{ $user->email }}</span>
+            <span class="emp-meta-item"><i class="fa-regular fa-calendar"></i> Bergabung {{ $user->created_at?->format('d M Y') }}</span>
+            <a href="{{ route('employee.profile.show') }}" class="emp-profile-link">
+              <i class="fa-regular fa-pen-to-square"></i> Edit Profil
+            </a>
+          </div>
         </div>
       </div>
       <div class="hero-cta-group">
@@ -472,7 +545,7 @@
           </a>
         @endif
         <a href="{{ route('loker') }}" class="hero-cta">
-          <i class="fa-solid fa-magnifying-glass"></i> Cari &amp; Lamar Lowongan
+          <i class="fa-solid fa-magnifying-glass"></i> Cari Lowongan
         </a>
       </div>
     </div>

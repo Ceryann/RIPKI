@@ -151,6 +151,12 @@ class JobPostSeeder extends Seeder
                 ]);
             }
 
+            if (! $companyUser->isMember()) {
+                $companyUser->forceFill([
+                    'member_since' => now(),
+                ]);
+            }
+
             $companyUser->save();
             $verifiedEmployers[$companyName] = $companyUser;
         }
