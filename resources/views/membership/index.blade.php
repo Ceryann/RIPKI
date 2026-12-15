@@ -64,7 +64,7 @@
           @endif
         @else
           <h1>Jadi Member RIPKI</h1>
-          <p class="m-muted">Sisa kuota Anda hari ini: <strong>{{ $remaining }} dari {{ $limit }} perusahaan</strong>.</p>
+          <p class="m-muted">Sisa kuota Anda hari ini: <strong>{{ $remaining }} dari {{ $limit }} lowongan</strong>.</p>
           <div class="m-price">Rp {{ number_format($price, 0, ',', '.') }}</div>
           <p class="m-muted">Sekali bayar, berlaku selamanya.</p>
           <ul class="m-list">

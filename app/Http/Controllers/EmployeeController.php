@@ -268,9 +268,9 @@ class EmployeeController extends Controller
             return back()->with('apply_error', 'Anda sudah mengajukan lamaran untuk lowongan ini.');
         }
 
-        $quotaMessage = 'Kuota harian habis: non-member hanya bisa melamar ke '.$quota->limit().' perusahaan per hari. Jadi member untuk melamar tanpa batas, atau coba lagi besok.';
+        $quotaMessage = 'Kuota harian habis: non-member hanya bisa melamar ke '.$quota->limit().' lowongan per hari. Jadi member untuk melamar tanpa batas, atau coba lagi besok.';
 
-        if (! $quota->allows($user, $jobPost->company)) {
+        if (! $quota->allows($user)) {
             return back()->with('apply_error', $quotaMessage);
         }
 
@@ -324,7 +324,7 @@ class EmployeeController extends Controller
                 // Kunci baris user supaya request bersamaan tidak bisa melewati kuota.
                 User::query()->lockForUpdate()->findOrFail($user->id);
 
-                if (! $quota->allows($user, $jobPost->company)) {
+                if (! $quota->allows($user)) {
                     return false;
                 }
 

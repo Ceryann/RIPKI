@@ -12,8 +12,8 @@ return [
     'hr_max_jobs' => 5,
     'hr_max_applicants_per_job' => 80,
 
-    // Batas jumlah perusahaan berbeda yang bisa dilamar non-member per hari.
-    'daily_company_limit' => 5,
+    // Batas jumlah lowongan berbeda yang bisa dilamar non-member per hari.
+    'daily_job_limit' => 5,
 
     // Zona waktu penentu pergantian hari kuota (aplikasi menyimpan waktu dalam UTC).
     'timezone' => 'Asia/Jakarta',

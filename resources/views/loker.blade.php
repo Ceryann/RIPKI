@@ -650,7 +650,7 @@
 
       @unless (auth()->user()->isMember())
         <div style="margin-top: 20px; padding: 14px 18px; border-radius: 14px; background: #ffffff; border: 1px solid #0DB8D3; color: #193546; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <span>Sisa kuota hari ini: <strong>{{ $quotaRemaining }} perusahaan</strong></span>
+          <span>Sisa kuota hari ini: <strong>{{ $quotaRemaining }} lowongan</strong></span>
           <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a>
         </div>
       @endunless

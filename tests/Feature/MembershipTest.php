@@ -20,7 +20,7 @@ class MembershipTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_non_member_can_apply_to_only_five_companies_per_day(): void
+    public function test_non_member_can_apply_to_only_five_jobs_per_day(): void
     {
         Storage::fake('local');
         $seeker = User::factory()->create(['role' => 'seeker']);
@@ -31,10 +31,10 @@ class MembershipTest extends TestCase
 
         $this->applyTo($seeker, $this->job('PT 6'))->assertSessionHas('apply_error');
 
-        // Posisi lain di perusahaan yang sudah dilamar hari ini tidak memakan kuota.
-        $this->applyTo($seeker, $this->job('pt  1'))->assertSessionHas('apply_success');
+        // Posisi lain di perusahaan yang sama tetap dihitung sebagai lowongan berbeda dan terblokir kuota.
+        $this->applyTo($seeker, $this->job('pt  1'))->assertSessionHas('apply_error');
 
-        $this->assertSame(6, Application::count());
+        $this->assertSame(5, Application::count());
     }
 
     public function test_quota_resets_at_midnight_jakarta_time(): void

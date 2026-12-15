@@ -538,7 +538,7 @@
 
     <main>
       @unless (auth()->user()->isMember())
-        <p class="body-text" style="margin-bottom: 14px;">Sisa kuota hari ini: <strong>{{ $quotaRemaining }} perusahaan</strong>. <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a></p>
+        <p class="body-text" style="margin-bottom: 14px;">Sisa kuota hari ini: <strong>{{ $quotaRemaining }} lowongan</strong>. <a href="{{ route('member.index') }}" style="color: #065B98; font-weight: 700;">Jadi Member &rarr;</a></p>
       @endunless
 
       @if (session('report_status'))
