@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/assets/logo-growth.png" alt="Logo RIPKI" width="120">
+  <img src="public/assets/favicon-192.png" alt="Logo RIPKI" width="110">
 </p>
 
 <h1 align="center">RIPKI</h1>
 
 <p align="center">
-  <b>Recruitment Internship &amp; Professional Karier Indonesia</b><br>
-  Portal lowongan kerja yang mempertemukan pencari kerja dan perusahaan.
+  <b>Recruitment, Internship &amp; Professional Karier Indonesia</b><br>
+  Portal lowongan kerja dan magang terpadu yang mempertemukan pencari kerja, perusahaan terverifikasi, dan pengelolaan karier profesional.
 </p>
 
 <p align="center">
@@ -22,11 +22,11 @@
 ## Daftar Isi
 
 - [Tentang RIPKI](#tentang-ripki)
-- [Tim Pengembang](#tim-pengembang).
+- [Tim Pengembang](#tim-pengembang)
 - [Fitur](#fitur)
 - [Teknologi](#teknologi)
 - [Memulai](#memulai)
-- [Akun Demo & Data Awal](#akun-demo--data-awal)
+- [Akun Demo, Admin & Data Awal](#akun-demo-admin--data-awal)
 - [Halaman & Rute](#halaman--rute)
 - [Filter Lowongan](#filter-lowongan)
 - [Skema Database](#skema-database)
@@ -42,10 +42,11 @@
 
 ## Tentang RIPKI
 
-RIPKI adalah portal lowongan kerja berbahasa Indonesia dengan dua peran pengguna:
+RIPKI adalah portal lowongan kerja dan magang berbahasa Indonesia dengan tiga peran pengguna:
 
-- **Pencari kerja (`seeker`)** menjelajahi bursa lowongan, memfilter berdasarkan kategori, industri, dan lokasi, lalu melamar.
-- **Perusahaan / HR (`employer`)** memasang lowongan dan mengelola pelamar yang masuk.
+- **Pencari kerja (`seeker` / `employee`)** menjelajahi bursa lowongan dan peta interaktif, memfilter berdasarkan kategori, industri, dan lokasi, mengelola profil & sertifikat, membuat CV ATS (khusus member), melamar pekerjaan, memantau jadwal wawancara, serta berkomunikasi langsung dengan HR.
+- **Perusahaan / HR (`employer`)** mengajukan verifikasi perusahaan, memasang dan mengelola lowongan, meninjau pelamar & mengunduh CV, memperbarui status lamaran, menjadwalkan wawancara, menggunakan template balasan, serta mengirim pesan ke pelamar.
+- **Administrator (`admin`)** mengelola moderasi lowongan, akun pengguna, verifikasi perusahaan, tindak lanjut laporan lowongan mencurigakan, log audit, serta transaksi pembayaran & membership (Bagian ACD).
 
 Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi remote, supaya tampilan dan filter bisa langsung dicoba setelah instalasi.
 
@@ -58,24 +59,40 @@ Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi 
 | **Izad Emil Laahut** | `25051204147` | *Frontend Developer* | Sistem desain (*Arctic Depths* & aset logo), konfigurasi Tailwind CSS v4 + Vite v8, serta layout & komponen utama Blade (`resources/css/`, `resources/views/layouts/`) |
 | **Rifqi Ilham Rizqullah** | `25051204209` | *Frontend Developer* | Halaman interaktif (autentikasi, detail lowongan, formulir lamaran, dashboard), responsivitas UI/UX, & integrasi data (`resources/views/`) |
 
-
 ## Fitur
 
-**Sudah berjalan**
+### Autentikasi, Keamanan & Privasi
+- Halaman masuk / daftar terpadu dengan pemilihan peran (`seeker` atau `employer`) dan pengalihan otomatis sesuai peran.
+- Masuk / daftar menggunakan akun Google (OAuth via Laravel Socialite).
+- Reset dan ubah kata sandi dengan kode OTP 6 angka lewat email (berlaku 10 menit, maks. 5 percobaan, jeda kirim ulang 60 detik, dan otomatis mengeluarkan sesi lain).
+- Autentikasi dua langkah (2FA Google Authenticator) opsional beserta kode pemulihan.
+- Riwayat aktivitas login, daftar sesi aktif, dan fitur cabut sesi perangkat lain (`/keamanan/aktivitas`).
+- Pembatasan akses per peran (`role`), proteksi rate limiting (`throttle`), serta halaman **Kebijakan Privasi** (`/kebijakan-privasi`) dan persetujuan data saat mendaftar maupun melamar.
 
-- Beranda (landing page) dan halaman masuk / daftar dalam satu tampilan.
-- Pendaftaran akun dengan pilihan peran `seeker` atau `employer`, lalu diarahkan otomatis sesuai peran.
-- Bursa lowongan (`/loker`) dengan filter di sisi server: tab kategori, kata kunci, industri, dan lokasi.
-- Pencarian aman: karakter khusus `LIKE` (`%`, `_`) dari input pengguna di-escape.
-- Pembatasan akses per peran lewat middleware `role`.
-- Reset kata sandi dengan kode OTP 6 angka lewat email, untuk HR (`/hr/lupa-sandi`) dan pencari kerja (`/lupa-sandi`).
-- Seeder 4 lowongan awal yang aman dijalankan berulang kali (`updateOrCreate`).
-- Model dan tabel `applications` untuk lamaran (nama, email, telepon, CV, status).
+### Bursa Lowongan & Peta Interaktif
+- Bursa lowongan (`/loker`) dengan filter sisi server: tab kategori, kata kunci (dengan escape karakter `LIKE`), industri, lokasi, serta badge perusahaan terverifikasi.
+- Peta interaktif lokasi lowongan (`/loker/peta-data`).
+- Halaman detail lowongan (`/loker/{jobPost}`) lengkap dengan formulir lamaran dan fitur laporkan lowongan mencurigakan.
 
-**Sedang dikembangkan**
+### Portal Pencari Kerja & Membership
+- Dashboard pencari kerja (`/employee/dashboard`), pengelolaan profil, foto profil, serta unggah/unduh sertifikat (`/employee/profil`).
+- Alur melamar dengan unggah CV PDF, pelacakan status lamaran, konfirmasi/penolakan jadwal wawancara, dan percakapan langsung dengan HR (`/lamaran/{application}/pesan`).
+- Sistem **Membership** sekali bayar melalui Midtrans (`/member`, struk pembayaran, dan webhook notifikasi).
+- **Pembuat CV ATS Otomatis** (`/employee/cv-builder`, khusus member) dengan fitur impor dari profil dan ekspor ke PDF.
 
-- Dashboard HR: pasang, ubah, dan hapus lowongan; daftar pelamar; ubah status; unduh CV.
-- Alur melamar dengan unggah CV (PDF).
+### Portal Perusahaan / HR
+- Dashboard HR (`/hr/dashboard`) dan pengajuan **verifikasi perusahaan** beserta unggah dokumen pendukung.
+- Tambah, ubah, dan hapus lowongan kerja.
+- Manajemen pelamar & lamaran: lihat detail pelamar, unduh CV, perbarui status, kirim pesan, jadwalkan/batalkan/selesaikan wawancara, dan kelola template balasan.
+
+### Panel Admin
+- Antarmuka sidebar bertema *Arctic Depths* (`/admin`) dengan ringkasan metrik Pengawasan & Bagian ACD.
+- Moderasi lowongan (sembunyikan, tampilkan, hapus), kelola akun pengguna (aktifkan/nonaktifkan), dan verifikasi/tolak/cabut status perusahaan beserta peninjauan dokumen.
+- Penanganan laporan lowongan mencurigakan (tindak atau tolak) dan pencatatan **Log Audit** (`/admin/audit-log`).
+- Pengelolaan **Transaksi Pembayaran** Midtrans (sinkronisasi status & ekspor) serta pengelolaan **Membership** pengguna (aktifkan/cabut).
+
+### Halaman Publik
+- Beranda (`/`), halaman **Tentang RIPKI** (`/about`) yang memuat visi-misi, filosofi logo & warna *Arctic Depths*, serta komitmen privasi, dan halaman **Kebijakan Privasi** (`/kebijakan-privasi`).
 
 ## Teknologi
 
@@ -84,9 +101,10 @@ Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi 
 | Backend | Laravel 13, PHP 8.3 atau lebih baru |
 | Frontend | Blade, Tailwind CSS 4, Vite 8 |
 | Database | MySQL / MariaDB (pengembangan di WAMP) atau SQLite |
+| Autentikasi & Email | Laravel Socialite (Google OAuth), Resend / SMTP / Log |
+| Pembayaran & PDF | Midtrans (Membership), `barryvdh/laravel-dompdf` (CV ATS PDF) |
 | Sesi, cache, antrean | Driver `database` (bawaan Laravel) |
-| Pengujian | PHPUnit 12 |
-| Gaya kode | Laravel Pint |
+| Pengujian & Gaya kode | PHPUnit 12, Laravel Pint |
 
 ## Memulai
 
@@ -101,7 +119,7 @@ Lowongan contoh mencakup BUMN, fresh graduate (ODP), profesional, hingga posisi 
 
 ```bash
 # 1. Unduh proyek
-git clone <url-repositori> ripki
+git clone https://github.com/Ceryann/RIPKI.git ripki
 cd ripki
 
 # 2. Pasang dependensi PHP dan JavaScript
@@ -116,7 +134,7 @@ php artisan key:generate
 > Sebagai jalan pintas, `composer setup` menjalankan seluruh langkah di atas
 > (termasuk `migrate` dan `npm run build`) dengan konfigurasi bawaan SQLite.
 
-### Pengaturan database
+### Pengaturan Database
 
 **Opsi A: MySQL (WAMP/XAMPP)**
 
@@ -139,14 +157,14 @@ touch database/database.sqlite   # Windows PowerShell: New-Item database/databas
 
 `.env.example` sudah memakai `DB_CONNECTION=sqlite`, jadi tidak ada yang perlu diubah.
 
-### Migrasi dan data awal
+### Migrasi dan Data Awal
 
 ```bash
 php artisan migrate
 php artisan db:seed --class=JobPostSeeder
 ```
 
-### Menjalankan aplikasi
+### Menjalankan Aplikasi
 
 ```bash
 composer dev
@@ -159,51 +177,70 @@ php artisan serve     # http://localhost:8000
 npm run dev           # Vite dengan hot reload
 ```
 
-Untuk build produksi: `npm run build`.
+Untuk build produksi (wajib dijalankan setiap ada perubahan view Tailwind jika tidak menjalankan `npm run dev`):
 
-## Reset Sandi dengan OTP
+```bash
+npm run build
+```
+
+## Reset Sandi & OTP
 
 Alur: masukkan email, masukkan kode OTP 6 angka, lalu buat sandi baru. Kode berlaku 10 menit, hanya sekali pakai, dan dihanguskan setelah 5 kali salah. Kirim ulang kode dibatasi jeda 60 detik. Setelah sandi diganti, semua sesi lain milik akun tersebut dikeluarkan.
 
 Halaman memberi respons yang sama untuk email terdaftar maupun tidak, dan email HR tidak bisa memakai portal pelamar (begitu pula sebaliknya).
 
-Di lokal, `.env.example` memakai `MAIL_MAILER=log`, sehingga email OTP tidak benar-benar terkirim. Lihat kodenya di `storage/logs/laravel.log`. Untuk produksi, isi pengaturan SMTP (`MAIL_MAILER=smtp`, `MAIL_HOST`, dan seterusnya) di `.env`. Jalankan `php artisan migrate` agar tabel `password_otps` terbentuk.
+Di lokal, `.env.example` memakai `MAIL_MAILER=log`, sehingga email OTP tercatat di `storage/logs/laravel.log`. Untuk produksi, konfigurasikan **Resend** atau SMTP di `.env`.
 
-## Akun Demo & Data Awal
+## Akun Demo, Admin & Data Awal
 
-`JobPostSeeder` membuat satu akun pemilik lowongan contoh:
+- **Lowongan Contoh (`JobPostSeeder`)**: membuat perusahaan contoh (Telkom Indonesia, Bank Mandiri, Shopee, Pelindo Multi Terminal, dsb.) beserta lowongan awal yang aman dijalankan berulang kali (`updateOrCreate`).
+- **Mencoba Pencari Kerja / HR**: daftar akun baru lewat halaman `/login` (tab daftar) atau masuk dengan Google, lalu pilih peran `seeker` atau `employer`.
+- **Membuat Akun Admin**: akun admin tidak dapat didaftarkan dari halaman publik; buat melalui Artisan:
 
-| Email | Peran | Keterangan |
-| --- | --- | --- |
-| `demo@ripki.test` | `employer` | Sandi acak, **tidak bisa dipakai login**. Hanya sebagai pemilik 4 lowongan contoh. |
-
-Untuk mencoba aplikasi, daftar akun baru lewat halaman `/login` (tab daftar) dan pilih peran `seeker` atau `employer`.
-
-Empat lowongan contoh: Cloud Infrastructure & DevOps Engineer (Telkom Indonesia), ODP Risk & Finance (Bank Mandiri), Senior Data Analytics Lead (Shopee), dan Operations Superintendent & Port Logistics Lead (Pelindo Multi Terminal).
+```bash
+php artisan admin:create
+```
 
 ## Halaman & Rute
 
-| Metode | URL | Nama rute | Akses | Keterangan |
+### Publik & Autentikasi
+
+| Metode | URL | Nama Rute | Akses | Keterangan |
 | --- | --- | --- | --- | --- |
 | GET | `/` | `home` | Publik | Beranda |
-| GET | `/login` | `login` | Publik | Halaman masuk / daftar |
-| POST | `/login` | `login.attempt` | Publik | Proses masuk |
-| POST | `/register` | `register` | Publik | Proses pendaftaran |
+| GET | `/about` | `about` | Publik | Tentang RIPKI & komitmen privasi |
+| GET | `/kebijakan-privasi` | `privacy` | Publik | Kebijakan Privasi RIPKI |
+| GET, POST | `/login`, `/register` | `login`, `login.attempt`, `register` | Publik | Masuk & daftar akun |
+| GET | `/auth/google`, `/auth/google/callback` | `google.redirect`, `google.callback` | Tamu | Masuk / daftar dengan Google |
 | POST | `/logout` | `logout` | Login | Keluar |
-| GET | `/loker` | `loker` | Login | Bursa lowongan dengan filter |
-| GET | `/hr/dashboard` | `hr.dashboard` | Login + `employer` | Dashboard HR |
-| GET, POST | `/lupa-sandi` | `password.request`, `password.send` | Tamu | Pencari kerja: minta kode OTP |
-| GET, POST | `/lupa-sandi/verifikasi` | `password.verify`, `password.verify.attempt` | Tamu | Pencari kerja: masukkan kode OTP |
-| GET, POST | `/lupa-sandi/sandi-baru` | `password.reset`, `password.reset.attempt` | Tamu + OTP terverifikasi | Pencari kerja: sandi baru |
-| GET, POST | `/hr/lupa-sandi`, `/hr/lupa-sandi/verifikasi`, `/hr/lupa-sandi/sandi-baru` | `hr.password.*` | Tamu | Alur yang sama untuk HR |
+| GET, POST | `/lupa-sandi/*` | `password.*` | Tamu | Reset sandi OTP pencari kerja |
+| GET, POST | `/hr/lupa-sandi/*` | `hr.password.*` | Tamu | Reset sandi OTP HR |
+| GET, POST | `/verifikasi-dua-langkah` | `two-factor.challenge*` | Tamu | Tantangan 2FA saat login |
 
-Setelah masuk atau mendaftar, `employer` diarahkan ke `hr.dashboard` dan `seeker` ke `loker`.
+### Lintas Peran (Sudah Login)
+
+| Metode | URL | Nama Rute | Akses | Keterangan |
+| --- | --- | --- | --- | --- |
+| GET | `/loker`, `/loker/{jobPost}` | `loker`, `loker.show` | Login | Bursa lowongan & detail lowongan |
+| GET, POST, DELETE | `/keamanan/dua-langkah/*` | `two-factor.*` | Login | Pengaturan 2FA & kode pemulihan |
+| GET, POST, DELETE | `/keamanan/aktivitas/*` | `security.*` | Login | Riwayat login & cabut sesi aktif |
+| GET, POST | `/lamaran/{application}/pesan` | `messages.*` | Login | Percakapan HR & pelamar |
+| GET, POST | `/member/*` | `member.*` | `seeker`, `employer` | Checkout Midtrans & struk membership |
+
+### Portal Pencari Kerja, HR & Admin
+
+| Prefix URL | Nama Rute | Akses | Keterangan |
+| --- | --- | --- | --- |
+| `/employee/*` | `employee.*` | `seeker` / `employee` | Dashboard, profil, sertifikat, lamaran, wawancara, CV ATS Builder (`/employee/cv-builder`) |
+| `/loker/{jobPost}/apply`, `/loker/{jobPost}/laporkan` | `loker.apply`, `loker.report.*` | `seeker` / `employee` | Lamar lowongan & laporkan lowongan mencurigakan |
+| `/hr/*` | `hr.*` | `employer` | Dashboard HR, verifikasi perusahaan, CRUD lowongan, pelamar, wawancara, template balasan, ganti sandi |
+| `/admin/*` | `admin.*` | `admin` | Dashboard admin, moderasi lowongan, pengguna, verifikasi perusahaan, laporan, log audit, transaksi & membership |
 
 ## Filter Lowongan
 
 Halaman `/loker` menerima parameter query berikut. Nilai yang tidak dikenal diabaikan.
 
-| Parameter | Nilai yang valid | Contoh |
+| Parameter | Nilai yang Valid | Contoh |
 | --- | --- | --- |
 | `cat` | `freshgrad`, `bumn`, `profesional`, `remote` | `/loker?cat=bumn` |
 | `industry` | `tech`, `bumn`, `fmcg`, `logistik` | `/loker?industry=tech` |
@@ -212,58 +249,50 @@ Halaman `/loker` menerima parameter query berikut. Nilai yang tidak dikenal diab
 
 Parameter bisa digabung, misalnya `/loker?cat=profesional&loc=remote&q=analytics`.
 
-Kolom `category` pada tabel `job_posts` menyimpan beberapa label dipisah spasi (contoh: `bumn tech`), sehingga satu lowongan bisa muncul di beberapa filter.
-
 ## Skema Database
 
-```
-users
- ├─ id, name, email (unik), password
- ├─ role            default 'seeker'  ('seeker' | 'employer')
- └─ timestamps
+Tabel dan model utama di dalam `app/Models/`:
 
-job_posts
- ├─ id, user_id → users (hapus berantai)
- ├─ title, company, category, location, salary
- ├─ badge, job_type (default 'Full-Time'), perk, image_url
- ├─ description (nullable)
- └─ timestamps
-
-password_otps
- ├─ id, email (unik)
- ├─ code            hash OTP (bukan kode asli)
- ├─ attempts        jumlah salah input (maks. 5)
- ├─ expires_at      berlaku 10 menit
- └─ timestamps
-
-applications
- ├─ id, job_post_id → job_posts (hapus berantai)
- ├─ user_id → users (nullable, jadi NULL jika akun dihapus)
- ├─ name, email, phone, cv_path
- ├─ status          default 'baru'
- └─ timestamps
-```
-
-Relasi Eloquent: `User hasMany JobPost`, `JobPost belongsTo User (employer)`, `JobPost hasMany Application`, `Application belongsTo JobPost` dan `User`.
+- `users` (`User`) — data akun, peran (`seeker`, `employee`, `employer`, `admin`), verifikasi perusahaan, status membership (`member_since`), OAuth Google, serta pengaturan 2FA.
+- `job_posts` (`JobPost`) — lowongan kerja/magang milik `employer`, kategori, lokasi, koordinat peta, status moderasi.
+- `applications` (`Application`) — lamaran pencari kerja (kontak, file CV, status, waktu dibaca HR).
+- `application_messages` (`ApplicationMessage`) — percakapan antara HR dan pelamar per lamaran.
+- `interviews` (`Interview`) — jadwal wawancara beserta konfirmasi/penolakan dari pelamar.
+- `employee_profiles` (`EmployeeProfile`) & `cv_profiles` (`CvProfile`) — profil pelamar, sertifikat, dan data CV ATS Builder.
+- `payments` (`Payment`) — transaksi pembayaran membership Midtrans.
+- `job_reports` (`JobReport`) — laporan lowongan mencurigakan dari pencari kerja untuk ditinjau admin.
+- `admin_audit_logs` (`AdminAuditLog`) — catatan aktivitas moderasi & administratif.
+- `login_activities` (`LoginActivity`) & `password_otps` (`PasswordOtp`) — riwayat login dan kode OTP reset/ubah sandi.
+- `reply_templates` (`ReplyTemplate`) — template balasan pesan milik HR.
 
 ## Struktur Proyek
 
-```
+```text
 app/
+├─ Console/Commands/            # admin:create, pengingat wawancara, moderasi, dll.
 ├─ Http/
 │  ├─ Controllers/
+│  │  ├─ Admin/                 # Dashboard, moderasi lowongan, pengguna, perusahaan, laporan, audit, pembayaran, membership
 │  │  ├─ AuthController.php     # masuk, daftar, keluar
-│  │  └─ JobController.php      # bursa lowongan + filter
-│  └─ Middleware/
-│     └─ RoleMiddleware.php     # alias `role:<peran>`
-└─ Models/                      # User, JobPost, Application
+│  │  ├─ GoogleAuthController.php
+│  │  ├─ JobController.php      # bursa lowongan, peta, detail
+│  │  ├─ Employee*Controller.php & CvBuilderController.php
+│  │  ├─ Hr*Controller.php & ReplyTemplateController.php
+│  │  └─ MembershipController.php, TwoFactor*Controller.php, PasswordResetController.php
+│  └─ Middleware/               # RoleMiddleware, EnsureMember, EnsureVisibleJob, dll.
+└─ Models/                      # User, JobPost, Application, Interview, Payment, JobReport, dll.
 bootstrap/app.php               # alias middleware & konfigurasi routing
 database/
-├─ migrations/                  # users, job_posts, applications, dst.
-└─ seeders/JobPostSeeder.php    # 4 lowongan awal
-resources/                      # view Blade, CSS, dan JS
+├─ migrations/                  # seluruh migrasi skema basis data
+└─ seeders/                     # JobPostSeeder, DummyHrSeeder, DatabaseSeeder
+public/
+├─ assets/                      # logo biru (favicon-192.png), ikon, aset mitra & ilustrasi
+└─ css/                         # navbar.css, responsive.css, arctic-theme.css
+resources/
+├─ css/ & js/                   # sumber Tailwind CSS v4 & Vite
+└─ views/                       # admin/, panel/, employee/, hr/, membership/, security/, components/, about, privacy, home, loker
 routes/web.php                  # seluruh rute web
-tests/                          # Unit dan Feature
+tests/                          # Unit dan Feature tests
 ```
 
 ## Pengujian
@@ -274,7 +303,7 @@ composer test
 
 Perintah ini membersihkan cache konfigurasi lalu menjalankan `php artisan test`. Pengujian memakai SQLite `:memory:` sehingga tidak menyentuh database pengembangan.
 
-Merapikan gaya kode:
+Merapikan gaya kode PHP:
 
 ```bash
 ./vendor/bin/pint
@@ -303,16 +332,16 @@ graphify update .
 
 ## Peta Jalan
 
-- [x] Autentikasi dengan peran `seeker` dan `employer`
-- [x] Bursa lowongan dengan filter sisi server
-- [x] Seeder lowongan contoh
-- [x] Skema tabel `applications`
-- [ ] Dashboard HR (kelola lowongan dan pelamar)
-- [ ] Alur melamar dengan unggah CV PDF
-- [ ] Halaman detail lowongan
-- [ ] Verifikasi email dan reset sandi
-- [ ] Paginasi pada bursa lowongan
-- [ ] Persiapan deploy ke hosting
+- [x] Autentikasi multi-peran (`seeker`, `employer`, `admin`) & OAuth Google
+- [x] Reset & ubah kata sandi via OTP email, 2FA Google Authenticator, & riwayat sesi login
+- [x] Bursa lowongan dengan filter sisi server, peta interaktif, & halaman detail lowongan
+- [x] Portal pencari kerja: profil, sertifikat, alur melamar + unggah CV PDF, wawancara, & pesan HR
+- [x] Portal HR: verifikasi perusahaan, CRUD lowongan, manajemen pelamar, wawancara, & template balasan
+- [x] Membership via Midtrans & Pembuat CV ATS (ekspor PDF)
+- [x] Panel Admin: moderasi lowongan, pengguna, verifikasi perusahaan, laporan, log audit, transaksi & membership
+- [x] Halaman Tentang RIPKI & Kebijakan Privasi
+- [ ] Paginasi lanjutan & optimasi performa pencarian skala besar
+- [ ] Persiapan & otomatisasi deploy produksi
 
 ## Pemecahan Masalah
 
@@ -322,8 +351,8 @@ Laravel 13 butuh PHP 8.3+. Cek dengan `php -v`. Di Windows, pastikan `PATH` meng
 **`could not find driver` saat migrate.**
 Aktifkan ekstensi di `php.ini` milik PHP yang dipakai CLI: `pdo_mysql` untuk MySQL, atau `pdo_sqlite` dan `sqlite3` untuk SQLite. Restart terminal setelahnya.
 
-**Gaya halaman tidak muncul.**
-Jalankan `npm run dev` (pengembangan) atau `npm run build` (produksi). Folder `public/build` tidak ikut di Git.
+**Gaya halaman (terutama Panel Admin) tidak muncul atau berantakan.**
+Jalankan `npm run dev` (pengembangan) atau `npm run build` (produksi), lalu *hard refresh* (`Ctrl + Shift + R`). Folder `public/build` tidak ikut di Git sehingga perlu di-build ulang setiap kali mengambil perubahan view Tailwind baru.
 
 **Sesi atau cache error setelah ganti database.**
 Sesi dan cache memakai driver `database`. Pastikan `php artisan migrate` sudah dijalankan pada database yang aktif.
